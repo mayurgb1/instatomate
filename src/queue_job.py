@@ -1,0 +1,101 @@
+"""Workflow "queue": for each due slot, send the next pending reel to Telegram for approval.
+
+Usage: python -m src.queue_job [--force]
+  --force  queue one reel per page right now, ignoring the schedule.
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from .config import Config, PageConfig, load_config
+from .drive import DriveClient
+from .log import setup_logging
+from .state import State, due_slots
+from .telegram import TelegramClient, approval_keyboard, esc
+
+log = logging.getLogger("queue")
+
+
+def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
+    known = state.known_ids(page.key)
+    pending = [f for f in drive.list_videos(page.folder_id) if f["id"] not in known]
+    if not pending:
+        log.info("[%s] no pending reels in Drive folder", page.key)
+        tg.send_message(cfg.telegram_user_id,
+                        f"📭 <b>{esc(page.name)}</b>: no pending reels left in Drive.")
+        return False
+    f = pending[0]
+    txt_id, caption = drive.find_caption(page.folder_id, f["name"])
+    size_mb = int(f.get("size", 0)) / 1_048_576
+    prefix = "🧪 <b>DRY RUN</b>\n" if cfg.dry_run else ""
+    text = (
+        f"{prefix}🎬 <b>{esc(page.name)}</b> – reel ready for approval\n\n"
+        f"<b>File:</b> {esc(f['name'])} ({size_mb:.1f} MB)\n"
+        f"<b>Drive:</b> {DriveClient.link(f['id'])}\n\n"
+        f"<b>Caption:</b>\n{esc(caption) if caption else '<i>(no caption file)</i>'}"
+    )
+    msg_id = tg.send_message(cfg.telegram_user_id, text, approval_keyboard(page.key, f["id"]))
+    state.add_awaiting(page.key, f["id"], f["name"], txt_id, msg_id)
+    log.info("[%s] queued %s (%s) for approval", page.key, f["name"], f["id"])
+    return True
+
+
+def run_queue(cfg: Config, state: State, tg, drive, now: datetime, force: bool = False,
+              save=lambda: None) -> int:
+    queued, errors = 0, 0
+    for page in cfg.pages.values():
+        try:
+            page.require("folder_id")
+            if force:
+                queued += queue_one(cfg, state, tg, drive, page)
+                save()
+                continue
+            due, expired = due_slots(page.times, now, state.slots_done(page.key),
+                                     cfg.slot_grace_minutes)
+            for key in expired:
+                log.warning("[%s] slot %s missed (older than grace period); dropping", page.key, key)
+                state.mark_slot(page.key, key)
+            for key in due:
+                log.info("[%s] slot %s is due", page.key, key)
+                queued += queue_one(cfg, state, tg, drive, page)
+                state.mark_slot(page.key, key)  # only after the message was sent
+                save()
+        except Exception as exc:  # noqa: BLE001 – one page must not break the other
+            errors += 1
+            log.exception("[%s] queue failed", page.key)
+            try:
+                tg.send_message(cfg.telegram_user_id,
+                                f"⚠️ Queue error for <b>{esc(page.name)}</b>:\n<code>{esc(str(exc))}</code>")
+            except Exception:  # noqa: BLE001
+                log.exception("could not report error to Telegram")
+    state.prune_slots(now)
+    log.info("queued %d reel(s), %d error(s)", queued, errors)
+    return errors
+
+
+def main(argv=None) -> int:
+    setup_logging()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args(argv)
+    cfg = load_config()
+    cfg.require("telegram_token", "telegram_user_id", "google_sa_info")
+    state = State.load(cfg.state_file)
+    tg = TelegramClient(cfg.telegram_token)
+    drive = DriveClient(cfg.google_sa_info)
+    now = datetime.now(ZoneInfo(cfg.timezone))
+    log.info("queue run at %s (dry_run=%s)", now.isoformat(timespec="minutes"), cfg.dry_run)
+    try:
+        errors = run_queue(cfg, state, tg, drive, now, args.force,
+                           save=lambda: state.save(cfg.state_file))
+    finally:
+        state.save(cfg.state_file)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

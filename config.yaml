@@ -1,0 +1,48 @@
+# Instatomate configuration. Secrets are NOT stored here – only the names of
+# the environment variables (GitHub Actions secrets) that hold them.
+
+timezone: Asia/Kolkata       # all posting times below are in this timezone
+dry_run: false               # true = send Telegram approvals, never publish (env DRY_RUN overrides)
+state_file: state.json
+graph_api_version: v21.0
+
+# A slot counts as "due" if the queue workflow runs within this many minutes
+# after the slot time (GitHub cron can be delayed). Older missed slots are dropped.
+slot_grace_minutes: 90
+
+pages:
+  page1:
+    name: "Page 1"
+    ig_id_env: IG_PAGE1_ID
+    token_env: IG_PAGE1_TOKEN
+    folder_env: DRIVE_PAGE1_FOLDER_ID
+    # ALWAYS quote times (unquoted 09:00 is parsed by YAML as a number).
+    # The queue workflow runs every 30 min, so use :00 or :30 times.
+    times: ["09:00", "13:00", "18:00", "21:30"]
+  page2:
+    name: "Page 2"
+    ig_id_env: IG_PAGE2_ID
+    token_env: IG_PAGE2_TOKEN
+    folder_env: DRIVE_PAGE2_FOLDER_ID
+    times: ["10:00", "14:30", "19:30"]
+
+# Reel validation (Instagram Graph API Reels specs)
+video:
+  max_size_mb: 300
+  min_duration_s: 3
+  max_duration_s: 900          # 15 minutes
+  allowed_codecs: [h264, hevc]
+  allowed_formats: [mp4, mov]  # ffprobe reports mp4 as "mov,mp4,m4a,3gp,3g2,mj2"
+  aspect_ratio: 0.5625         # 9:16
+  aspect_tolerance: 0.03
+  max_width: 1920
+  max_caption_chars: 2200
+  max_hashtags: 30
+
+retry:
+  attempts: 3
+  base_delay_s: 5              # 5s, 10s, 20s ...
+
+publish_poll:
+  interval_s: 10
+  timeout_s: 900

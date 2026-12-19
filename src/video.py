@@ -1,0 +1,91 @@
+"""Validate a reel file against Instagram Reels specs using ffprobe."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from dataclasses import dataclass
+
+
+@dataclass
+class VideoInfo:
+    size: int
+    duration: float
+    width: int
+    height: int
+    codec: str
+    format_name: str
+    audio_codec: str | None = None
+
+    def summary(self) -> str:
+        return (f"{self.width}x{self.height} {self.codec}, {self.duration:.1f}s, "
+                f"{self.size / 1_048_576:.1f} MB")
+
+
+def probe(path: str) -> VideoInfo:
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path],
+            capture_output=True, text=True, check=True, timeout=120).stdout
+    except FileNotFoundError as exc:
+        raise RuntimeError("ffprobe not found – install ffmpeg") from exc
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"ffprobe could not read the file: {exc.stderr.strip()[:300]}") from exc
+    data = json.loads(out)
+    streams = data.get("streams", [])
+    v = next((s for s in streams if s.get("codec_type") == "video"), None)
+    a = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if v is None:
+        raise ValueError("no video stream found")
+    w, h = int(v.get("width", 0)), int(v.get("height", 0))
+    rotation = int(float(v.get("tags", {}).get("rotate", 0) or 0))
+    for sd in v.get("side_data_list", []) or []:
+        if "rotation" in sd:
+            rotation = int(float(sd["rotation"]))
+    if abs(rotation) % 180 == 90:
+        w, h = h, w
+    fmt = data.get("format", {})
+    return VideoInfo(
+        size=os.path.getsize(path),
+        duration=float(fmt.get("duration") or v.get("duration") or 0),
+        width=w, height=h, codec=v.get("codec_name", ""),
+        format_name=fmt.get("format_name", ""),
+        audio_codec=a.get("codec_name") if a else None,
+    )
+
+
+def validate(info: VideoInfo, rules: dict) -> list[str]:
+    errs = []
+    max_mb = rules.get("max_size_mb", 300)
+    if info.size > max_mb * 1_048_576:
+        errs.append(f"file is {info.size / 1_048_576:.1f} MB (max {max_mb} MB)")
+    lo, hi = rules.get("min_duration_s", 3), rules.get("max_duration_s", 900)
+    if not lo <= info.duration <= hi:
+        errs.append(f"duration {info.duration:.1f}s outside {lo}-{hi}s")
+    codecs = rules.get("allowed_codecs", ["h264", "hevc"])
+    if info.codec not in codecs:
+        errs.append(f"video codec '{info.codec}' not allowed (use {', '.join(codecs)})")
+    fmts = rules.get("allowed_formats", ["mp4", "mov"])
+    if not any(f in info.format_name.split(",") for f in fmts):
+        errs.append(f"container '{info.format_name}' is not MP4/MOV")
+    if info.width <= 0 or info.height <= 0:
+        errs.append("could not determine resolution")
+    else:
+        ratio, target = info.width / info.height, rules.get("aspect_ratio", 9 / 16)
+        if abs(ratio - target) > rules.get("aspect_tolerance", 0.03):
+            errs.append(f"aspect ratio {info.width}x{info.height} ({ratio:.3f}) is not 9:16")
+        if info.width > rules.get("max_width", 1920):
+            errs.append(f"width {info.width}px exceeds {rules.get('max_width', 1920)}px")
+    if info.audio_codec and info.audio_codec != "aac":
+        errs.append(f"audio codec '{info.audio_codec}' should be AAC")
+    return errs
+
+
+def validate_caption(caption: str, rules: dict) -> list[str]:
+    errs = []
+    if len(caption) > rules.get("max_caption_chars", 2200):
+        errs.append(f"caption has {len(caption)} chars (max {rules.get('max_caption_chars', 2200)})")
+    tags = sum(1 for w in caption.split() if w.startswith("#"))
+    if tags > rules.get("max_hashtags", 30):
+        errs.append(f"caption has {tags} hashtags (max {rules.get('max_hashtags', 30)})")
+    return errs

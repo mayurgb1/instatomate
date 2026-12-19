@@ -1,0 +1,48 @@
+name: poll
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # GitHub's minimum; real runs are often delayed a few minutes
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (validate, never publish)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instatomate-state
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install ffprobe (video validation)
+        run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - name: Process Telegram taps
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
+          DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
+          IG_PAGE1_ID: ${{ secrets.IG_PAGE1_ID }}
+          IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}
+          IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
+          IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
+        run: python -m src.poll_job
+      - name: Commit state
+        if: always()
+        run: bash scripts/commit_state.sh poll

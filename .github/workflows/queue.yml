@@ -1,0 +1,49 @@
+name: queue
+
+on:
+  schedule:
+    # GitHub cron is UTC. Runs every 30 min; the script decides (using the
+    # Asia/Kolkata times in config.yaml) whether a slot is due.
+    - cron: "0,30 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Queue one reel per page now (ignore schedule)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Dry run (approval only, never publish)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Same group as poll: runs never overlap and state.json is never written concurrently.
+concurrency:
+  group: instatomate-state
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Queue due reels
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
+          DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
+        run: python -m src.queue_job ${{ inputs.force && '--force' || '' }}
+      - name: Commit state
+        if: always()
+        run: bash scripts/commit_state.sh queue
