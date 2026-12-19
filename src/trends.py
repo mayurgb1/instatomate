@@ -26,12 +26,17 @@ from .telegram import TelegramClient, esc
 
 log = logging.getLogger("trends")
 HASHTAG_RE = re.compile(r"#(\w+)", re.UNICODE)
+MENTION_RE = re.compile(r"(?<![\w.])@([A-Za-z0-9._]{2,30})")
 TRENDS_FILE = "trends.json"
+
+
+def extract_mentions(caption: str | None) -> list[str]:
+    return [m.lower().rstrip(".") for m in MENTION_RE.findall(caption or "")]
 
 
 # ------------------------------------------------------------------ pure logic
 def extract_hashtags(caption: str | None) -> list[str]:
-    return [h.lower() for h in HASHTAG_RE.findall(caption or "")]
+    return [h.lower() for h in HASHTAG_RE.findall(caption or "") if not h.isdigit() and len(h) > 1]
 
 
 def parse_ts(ts: str) -> datetime:
@@ -118,7 +123,7 @@ def suggested_hashtags(result: dict, seeds: list[str], n: int = 12) -> list[str]
 
 def format_report(result: dict, queried: list[str], suggested: list[str], now_local: datetime) -> str:
     lines = [f"🔥 <b>Trend Radar</b> – {now_local:%d %b %Y}",
-             f"Scanned: {', '.join('#' + esc(t) for t in queried) or '—'}", ""]
+             f"Scanned: {', '.join(esc(t) if t.startswith('@') else '#' + esc(t) for t in queried) or '—'}", ""]
     if not result["top"]:
         lines.append("No reels found this run.")
     for i, it in enumerate(result["top"], 1):
@@ -157,10 +162,17 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     tcfg = cfg.trends
     seeds = tcfg.get("seed_hashtags", [])
     log_ = data.setdefault("hashtag_log", {})
-    queried = pick_hashtags(seeds, data.get("discovered_hashtags", []), log_, now,
-                            int(tcfg.get("per_run", 6)), int(tcfg.get("weekly_hashtag_budget", 30)))
     items: dict[str, dict] = {}
     errors: list[str] = []
+    notes: list[str] = []
+
+    blocked_until = data.get("hashtag_blocked_until")
+    hashtags_blocked = bool(blocked_until and datetime.fromisoformat(blocked_until) > now)
+    queried = [] if hashtags_blocked else pick_hashtags(
+        seeds, data.get("discovered_hashtags", []), log_, now,
+        int(tcfg.get("per_run", 6)), int(tcfg.get("weekly_hashtag_budget", 30)))
+    if hashtags_blocked:
+        notes.append("Hashtag search paused (needs Meta App Review) – using competitor radar.")
 
     for tag in queried:
         try:
@@ -173,20 +185,58 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
                     if is_reel(m) and m["id"] not in items:
                         items[m["id"]] = {**m, "source": tag, "score": score(m, now)}
         except Exception as exc:  # noqa: BLE001
+            msg = str(exc)
+            if "Public Content Access" in msg or "must be reviewed" in msg:
+                data["hashtag_blocked_until"] = (now + timedelta(days=7)).isoformat()
+                notes.append("Hashtag search needs Meta App Review for <b>Instagram Public Content Access</b> "
+                             "(free). Paused for 7 days; competitor radar keeps running.")
+                queried = []
+                break
             log.warning("hashtag #%s failed: %s", tag, exc)
             errors.append(f"#{tag}: {exc}")
 
-    for user in tcfg.get("competitors", []) or []:
+    # ---- competitor radar with automatic snowball discovery ----
+    bad = set(data.get("bad_competitors", []))
+    stats: dict = data.setdefault("competitor_stats", {})
+    configured = [u.lower().lstrip("@") for u in (tcfg.get("competitors") or [])]
+    discovered = [u for u in data.get("discovered_competitors", []) if u not in bad]
+    # best-performing known accounts first, then fresh discoveries
+    ranked_known = sorted(stats, key=lambda u: stats[u].get("avg_score", 0), reverse=True)
+    order: list[str] = []
+    for u in configured + ranked_known + discovered:
+        if u not in order and u not in bad and u != (tcfg.get("own_username") or "").lower():
+            order.append(u)
+    max_acc = int(tcfg.get("max_competitors_per_run", 12))
+    mention_counts: Counter = Counter()
+    scanned: list[str] = []
+    for user in order[:max_acc]:
         try:
-            bd = ig.business_discovery(user.lstrip("@"))
-            followers = bd.get("followers_count")
-            for m in (bd.get("media") or {}).get("data", []):
-                if is_reel(m) and m["id"] not in items:
-                    items[m["id"]] = {**m, "source": f"@{user.lstrip('@')}",
-                                      "score": score(m, now, followers)}
+            bd = ig.business_discovery(user)
         except Exception as exc:  # noqa: BLE001
-            log.warning("competitor @%s failed: %s", user, exc)
-            errors.append(f"@{user}: {exc}")
+            msg = str(exc)
+            if "code=110" in msg or "Invalid user" in msg or "Cannot find" in msg or "code=100" in msg:
+                bad.add(user)  # personal account / doesn't exist – never retry
+            else:
+                errors.append(f"@{user}: {msg[:120]}")
+            continue
+        scanned.append(user)
+        followers = bd.get("followers_count")
+        scores = []
+        for m in (bd.get("media") or {}).get("data", []):
+            mention_counts.update(set(extract_mentions(m.get("caption"))))
+            if is_reel(m) and m["id"] not in items:
+                s = score(m, now, followers)
+                scores.append(s)
+                items[m["id"]] = {**m, "source": f"@{user}", "followers": followers, "score": s}
+        stats[user] = {"followers": followers, "avg_score": round(sum(scores) / len(scores), 3) if scores else 0,
+                       "checked_at": now.isoformat(timespec="seconds")}
+
+    known = set(order) | bad
+    new_accounts = [u for u, _ in mention_counts.most_common() if u not in known]
+    data["discovered_competitors"] = (discovered + new_accounts)[:100]
+    data["bad_competitors"] = sorted(bad)[:500]
+    if new_accounts:
+        notes.append("New accounts discovered: " + " ".join("@" + esc(u) for u in new_accounts[:8]))
 
     exclude = {s.lower().lstrip("#") for s in seeds} | set(queried)
     result = analyse(list(items.values()), cfg.timezone, exclude, int(tcfg.get("top_n", 10)))
@@ -204,15 +254,15 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     cutoff = now - timedelta(days=8)
     data["hashtag_log"] = {t: ts for t, ts in log_.items() if datetime.fromisoformat(ts) >= cutoff}
 
-    report = format_report(result, queried, sugg, now.astimezone(ZoneInfo(cfg.timezone)))
+    report = format_report(result, queried + ["@" + u for u in scanned], sugg,
+                           now.astimezone(ZoneInfo(cfg.timezone)))
+    if notes:
+        report += "\n\n" + "\n".join("ℹ️ " + n for n in notes)
     if errors:
-        hint = ""
-        if any("code=10" in e or "Public Content" in e or "code=100" in e for e in errors):
-            hint = ("\n💡 Hashtag search needs the <b>Instagram Public Content Access</b> feature: "
-                    "Meta app → Use cases → Instagram API → Permissions and features → Add.")
-        report += "\n\n⚠️ " + esc("; ".join(errors)[:800]) + hint
+        report += "\n\n⚠️ " + esc("; ".join(errors)[:800])
     tg.send_message(cfg.telegram_user_id, report)
-    log.info("trend radar: %d reels ranked from %d hashtags, %d errors", len(items), len(queried), len(errors))
+    log.info("trend radar: %d reels ranked (%d hashtags, %d accounts), %d errors",
+             len(items), len(queried), len(scanned), len(errors))
     return data
 
 

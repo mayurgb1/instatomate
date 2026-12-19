@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta, timezone
 
 from src.config import Config, PageConfig
-from src.trends import (analyse, extract_hashtags, format_report, hook, pick_hashtags,
-                        run_trends, score)
+from src.trends import (analyse, extract_hashtags, extract_mentions, format_report, hook,
+                        pick_hashtags, run_trends, score)
 
 NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
 
@@ -15,6 +15,7 @@ def test_extract_hashtags_and_hook():
     cap = "Day 2. 12:08 AM #Stickman #horror\nmore #animation"
     assert extract_hashtags(cap) == ["stickman", "horror", "animation"]
     assert hook(cap) == "Day 2. 12:08 AM"
+    assert extract_mentions("by @Stick.Dimension. and mail a@b.com @x_y") == ["stick.dimension", "x_y"]
 
 
 def test_score_prefers_fresh_and_engaged():
@@ -54,7 +55,11 @@ class FakeIG:
         ]
 
     def business_discovery(self, username, limit=25):
-        raise RuntimeError("code=10 not allowed")
+        if username == "rival":
+            return {"followers_count": 50_000, "media": {"data": [
+                {"id": "r1", "media_product_type": "REELS", "like_count": 900, "comments_count": 40,
+                 "caption": "collab with @newguy and @rival #stickman", "permalink": "https://ig/r1", "timestamp": ts(4)}]}}
+        raise RuntimeError("code=110 Invalid user id")
 
 
 class FakeTG:
@@ -68,15 +73,36 @@ class FakeTG:
 
 def test_run_trends_end_to_end():
     cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
-                 trends={"seed_hashtags": ["stickman", "animation"], "competitors": ["rival"],
+                 trends={"seed_hashtags": ["stickman", "animation"], "competitors": ["rival", "ghost"],
                          "per_run": 2, "top_n": 5})
     tg = FakeTG()
     data = run_trends(cfg, FakeIG(), tg, NOW, {})
     assert data["queried"] == ["stickman", "animation"]
-    assert all(t["media_type"] == "VIDEO" for t in data["top"])      # images filtered out
+    assert all(t.get("media_type") == "VIDEO" or t.get("media_product_type") == "REELS" for t in data["top"])
     assert set(data["hashtag_log"]) == {"stickman", "animation"}
     assert "scary" in data["suggested_hashtags"]
-    assert "Trend Radar" in tg.sent[0] and "Public Content Access" in tg.sent[0]
+    assert "newguy" in data["discovered_competitors"]          # snowball discovery
+    assert "ghost" in data["bad_competitors"]                  # personal/invalid accounts skipped forever
+    assert data["competitor_stats"]["rival"]["followers"] == 50_000
+    assert "Trend Radar" in tg.sent[0] and "@newguy" in tg.sent[0]
+
+
+def test_hashtag_app_review_block_pauses_hashtags():
+    class BlockedIG(FakeIG):
+        def hashtag_id(self, name):
+            raise RuntimeError("code=10: To use 'Instagram Public Content Access', ... must be reviewed")
+    cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
+                 trends={"seed_hashtags": ["a", "b"], "competitors": ["rival"]})
+    tg = FakeTG()
+    data = run_trends(cfg, BlockedIG(), tg, NOW, {})
+    assert data["hashtag_blocked_until"] and data["top"]       # competitor radar still produced results
+    calls = []
+    class CountIG(BlockedIG):
+        def hashtag_id(self, name):
+            calls.append(name)
+            return super().hashtag_id(name)
+    run_trends(cfg, CountIG(), FakeTG(), NOW + timedelta(days=1), data)
+    assert calls == []                                       # paused, no wasted API calls
 
 
 def test_format_report_handles_empty():

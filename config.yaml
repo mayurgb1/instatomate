@@ -58,7 +58,9 @@ trends:
   page: page1                   # whose IG token is used for lookups
   seed_hashtags: [stickmananimation, stickman, animation, horrorstory, scarystories,
                   creepystories, whatwouldyoudo, animationreels]
-  competitors: []               # optional Business/Creator usernames to benchmark, e.g. [someanimator]
+  competitors: [stick.dimension]  # seed accounts; more are auto-discovered from @mentions/collabs
+  own_username: stickman.dimension
+  max_competitors_per_run: 12
   per_run: 6                    # hashtags scanned per run (new ones auto-discovered over time)
   weekly_hashtag_budget: 30     # Instagram limit: 30 unique hashtags per rolling 7 days
   top_n: 10
