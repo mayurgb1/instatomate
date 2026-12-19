@@ -35,12 +35,13 @@ def test_pick_hashtags_respects_weekly_budget():
 
 
 def test_analyse_discovers_cooccurring_hashtags():
-    items = [{"id": str(i), "score": i, "caption": "wow #stickman #newtrend #creepy", "timestamp": ts(3)}
-             for i in range(5)]
+    items = [{"id": str(i), "score": i, "caption": "wow #stickman #newtrend #creepy #acct" + str(i),
+              "source": f"@acct{i}", "timestamp": ts(3)} for i in range(5)]
     r = analyse(items, "Asia/Kolkata", exclude={"stickman"}, top_n=3)
     assert [x["id"] for x in r["top"]] == ["4", "3", "2"]
     assert "newtrend" in r["discovered_hashtags"] and "stickman" not in r["discovered_hashtags"]
     assert "stickman" in r["trending_hashtags"]
+    assert not any(t.startswith("acct") for t in r["trending_hashtags"])   # brand tags filtered
 
 
 class FakeIG:

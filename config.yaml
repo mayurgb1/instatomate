@@ -58,9 +58,13 @@ trends:
   page: page1                   # whose IG token is used for lookups
   seed_hashtags: [stickmananimation, stickman, animation, horrorstory, scarystories,
                   creepystories, whatwouldyoudo, animationreels]
-  competitors: [stick.dimension]  # seed accounts; more are auto-discovered from @mentions/collabs
+  # Seed accounts (verified Business/Creator animation accounts). More are auto-discovered
+  # from @mentions/collabs and weekly AI web search (needs GEMINI_API_KEY).
+  competitors: [stick.dimension, illymation, zackdfilms, alanbecker, sheddianime, seerlight,
+                naturalhabitatshorts, brknsergio, theodd1sout, adultswim, pixar]
+  niche: "hook-driven animated story reels: stickman, horror / last-person-on-earth, what-would-you-do choices, 2D/3D comedy shorts"
   own_username: stickman.dimension
-  max_competitors_per_run: 12
+  max_competitors_per_run: 15
   per_run: 6                    # hashtags scanned per run (new ones auto-discovered over time)
   weekly_hashtag_budget: 30     # Instagram limit: 30 unique hashtags per rolling 7 days
   top_n: 10

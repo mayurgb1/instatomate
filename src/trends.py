@@ -94,14 +94,21 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int) -> dict:
     items = sorted(items, key=lambda x: x["score"], reverse=True)
     top = items[:top_n]
     tag_counts: Counter = Counter()
+    tag_sources: dict[str, set] = {}
     hours: Counter = Counter()
     for it in items[: max(top_n * 3, 30)]:
-        tag_counts.update(set(extract_hashtags(it.get("caption"))))
+        tags = set(extract_hashtags(it.get("caption")))
+        tag_counts.update(tags)
+        for t in tags:
+            tag_sources.setdefault(t, set()).add(it.get("source", ""))
         try:
             hours[parse_ts(it["timestamp"]).astimezone(ZoneInfo(tz)).hour] += 1
         except (KeyError, ValueError):
             pass
-    trending_tags = [t for t, _ in tag_counts.most_common(40)]
+    accounts = {s.lstrip("@").replace(".", "").replace("_", "") for s in {it.get("source", "") for it in items}}
+    multi_source = len({it.get("source") for it in items}) > 1
+    trending_tags = [t for t, _ in tag_counts.most_common(60)
+                     if t not in accounts and (not multi_source or len(tag_sources.get(t, ())) >= 2)]
     discovered = [t for t in trending_tags if t not in exclude][:15]
     lengths = [len(it.get("caption") or "") for it in top]
     return {
@@ -158,6 +165,34 @@ def save_trends(data: dict, path: str = TRENDS_FILE) -> None:
     os.replace(tmp, path)
 
 
+def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
+                                  model: str = "gemini-2.5-flash", session=None) -> list[str]:
+    """Ask Gemini (with free Google Search grounding) for trending Instagram animation
+    accounts. Returns candidate usernames; each is later verified via business_discovery."""
+    import requests
+    s = session or requests.Session()
+    prompt = (
+        f"Search the web and list 25 currently popular, active Instagram accounts that post "
+        f"short animated reels in this niche: {niche}. Prefer accounts whose reels have strong hooks "
+        f"and high engagement (story/what-would-you-do/horror/comedy animation, stickman, 2D/3D shorts). "
+        f"Exclude these: {', '.join(sorted(known)[:80])}. "
+        "Reply ONLY with Instagram usernames, one per line, without @ or any other text.")
+    r = s.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        params={"key": api_key},
+        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
+        timeout=120)
+    r.raise_for_status()
+    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    text = "\n".join(p.get("text", "") for p in parts)
+    out = []
+    for line in text.splitlines():
+        u = line.strip().lstrip("-*•0123456789. ").lstrip("@").strip().lower()
+        if re.fullmatch(r"[a-z0-9._]{2,30}", u) and u not in known and u not in out:
+            out.append(u)
+    return out[:25]
+
+
 def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     tcfg = cfg.trends
     seeds = tcfg.get("seed_hashtags", [])
@@ -200,13 +235,30 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     stats: dict = data.setdefault("competitor_stats", {})
     configured = [u.lower().lstrip("@") for u in (tcfg.get("competitors") or [])]
     discovered = [u for u in data.get("discovered_competitors", []) if u not in bad]
-    # best-performing known accounts first, then fresh discoveries
+
+    # weekly AI web discovery of new accounts (free Gemini + Google Search grounding)
+    last_ai = data.get("ai_discovery_at")
+    if cfg.gemini_api_key and (not last_ai or now - datetime.fromisoformat(last_ai) > timedelta(days=7)):
+        try:
+            known = set(configured) | set(discovered) | bad | set(stats)
+            found = discover_accounts_with_gemini(
+                cfg.gemini_api_key, tcfg.get("niche", "animation"), known, cfg.caption_model)
+            discovered = discovered + found
+            data["ai_discovery_at"] = now.isoformat()
+            if found:
+                notes.append(f"🤖 AI web search suggested {len(found)} new accounts to verify.")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("AI account discovery failed: %s", exc)
+    # best-performing known accounts first, then fresh discoveries (always explore a few new ones)
     ranked_known = sorted(stats, key=lambda u: stats[u].get("avg_score", 0), reverse=True)
-    order: list[str] = []
-    for u in configured + ranked_known + discovered:
-        if u not in order and u not in bad and u != (tcfg.get("own_username") or "").lower():
-            order.append(u)
     max_acc = int(tcfg.get("max_competitors_per_run", 12))
+    explore = max(2, max_acc // 3)
+    fresh = [u for u in discovered if u not in stats]
+    order: list[str] = []
+    own = (tcfg.get("own_username") or "").lower()
+    for u in configured + ranked_known[: max_acc - explore] + fresh[:explore] + ranked_known + fresh:
+        if u not in order and u not in bad and u != own:
+            order.append(u)
     mention_counts: Counter = Counter()
     scanned: list[str] = []
     for user in order[:max_acc]:

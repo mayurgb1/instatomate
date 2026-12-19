@@ -3,28 +3,143 @@
   "hashtag_blocked_until": "2026-12-26T18:07:57.313373+00:00",
   "competitor_stats": {
     "stick.dimension": {
-      "followers": 35217,
+      "followers": 35219,
       "avg_score": 2.991,
-      "checked_at": "2026-12-19T18:07:57+00:00"
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "illymation": {
+      "followers": 173152,
+      "avg_score": 2.954,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "zackdfilms": {
+      "followers": 11617567,
+      "avg_score": 0.937,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "alanbecker": {
+      "followers": 1269960,
+      "avg_score": 0.509,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "sheddianime": {
+      "followers": 251634,
+      "avg_score": 0.511,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "seerlight": {
+      "followers": 772202,
+      "avg_score": 0.446,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "naturalhabitatshorts": {
+      "followers": 4007640,
+      "avg_score": 0.081,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "brknsergio": {
+      "followers": 395482,
+      "avg_score": 0.053,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "theodd1sout": {
+      "followers": 3402027,
+      "avg_score": 0.265,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "adultswim": {
+      "followers": 3749112,
+      "avg_score": 0.19,
+      "checked_at": "2026-12-19T18:12:56+00:00"
+    },
+    "pixar": {
+      "followers": 11850390,
+      "avg_score": 0.135,
+      "checked_at": "2026-12-19T18:12:56+00:00"
     }
   },
   "discovered_competitors": [],
   "bad_competitors": [],
-  "updated_at": "2026-12-19T18:07:57+00:00",
+  "updated_at": "2026-12-19T18:12:56+00:00",
   "queried": [],
   "top": [
+    {
+      "id": "17995568913096863",
+      "caption": "what “setting boundaries” can look like 🙅‍♀️\n\nI had such a blast animating the ponies!!! #illymation #mylittlepony \n\nVOICE ACTING from whaletran voicing Crystal, funkyfrogbait voicing Ava, and audity voicing Zoey!",
+      "comments_count": 159,
+      "like_count": 37733,
+      "media_product_type": "REELS",
+      "media_type": "VIDEO",
+      "permalink": "https://www.instagram.com/reel/DhGWpB6NzBs/",
+      "timestamp": "2026-12-18T18:07:18+0000",
+      "source": "@illymation",
+      "followers": 173152,
+      "score": 44.045
+    },
     {
       "id": "18376910581242235",
       "caption": "Part 2: you're the last person on Earth… so who just knocked on your door? 🚪\n\nA stranger told you to turn off your light. You hid on the floor, in the dark.\nThen a door slammed… in an empty building.\n\nWhat do you do?\nA) Open the door\nB) Trust the phone\nComment A or B. The most voted choice decides Part 3 👇\n\nFollow for Part 3 🔦 Part 1 is pinned on my profile.\n\nVoice: elevenlabs.io\n\n#stickman #animation #lastmanonearth #horrorstory #storytime",
       "comments_count": 15854,
-      "like_count": 194408,
+      "like_count": 194409,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
       "permalink": "https://www.instagram.com/reel/DfViPqtSRxY/",
       "timestamp": "2026-11-04T22:31:51+0000",
       "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 15.778
+      "followers": 35219,
+      "score": 15.776
+    },
+    {
+      "id": "18665045884047209",
+      "caption": "'Asterick'🎡 (Saves&Shares Appreciated!💕)\nBleach had one of those bangers openings tho 🙂‍↕️🎵\nLive wallpaper at Patreon & prints at store later!\n#bleach #bleachanime #ichigo",
+      "comments_count": 145,
+      "like_count": 34531,
+      "media_product_type": "REELS",
+      "media_type": "VIDEO",
+      "permalink": "https://www.instagram.com/reel/DhGj_omBCwU/",
+      "timestamp": "2026-12-18T20:00:03+0000",
+      "source": "@seerlight",
+      "followers": 772202,
+      "score": 9.886
+    },
+    {
+      "id": "18124067507054250",
+      "caption": "Eggman Meets His Match",
+      "comments_count": 169,
+      "like_count": 58444,
+      "media_product_type": "REELS",
+      "media_type": "VIDEO",
+      "permalink": "https://www.instagram.com/reel/DhFtEwgBp6h/",
+      "timestamp": "2026-12-18T12:00:06+0000",
+      "source": "@alanbecker",
+      "followers": 1269960,
+      "score": 7.195
+    },
+    {
+      "id": "17990663375891894",
+      "caption": "They Disguised McDonald's As Organic Food 😬",
+      "comments_count": 1303,
+      "like_count": 341139,
+      "media_product_type": "REELS",
+      "media_type": "VIDEO",
+      "permalink": "https://www.instagram.com/reel/DhF61s_pAuJ/",
+      "timestamp": "2026-12-18T14:01:16+0000",
+      "source": "@zackdfilms",
+      "followers": 11617567,
+      "score": 4.976
+    },
+    {
+      "id": "17901562953683310",
+      "caption": "Could A Hydra Feed A Village Forever? 🤨",
+      "comments_count": 280,
+      "like_count": 24344,
+      "media_product_type": "REELS",
+      "media_type": "VIDEO",
+      "permalink": "https://www.instagram.com/reel/DhItTJWnflk/",
+      "timestamp": "2026-12-19T16:01:12+0000",
+      "source": "@zackdfilms",
+      "followers": 11617567,
+      "score": 3.878
     },
     {
       "id": "18122234039319732",
@@ -36,131 +151,74 @@
       "permalink": "https://www.instagram.com/reel/DfVgZM1yaF-/",
       "timestamp": "2026-11-04T22:15:26+0000",
       "source": "@stick.dimension",
-      "followers": 35217,
+      "followers": 35219,
       "score": 3.691
     },
     {
-      "id": "18082275443746150",
-      "caption": "You're the last person on Earth… and something at your door sounds exactly like your mom. 🚪\n\nYou chose B. You trusted the phone. The stranger's rule: whatever it says, don't answer.\nThen your phone buzzes. A new message… from Mom.\n\nWhat do you do? A) Trust your mom B) Trust the stranger. Comment A or B, the most voted choice decides Part 4. 👇\n\nFollow for Part 4 🔦\n\nVoice: elevenlabs.io\n\n#stickman #animation #lastmanonearth #horrorstory #storytime",
-      "comments_count": 2939,
-      "like_count": 18154,
+      "id": "18174973696480290",
+      "caption": "The Bear That Held His Father’s Voice 😢",
+      "comments_count": 145,
+      "like_count": 35332,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DfffFenyrgJ/",
-      "timestamp": "2026-11-08T19:17:09+0000",
-      "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 1.959
+      "permalink": "https://www.instagram.com/reel/DhIfnw5l5iv/",
+      "timestamp": "2026-12-19T14:01:40+0000",
+      "source": "@zackdfilms",
+      "followers": 11617567,
+      "score": 3.456
     },
     {
-      "id": "17998746426020887",
-      "caption": "Imagine everyone on Earth is gone… so who is holding your door handle down? 🚪\n\nThe stranger texts back: \"Lock it. Quietly.\" Then the moonlight in your window fades… and your phone is the only light left.\n\nWhat do you do? A) Call your mom B) Call the stranger. Comment A or B, the most voted choice decides Part 5 👇\n\nFollow for Part 5 🔦\n\nVoice: elevenlabs.io\n\n#stickman #animation #lastmanonearth #horrorstory #storytime",
-      "comments_count": 1130,
-      "like_count": 7777,
+      "id": "17934066582181153",
+      "caption": "The Eggman Got The Master Plan",
+      "comments_count": 49,
+      "like_count": 4535,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DfnVREzSKdP/",
-      "timestamp": "2026-11-11T20:25:26+0000",
-      "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 0.89
+      "permalink": "https://www.instagram.com/reel/DhIS1YqhoCH/",
+      "timestamp": "2026-12-19T12:09:07+0000",
+      "source": "@alanbecker",
+      "followers": 1269960,
+      "score": 3.012
     },
     {
-      "id": "17918361477510605",
-      "caption": "You're the last person on Earth… and your phone says: \"Turn around.\" 👀\n\nYou chose A. So you turn. Two eyes in the dark… higher than yours.\nRule #7: never run. Then the steps go down… to your floor.\n\nWhat do you do?\nA) Go down to Mom B) Stay up here\nComment A or B, the most voted choice decides Part 8. 👇\n\nFollow for Part 8 🔦\n\nVoice: elevenlabs.io\n\n#stickman #animation #lastmanonearth #horrorstory #storytime",
-      "comments_count": 412,
-      "like_count": 1843,
+      "id": "17892975471498404",
+      "caption": "Savage mum 5- Chucky enters an African home #strangerthings #funnyreel #cartoon #animation",
+      "comments_count": 9104,
+      "like_count": 1636305,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DgdUI5rS3sE/",
-      "timestamp": "2026-12-02T19:34:28+0000",
-      "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 0.643
-    },
-    {
-      "id": "17946873927091826",
-      "caption": "You're the last person on Earth… and someone upstairs just begged you for help. 🚪\n\nYou chose A, so you go up. Rule #6: count your steps.\nThen you hear one more. Not yours.\n\nWhat do you do?\nA) Turn around B) Run inside\nComment A or B, the most voted choice decides Part 7. 👇\n\nFollow for Part 7 🔦\n\nVoice: elevenlabs.io\n\n#stickman #animation #lastmanonearth #horrorstory #storytime",
-      "comments_count": 427,
-      "like_count": 2330,
-      "media_product_type": "REELS",
-      "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DgGi3DrSfkh/",
-      "timestamp": "2026-11-23T23:20:07+0000",
-      "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 0.456
-    },
-    {
-      "id": "17986504028900359",
-      "caption": "Imagine everyone on Earth is gone… and you finally call the stranger who keeps texting you. 📞\n\nIt rings. Once. Twice.\nThen, somewhere above you… you hear their phone ringing. Inside your building.\nAnd the footsteps outside your door start to climb.\n\nWhat do you do? A) Go up and help B) Stay locked in. Comment A or B, the most voted choice decides Part 6 👇\n\nFollow for Part 6 🔦\n\nVoice: elevenlabs.io\n\n#stickman #animation #lastmanonearth #horrorstory #storytime",
-      "comments_count": 416,
-      "like_count": 2593,
-      "media_product_type": "REELS",
-      "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/Df8BUrDyUI6/",
-      "timestamp": "2026-11-19T21:14:35+0000",
-      "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 0.407
-    },
-    {
-      "id": "18129352430511309",
-      "caption": "You pressed 1. The elevator fell to floor -999. 🛗\n\nEndless yellow rooms. Buzzing lights. Nobody answers when you call out…\nThen the elevator behind you turns back on.\n\nWhat do you do?\nA) Get back in the elevator\nB) Stay with the voice\nComment A or B. The most voted choice decides Part 2 👇\n\nFollow for Part 2 🔦\n\nVoice: elevenlabs.io\n\n#backrooms #liminalspace #horror #pov #stickman",
-      "comments_count": 73,
-      "like_count": 835,
-      "media_product_type": "REELS",
-      "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/Df5ZtDyy5fy/",
-      "timestamp": "2026-11-18T20:51:19+0000",
-      "source": "@stick.dimension",
-      "followers": 35217,
-      "score": 0.107
+      "permalink": "https://www.instagram.com/reel/DY9upD3IcU_/",
+      "timestamp": "2026-05-30T13:39:30+0000",
+      "source": "@sheddianime",
+      "followers": 251634,
+      "score": 2.479
     }
   ],
   "trending_hashtags": [
-    "stickman",
-    "storytime",
-    "lastmanonearth",
     "animation",
-    "horrorstory",
-    "apocalypse",
-    "7",
-    "6",
-    "horror",
-    "liminalspace",
-    "backrooms",
-    "pov"
+    "funny",
+    "cartoon"
   ],
   "discovered_hashtags": [
-    "storytime",
-    "lastmanonearth",
-    "apocalypse",
-    "7",
-    "6",
-    "horror",
-    "liminalspace",
-    "backrooms",
-    "pov"
+    "funny",
+    "cartoon"
   ],
   "best_hours": [
-    4,
     1,
-    2,
-    3
+    17,
+    19,
+    0
   ],
   "suggested_hashtags": [
-    "stickman",
-    "storytime",
-    "lastmanonearth",
     "animation",
+    "funny",
+    "cartoon",
+    "stickmananimation",
+    "stickman",
     "horrorstory",
-    "apocalypse",
-    "7",
-    "6",
-    "horror",
-    "liminalspace",
-    "backrooms",
-    "pov"
+    "scarystories",
+    "creepystories",
+    "whatwouldyoudo",
+    "animationreels"
   ]
 }
