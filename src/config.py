@@ -48,6 +48,7 @@ class Config:
     publish_poll_interval: float = 10.0
     publish_timeout: float = 900.0
     video: dict = field(default_factory=dict)
+    trends: dict = field(default_factory=dict)
     telegram_token: str = ""
     telegram_user_id: int = 0
     google_sa_info: dict | None = None
@@ -118,6 +119,7 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         publish_poll_interval=float(poll.get("interval_s", 10)),
         publish_timeout=float(poll.get("timeout_s", 900)),
         video=raw.get("video") or {},
+        trends=raw.get("trends") or {},
         telegram_token=env.get("TELEGRAM_BOT_TOKEN", "").strip(),
         telegram_user_id=int(uid) if uid else 0,
         google_sa_info=sa_info,

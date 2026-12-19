@@ -83,6 +83,7 @@ def generate_caption(
     *,
     model: str = DEFAULT_MODEL,
     page_name: str = "",
+    trending_hashtags: list[str] | None = None,
     max_chars: int = 2200,
     max_hashtags: int = 30,
     session: requests.Session | None = None,
@@ -91,6 +92,9 @@ def generate_caption(
         raise CaptionError("GEMINI_API_KEY is not set")
     s = session or requests.Session()
     prompt = PROMPT if not page_name else f"{PROMPT}\nAccount name: {page_name}"
+    if trending_hashtags:
+        prompt += ("\nHashtags currently trending in this niche (prefer the relevant ones): "
+                   + " ".join("#" + t for t in trending_hashtags[:20]))
     if os.path.getsize(path) <= INLINE_LIMIT_BYTES:
         with open(path, "rb") as f:
             b64 = base64.b64encode(f.read()).decode("ascii")

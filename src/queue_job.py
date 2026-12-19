@@ -23,6 +23,16 @@ from .telegram import TelegramClient, approval_keyboard, esc
 log = logging.getLogger("queue")
 
 
+def _trending_hashtags(cfg: Config) -> list[str]:
+    if not cfg.trends.get("use_in_captions", True):
+        return []
+    try:
+        from .trends import load_trends
+        return load_trends().get("suggested_hashtags", [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
     known = state.known_ids(page.key)
     pending = [f for f in drive.list_videos(page.folder_id) if f["id"] not in known]
@@ -43,6 +53,7 @@ def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
                     vpath, cfg.gemini_api_key,
                     model=cfg.caption_model,
                     page_name=page.name,
+                    trending_hashtags=_trending_hashtags(cfg),
                     max_chars=cfg.video.get("max_caption_chars", 2200),
                     max_hashtags=cfg.video.get("max_hashtags", 30),
                 )

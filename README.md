@@ -164,6 +164,27 @@ Local run (PowerShell): set the env vars, then `python -m src.queue_job --force`
 
 ---
 
+## Trend Radar (workflow `trends`, daily 08:00 IST)
+
+`src/trends.py` finds and ranks trending reels in your niche using **official, read-only** endpoints. It is
+analysis only: it never downloads or reposts other creators' videos.
+
+* **Hashtags:** `ig_hashtag_search` → `top_media` / `recent_media`. It starts from `trends.seed_hashtags`, then
+  **auto-discovers** co-occurring hashtags and rotates them while staying within Instagram's
+  30-unique-hashtags-per-7-days limit.
+* **Competitors (optional):** `business_discovery` on the usernames in `trends.competitors`. Scores are
+  normalised by follower count.
+* **Ranking:** engagement velocity = (likes + 3×comments) / (age_hours + 2)^1.2.
+* **Output:**
+  * A Telegram report: the top reels with links and hooks, trending hashtags, hot posting hours, and suggested hashtags.
+  * `trends.json`, committed to the repo.
+  * The suggested hashtags are fed into AI captions (`use_in_captions`).
+* **Permissions:**
+  * Hashtag search needs the **Instagram Public Content Access** feature, which requires Meta **App Review**
+    (Business Verification + screencast).
+  * `business_discovery` needs a token that also has `instagram_manage_insights`, `pages_show_list` and
+    `pages_read_engagement`.
+
 ## Cost and limits
 
 > **Actions minutes:** a 5-minute poll is about 288 runs a day. GitHub bills each job rounded **up to 1 minute**,

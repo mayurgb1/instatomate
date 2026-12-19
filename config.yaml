@@ -49,3 +49,17 @@ retry:
 publish_poll:
   interval_s: 10
   timeout_s: 900
+
+
+# Trend Radar (workflow "trends", daily). Finds and ranks trending reels in your
+# niche using the official hashtag search + business discovery APIs. Analysis only.
+trends:
+  enabled: true
+  page: page1                   # whose IG token is used for lookups
+  seed_hashtags: [stickmananimation, stickman, animation, horrorstory, scarystories,
+                  creepystories, whatwouldyoudo, animationreels]
+  competitors: []               # optional Business/Creator usernames to benchmark, e.g. [someanimator]
+  per_run: 6                    # hashtags scanned per run (new ones auto-discovered over time)
+  weekly_hashtag_budget: 30     # Instagram limit: 30 unique hashtags per rolling 7 days
+  top_n: 10
+  use_in_captions: true         # feed trending hashtags into AI captions

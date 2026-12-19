@@ -106,6 +106,25 @@ class InstagramClient:
     def permalink(self, media_id: str) -> str:
         return self._req("GET", media_id, fields="permalink").get("permalink", "")
 
+    # ---------- Trend Radar (read-only, official endpoints) ----------
+    MEDIA_FIELDS = ("id,caption,media_type,media_product_type,like_count,comments_count,"
+                    "permalink,timestamp")
+
+    def hashtag_id(self, name: str) -> str | None:
+        d = self._req("GET", "ig_hashtag_search", user_id=self.ig_id, q=name.lstrip("#"))
+        data = d.get("data") or []
+        return data[0]["id"] if data else None
+
+    def hashtag_media(self, hashtag_id: str, edge: str = "top_media", limit: int = 50) -> list[dict]:
+        d = self._req("GET", f"{hashtag_id}/{edge}", user_id=self.ig_id,
+                      fields=self.MEDIA_FIELDS, limit=limit)
+        return d.get("data") or []
+
+    def business_discovery(self, username: str, limit: int = 25) -> dict:
+        f = (f"business_discovery.username({username}){{username,followers_count,"
+             f"media.limit({limit}){{{self.MEDIA_FIELDS}}}}}")
+        return self._req("GET", self.ig_id, fields=f).get("business_discovery", {})
+
 
 def refresh_long_lived_token(token: str, session: requests.Session | None = None) -> tuple[str, int]:
     s = session or requests.Session()

@@ -1,0 +1,39 @@
+name: trends
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 08:00 IST daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instatomate-state
+  cancel-in-progress: false
+
+jobs:
+  trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Trend Radar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
+          IG_PAGE1_ID: ${{ secrets.IG_PAGE1_ID }}
+          IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}
+          IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
+          IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
+        run: python -m src.trends
+      - name: Commit trends
+        if: always()
+        env:
+          FILES: trends.json
+        run: bash scripts/commit_state.sh trends
