@@ -115,7 +115,7 @@ def env():
         state.add_awaiting("page1", "f1", "a.mp4", "t1", 5)
         tg, drive, ig = FakeTelegram(updates), FakeDrive(), ig or FakeIG()
         ctx = Context(cfg=make_cfg(dry), state=state, telegram=tg, drive=drive,
-                      ig_factory=lambda p: ig, sleep=lambda s: None, probe=probe)
+                      ig_factory=lambda p: ig, sleep=lambda s: None, probe=probe, transcode=None)
         return ctx, tg, drive, ig
     return build
 

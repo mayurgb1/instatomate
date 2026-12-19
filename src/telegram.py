@@ -36,6 +36,7 @@ def parse_callback(data: str) -> tuple[str, str, str] | None:
 class TelegramClient:
     def __init__(self, token: str, session: requests.Session | None = None):
         self.base = f"https://api.telegram.org/bot{token}"
+        self._token = token
         self.s = session or requests.Session()
 
     def _call(self, method: str, _tries: int = 3, **payload):
@@ -43,7 +44,8 @@ class TelegramClient:
             r = self.s.post(f"{self.base}/{method}", json=payload, timeout=60)
             data = r.json()
         except (requests.RequestException, ValueError) as exc:
-            raise TelegramError(f"Telegram {method} request failed: {exc}") from exc
+            msg = str(exc).replace(self._token, "***") if self._token else str(exc)
+            raise TelegramError(f"Telegram {method} request failed: {msg}") from None
         retry_after = (data.get("parameters") or {}).get("retry_after")
         if not data.get("ok") and retry_after and _tries > 1:  # 429 flood control
             log.warning("Telegram rate limit, sleeping %ss", retry_after)
@@ -73,6 +75,17 @@ class TelegramClient:
         except TelegramError as exc:  # callback may have expired – not fatal
             log.warning("answerCallbackQuery failed: %s", exc)
 
-    def get_updates(self, offset: int) -> list[dict]:
+    def get_updates(self, offset: int, timeout: int = 0) -> list[dict]:
+        if timeout:
+            try:
+                r = self.s.post(f"{self.base}/getUpdates", timeout=timeout + 15, json={
+                    "offset": offset, "timeout": timeout,
+                    "allowed_updates": ["callback_query", "message"]})
+                data = r.json()
+            except (requests.RequestException, ValueError) as exc:
+                raise TelegramError(f"getUpdates failed: {str(exc).replace(self._token, '***')}") from None
+            if not data.get("ok"):
+                raise TelegramError(f"getUpdates error: {data.get('description')}")
+            return data["result"]
         return self._call("getUpdates", offset=offset, timeout=0,
                           allowed_updates=["callback_query", "message"])

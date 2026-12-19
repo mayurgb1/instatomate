@@ -81,6 +81,22 @@ def validate(info: VideoInfo, rules: dict) -> list[str]:
     return errs
 
 
+def transcode(src: str, dst: str) -> None:
+    """Re-encode to Instagram-safe H.264/AAC 1080x1920 MP4 (pads to 9:16, faststart)."""
+    vf = ("scale=1080:1920:force_original_aspect_ratio=decrease,"
+          "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", vf,
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-profile:v", "high",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+           "-movflags", "+faststart", dst]
+    try:
+        subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=1800)
+    except FileNotFoundError as exc:
+        raise RuntimeError("ffmpeg not found – install ffmpeg") from exc
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"ffmpeg transcode failed: {exc.stderr.strip()[:300]}") from exc
+
+
 def validate_caption(caption: str, rules: dict) -> list[str]:
     errs = []
     if len(caption) > rules.get("max_caption_chars", 2200):

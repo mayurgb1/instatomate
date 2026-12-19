@@ -11,7 +11,7 @@ import requests
 from .retry import PermanentError
 
 log = logging.getLogger(__name__)
-GRAPH = "https://graph.instagram.com"
+GRAPH = "https://graph.facebook.com"
 RUPLOAD = "https://rupload.facebook.com/ig-api-upload"
 # OAuth / permission errors: retrying will not help
 PERMANENT_CODES = {10, 100, 190, 200, 803}
@@ -31,13 +31,14 @@ class ContainerError(IGError):
 
 class InstagramClient:
     def __init__(self, ig_id: str, token: str, version: str = "v21.0",
-                 session: requests.Session | None = None):
+                 host: str = GRAPH, session: requests.Session | None = None):
         self.ig_id, self.token, self.version = ig_id, token, version
+        self.host = host.rstrip("/")
         self.s = session or requests.Session()
 
     def _req(self, method: str, path: str, **params) -> dict:
         params["access_token"] = self.token
-        url = f"{GRAPH}/{self.version}/{path}"
+        url = f"{self.host}/{self.version}/{path}"
         try:
             if method == "GET":
                 r = self.s.get(url, params=params, timeout=60)

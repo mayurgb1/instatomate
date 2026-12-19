@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
+import tempfile
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from .caption import generate_caption
 from .config import Config, PageConfig, load_config
 from .drive import DriveClient
 from .log import setup_logging
@@ -30,16 +33,34 @@ def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
         return False
     f = pending[0]
     txt_id, caption = drive.find_caption(page.folder_id, f["name"])
+    ai_note = ""
+    if not caption and cfg.gemini_api_key:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                vpath = os.path.join(tmp, "reel.mp4")
+                drive.download(f["id"], vpath)
+                caption = generate_caption(
+                    vpath, cfg.gemini_api_key,
+                    model=cfg.caption_model,
+                    page_name=page.name,
+                    max_chars=cfg.video.get("max_caption_chars", 2200),
+                    max_hashtags=cfg.video.get("max_hashtags", 30),
+                )
+            ai_note = " <i>(AI-generated)</i>"
+            log.info("[%s] generated AI caption for %s (%d chars)", page.key, f["name"], len(caption))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[%s] AI caption failed for %s: %s", page.key, f["name"], exc)
     size_mb = int(f.get("size", 0)) / 1_048_576
     prefix = "🧪 <b>DRY RUN</b>\n" if cfg.dry_run else ""
     text = (
         f"{prefix}🎬 <b>{esc(page.name)}</b> – reel ready for approval\n\n"
         f"<b>File:</b> {esc(f['name'])} ({size_mb:.1f} MB)\n"
         f"<b>Drive:</b> {DriveClient.link(f['id'])}\n\n"
-        f"<b>Caption:</b>\n{esc(caption) if caption else '<i>(no caption file)</i>'}"
+        f"<b>Caption{ai_note}:</b>\n{esc(caption) if caption else '<i>(no caption file)</i>'}"
     )
     msg_id = tg.send_message(cfg.telegram_user_id, text, approval_keyboard(page.key, f["id"]))
-    state.add_awaiting(page.key, f["id"], f["name"], txt_id, msg_id)
+    state.add_awaiting(page.key, f["id"], f["name"], txt_id, msg_id,
+                       caption=caption if (not txt_id and caption) else None)
     log.info("[%s] queued %s (%s) for approval", page.key, f["name"], f["id"])
     return True
 

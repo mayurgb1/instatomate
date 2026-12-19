@@ -42,6 +42,7 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
           DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
         run: python -m src.queue_job ${{ inputs.force && '--force' || '' }}
       - name: Commit state

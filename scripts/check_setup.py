@@ -21,7 +21,7 @@ OK, BAD = "  [OK]  ", "  [FAIL]"
 def load_env_file(path: str) -> None:
     if not os.path.exists(path):
         return
-    for line in open(path, encoding="utf-8"):
+    for line in open(path, encoding="utf-8-sig"):
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
@@ -89,10 +89,8 @@ def main() -> int:
         def ig(p=p):
             from src.instagram import InstagramClient
             p.require("ig_id", "token")
-            c = InstagramClient(p.ig_id, p.token, cfg.graph_version)
-            me = c._req("GET", "me", fields="user_id,username")
-            if str(me.get("user_id")) != p.ig_id and str(me.get("id")) != p.ig_id:
-                raise RuntimeError(f"{p.ig_id_env}={p.ig_id} but token belongs to user_id={me.get('user_id')}")
+            c = InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host)
+            me = c._req("GET", p.ig_id, fields="id,username")
             used, total = c.publishing_limit()
             return f"@{me.get('username')} quota {used}/{total}"
         check(f"{p.key} account", ig)

@@ -42,6 +42,7 @@ class Context:
     ig_factory: Callable[[PageConfig], object]
     sleep: Callable[[float], None] = time.sleep
     probe: Callable[[str], video.VideoInfo] = video.probe
+    transcode: Callable[[str, str], None] | None = video.transcode
     save: Callable[[], None] = lambda: None
     seen: set = field(default_factory=set)
 
@@ -61,8 +62,9 @@ class Context:
 
 
 # ---------------------------------------------------------------- entry points
-def process_updates(ctx: Context) -> int:
-    updates = ctx.telegram.get_updates(offset=ctx.state.offset)
+def process_updates(ctx: Context, long_poll: int = 0) -> int:
+    updates = ctx.telegram.get_updates(offset=ctx.state.offset, timeout=long_poll) if long_poll \
+        else ctx.telegram.get_updates(offset=ctx.state.offset)
     log.info("received %d update(s)", len(updates))
     for upd in updates:
         # advance offset first: a poisoned update must never block the queue
@@ -185,7 +187,10 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict) -> st
         log.warning("%s is already in posted/ – marking as posted", item["name"])
         return finalize(ctx, page, file_id, item, item.get("media_id"))
 
-    caption = ctx.retry(lambda: drive.read_text(item["txt_id"]), "read caption") if item.get("txt_id") else ""
+    if item.get("txt_id"):
+        caption = ctx.retry(lambda: drive.read_text(item["txt_id"]), "read caption")
+    else:
+        caption = item.get("caption") or ""
     errs = video.validate_caption(caption, ctx.cfg.video)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -195,7 +200,18 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict) -> st
             info = ctx.probe(path)
         except ValueError as exc:
             raise ValidationFailed(str(exc)) from exc
-        errs += video.validate(info, ctx.cfg.video)
+        vid_errs = video.validate(info, ctx.cfg.video)
+        if vid_errs and ctx.cfg.video.get("auto_transcode", True) and ctx.transcode:
+            log.info("[%s] %s needs conversion (%s) – transcoding", page.key, item["name"], "; ".join(vid_errs))
+            fixed = os.path.join(tmp, "reel_fixed.mp4")
+            try:
+                ctx.transcode(path, fixed)
+                path = fixed
+                info = ctx.probe(path)
+                vid_errs = video.validate(info, ctx.cfg.video)
+            except (ValueError, RuntimeError) as exc:
+                vid_errs.append(f"auto-transcode failed: {exc}")
+        errs += vid_errs
         if errs:
             raise ValidationFailed("; ".join(errs))
 
@@ -214,6 +230,7 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict) -> st
             new_cid, uri = ig.create_resumable_container(caption)
             ctx.state.mark(file_id, PUBLISHING, container_id=new_cid)
             ctx.save()
+            ctx.sleep(5)  # Meta's upload endpoint often rejects bytes sent right after container creation
             ig.upload(new_cid, path, uri)
             ig.wait_until_finished(new_cid, ctx.cfg.publish_poll_interval,
                                    ctx.cfg.publish_timeout, sleep=ctx.sleep)
@@ -301,12 +318,23 @@ def main() -> int:
     ctx = Context(
         cfg=cfg, state=state, telegram=TelegramClient(cfg.telegram_token),
         drive=DriveClient(cfg.google_sa_info),
-        ig_factory=lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version),
+        ig_factory=lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host),
         save=lambda: state.save(cfg.state_file),
     )
     log.info("poll run (dry_run=%s, offset=%d)", cfg.dry_run, state.offset)
+    # Stay connected for LISTEN_SECONDS using Telegram long polling, so taps are
+    # handled within ~1s instead of waiting for the next scheduled run.
+    listen = int(os.environ.get("LISTEN_SECONDS", "0") or 0)
+    deadline = time.monotonic() + listen
     try:
         process_updates(ctx)
+        while time.monotonic() < deadline:
+            ctx.seen.clear()
+            try:
+                process_updates(ctx, long_poll=min(25, max(1, int(deadline - time.monotonic()))))
+            except Exception as exc:  # noqa: BLE001 – transient network errors
+                log.warning("long poll error: %s", exc)
+                time.sleep(3)
     finally:
         state.save(cfg.state_file)
     return 0

@@ -40,6 +40,7 @@ class Config:
     timezone: str = "Asia/Kolkata"
     dry_run: bool = False
     state_file: str = "state.json"
+    graph_host: str = "https://graph.facebook.com"
     graph_version: str = "v21.0"
     slot_grace_minutes: int = 90
     retry_attempts: int = 3
@@ -50,6 +51,8 @@ class Config:
     telegram_token: str = ""
     telegram_user_id: int = 0
     google_sa_info: dict | None = None
+    gemini_api_key: str = ""
+    caption_model: str = "gemini-2.5-flash"
 
     def require(self, *names: str) -> None:
         missing = [n for n in names if not getattr(self, n)]
@@ -107,6 +110,7 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         timezone=raw.get("timezone", "Asia/Kolkata"),
         dry_run=dry,
         state_file=raw.get("state_file", "state.json"),
+        graph_host=raw.get("graph_api_host", "https://graph.facebook.com").rstrip("/"),
         graph_version=raw.get("graph_api_version", "v21.0"),
         slot_grace_minutes=int(raw.get("slot_grace_minutes", 90)),
         retry_attempts=int(retry.get("attempts", 3)),
@@ -117,4 +121,6 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         telegram_token=env.get("TELEGRAM_BOT_TOKEN", "").strip(),
         telegram_user_id=int(uid) if uid else 0,
         google_sa_info=sa_info,
+        gemini_api_key=env.get("GEMINI_API_KEY", "").strip(),
+        caption_model=raw.get("caption_model", "gemini-2.5-flash"),
     )

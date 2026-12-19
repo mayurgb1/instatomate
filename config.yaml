@@ -4,6 +4,7 @@
 timezone: Asia/Kolkata       # all posting times below are in this timezone
 dry_run: false               # true = send Telegram approvals, never publish (env DRY_RUN overrides)
 state_file: state.json
+graph_api_host: https://graph.facebook.com   # Unified Login / System User token (use https://graph.instagram.com for legacy Instagram Login)
 graph_api_version: v21.0
 
 # A slot counts as "due" if the queue workflow runs within this many minutes
@@ -12,22 +13,24 @@ slot_grace_minutes: 90
 
 pages:
   page1:
-    name: "Page 1"
+    name: "StickMan Dimension"
     ig_id_env: IG_PAGE1_ID
     token_env: IG_PAGE1_TOKEN
     folder_env: DRIVE_PAGE1_FOLDER_ID
     # ALWAYS quote times (unquoted 09:00 is parsed by YAML as a number).
     # The queue workflow runs every 30 min, so use :00 or :30 times.
     times: ["09:00", "13:00", "18:00", "21:30"]
-  page2:
-    name: "Page 2"
-    ig_id_env: IG_PAGE2_ID
-    token_env: IG_PAGE2_TOKEN
-    folder_env: DRIVE_PAGE2_FOLDER_ID
-    times: ["10:00", "14:30", "19:30"]
+  # Uncomment page2 once you add DRIVE_PAGE2_FOLDER_ID, IG_PAGE2_ID, IG_PAGE2_TOKEN
+  # page2:
+  #   name: "Page 2"
+  #   ig_id_env: IG_PAGE2_ID
+  #   token_env: IG_PAGE2_TOKEN
+  #   folder_env: DRIVE_PAGE2_FOLDER_ID
+  #   times: ["10:00", "14:30", "19:30"]
 
 # Reel validation (Instagram Graph API Reels specs)
 video:
+  auto_transcode: true         # re-encode non-compliant videos (e.g. VP9) to H.264/AAC 1080x1920 with ffmpeg
   max_size_mb: 300
   min_duration_s: 3
   max_duration_s: 900          # 15 minutes

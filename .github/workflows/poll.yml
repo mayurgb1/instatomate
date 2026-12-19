@@ -41,7 +41,9 @@ jobs:
           IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}
           IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
           IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
+          LISTEN_SECONDS: "240"   # stay online ~4 min per run -> taps answered in ~1s
         run: python -m src.poll_job
       - name: Commit state
         if: always()

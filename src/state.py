@@ -81,12 +81,13 @@ class State:
         return {fid for fid, it in self.items.items() if it.get("page") == page}
 
     def add_awaiting(self, page: str, file_id: str, name: str, txt_id: str | None,
-                     message_id: int | None) -> bool:
+                     message_id: int | None, caption: str | None = None) -> bool:
         """Returns False (and changes nothing) if the file is already tracked."""
         if file_id in self.items:
             return False
         self.items[file_id] = {
             "page": page, "name": name, "txt_id": txt_id, "message_id": message_id,
+            "caption": caption,
             "status": AWAITING, "attempts": 0, "queued_at": _now(), "updated_at": _now(),
         }
         return True
