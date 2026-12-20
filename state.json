@@ -3,7 +3,7 @@
     "page1": {
       "2026-12-20": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 3
       }
     }
@@ -43,16 +43,20 @@
       "updated_at": "2026-12-19T18:46:39+00:00"
     },
     "1JV-_WzCUqJJq_t4ePed4C5BHrW79bAcd": {
-      "attempts": 0,
+      "attempts": 1,
       "caption": "Would you survive hiding inside a flooded wind turbine? 🌊\n\nSurvival animation storytime part 3\n\nComment your survival strategy for part 4!\n\n#stickmananimation #whatifscenario #animationstorytime #survivalpov #interactivepov #animationseries #scarystories #storytimeanimation #animation #storytelling #trendingreels #storytime",
+      "container_id": "18123473579098148",
+      "last_reminder_at": "2026-12-20T14:46:14+00:00",
+      "media_id": "18126108845073945",
       "message_id": 49,
       "name": "2026-12-20_1759_3.mp4",
       "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhLJpNggaPk/",
       "queued_at": "2026-12-20T14:22:19+00:00",
       "queued_day": "2026-12-20",
-      "status": "awaiting_approval",
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-20T14:22:19+00:00"
+      "updated_at": "2026-12-20T14:48:04+00:00"
     },
     "1Wq8RihJYQp_bRcsJdCKQOUrvBvjt6W94": {
       "attempts": 1,
@@ -123,5 +127,5 @@
       "2026-12-20 19:15"
     ]
   },
-  "telegram_offset": 131109057
+  "telegram_offset": 131109061
 }
