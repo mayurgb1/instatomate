@@ -97,4 +97,4 @@ trends:
   top_n: 10
   use_in_captions: true         # feed trending hashtags into AI captions
   links_file: links.txt         # every Trend Radar reel link is appended here (one URL per line, deduped)
-  drive_links_file: favourite reels.txt   # same links also appended to this Google Drive file (must be shared with the service account)
+  drive_links_file: Favourite Reels.txt   # same links also appended to this Google Drive file (must be shared with the service account)
