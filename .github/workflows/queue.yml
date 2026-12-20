@@ -41,6 +41,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          LINKS_FILE_ID: ${{ secrets.LINKS_FILE_ID }}
           DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
           DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
           IG_PAGE1_ID: ${{ secrets.IG_PAGE1_ID }}

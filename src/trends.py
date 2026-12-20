@@ -486,11 +486,31 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     for it in result["top"]:
         if it.get("id"):
             seen_map[it["id"]] = now.isoformat(timespec="seconds")
+    links_path = tcfg.get("links_file", "links.txt")
+    added = 0
     try:
-        added = append_links_file(tcfg.get("links_file", "links.txt"), result["top"])
-        log.info("saved %d new reel link(s) to %s", added, tcfg.get("links_file", "links.txt"))
+        added = append_links_file(links_path, result["top"])
+        log.info("saved %d new reel link(s) to %s", added, links_path)
     except OSError as exc:
         log.warning("could not write links file: %s", exc)
+
+    try:
+        drive_name = (tcfg.get("drive_links_file") or "").strip()
+        file_id = os.environ.get("LINKS_FILE_ID", "").strip()
+        links = [it["permalink"] for it in result["top"] if "instagram.com/" in (it.get("permalink") or "")]
+        if (drive_name or file_id) and links and cfg.google_sa_info:
+            from .drive import DriveClient
+            drive = DriveClient(cfg.google_sa_info)
+            if not file_id:
+                file_id = drive.find_file(drive_name)
+            if file_id:
+                n = drive.append_lines(file_id, links)
+                log.info("appended %d link(s) to Drive file '%s'", n, drive_name or file_id)
+            else:
+                notes.append(f"Could not find Drive file '{esc(drive_name)}' – share it with the bot's "
+                             "service account (or put it inside the reels folder).")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("could not append links to Drive file: %s", exc)
 
     sugg = suggested_hashtags(result, seeds, n=18)
 

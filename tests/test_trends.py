@@ -153,3 +153,74 @@ def test_links_file_only_reel_urls_and_deduped(tmp_path):
     assert append_links_file(p, [{"permalink": "https://www.instagram.com/reel/AAA/?igsh=x"}]) == 0
     lines = open(p, encoding="utf-8").read().splitlines()
     assert lines == ["https://www.instagram.com/reel/AAA/", "https://www.instagram.com/reel/BBB/"]
+
+
+
+def test_links_appended_to_drive_favourites(tmp_path, monkeypatch):
+    import src.drive as drive_mod
+    remote = {"text": "https://www.instagram.com/reel/MINE/\n"}
+    searched = []
+
+    class FakeDrive(drive_mod.DriveClient):
+        def __init__(self, sa_info):
+            pass
+
+        def find_file(self, name, folder_id=None):
+            searched.append(name)
+            return "fav123"
+
+        def read_text(self, file_id):
+            return remote["text"].strip()
+
+        def append_lines(self, file_id, lines):
+            n = 0
+            for ln in lines:
+                if ln not in remote["text"]:
+                    remote["text"] += ln + "\n"
+                    n += 1
+            return n
+
+    monkeypatch.setattr(drive_mod, "DriveClient", FakeDrive)
+    monkeypatch.delenv("LINKS_FILE_ID", raising=False)
+
+    class ReelIG(FakeIG):
+        def business_discovery(self, username, limit=25):
+            if username == "rival":
+                return {"followers_count": 50_000, "media": {"data": [
+                    {"id": "r1", "media_product_type": "REELS", "like_count": 900, "comments_count": 40,
+                     "caption": "hook #stickman", "permalink": "https://www.instagram.com/reel/NEW/",
+                     "timestamp": ts(4)}]}}
+            raise RuntimeError("code=110 Invalid user id")
+
+    cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
+                 google_sa_info={"type": "service_account"},
+                 trends={"seed_hashtags": [], "competitors": ["rival"], "top_n": 5,
+                         "links_file": str(tmp_path / "links.txt"),
+                         "drive_links_file": "favourite reels.txt"})
+    run_trends(cfg, ReelIG(), FakeTG(), NOW, {})
+    assert searched == ["favourite reels.txt"]
+    assert remote["text"].splitlines() == ["https://www.instagram.com/reel/MINE/",
+                                           "https://www.instagram.com/reel/NEW/"]
+
+
+def test_drive_append_lines_dedupes():
+    from src.drive import DriveClient
+    sent = {}
+
+    class Req:
+        def __init__(self, v): self.v = v
+        def execute(self): return self.v
+
+    class Files:
+        def get_media(self, fileId, supportsAllDrives): return Req(b"https://www.instagram.com/reel/A/")
+        def update(self, fileId, media_body, supportsAllDrives):
+            sent["body"] = media_body.getbytes(0, media_body.size()).decode()
+            return Req({})
+
+    class Svc:
+        def files(self): return Files()
+
+    d = DriveClient(service=Svc())
+    n = d.append_lines("x", ["https://www.instagram.com/reel/A/?igsh=1", "https://www.instagram.com/reel/B/"])
+    assert n == 1
+    assert sent["body"] == "https://www.instagram.com/reel/A/\nhttps://www.instagram.com/reel/B/\n"

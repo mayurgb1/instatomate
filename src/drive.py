@@ -104,6 +104,32 @@ class DriveClient:
         media = MediaFileUpload(local_path, mimetype=mimetype, resumable=True)
         self.svc.files().update(fileId=file_id, media_body=media, supportsAllDrives=True).execute()
 
+    def find_file(self, name: str, folder_id: str | None = None) -> str | None:
+        """Find a file by exact name (inside folder_id if given, else anywhere shared with us)."""
+        q = f"name='{_q(name)}' and trashed=false"
+        if folder_id:
+            q = f"'{_q(folder_id)}' in parents and " + q
+        files = self._list(q)
+        return files[0]["id"] if files else None
+
+    def append_lines(self, file_id: str, lines: list[str]) -> int:
+        """Append lines to a Drive text file, skipping ones already in it. Returns count added."""
+        from googleapiclient.http import MediaIoBaseUpload
+        current = self.read_text(file_id)
+        have = {ln.strip().split("?")[0].rstrip("/") for ln in current.splitlines() if ln.strip()}
+        new = []
+        for ln in lines:
+            key = ln.strip().split("?")[0].rstrip("/")
+            if key and key not in have:
+                have.add(key)
+                new.append(ln.strip())
+        if not new:
+            return 0
+        text = (current + "\n" if current else "") + "\n".join(new) + "\n"
+        media = MediaIoBaseUpload(io.BytesIO(text.encode("utf-8")), mimetype="text/plain")
+        self.svc.files().update(fileId=file_id, media_body=media, supportsAllDrives=True).execute()
+        return len(new)
+
     def delete(self, file_id: str) -> bool:
         """Delete a file (or trash it). Returns False if the owner's sharing forbids deleting."""
         try:

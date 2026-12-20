@@ -92,6 +92,8 @@ Drive (page1/, page2/) ──queue──▶ Telegram  [✅ Post] [❌ Skip]
    `DRIVE_PAGE1_FOLDER_ID` and `DRIVE_PAGE2_FOLDER_ID`.
 6. Upload reels as `my_reel.mp4`, with an optional `my_reel.txt` holding the caption and hashtags (UTF-8).
    The bot creates the `posted/` and `skipped/` subfolders itself. The oldest upload goes first.
+7. Trend Radar links also go to the Drive file `favourite reels.txt` (name set in `config.yaml` ? `trends.drive_links_file`).
+   Put it inside the reels folder or share it with the service account as **Editor**. New links are appended, never overwritten.
 
 ### 3. Meta developer app (Instagram API with Instagram Login)
 1. Each Instagram account must be a **Professional account** (Business or Creator):
@@ -133,6 +135,7 @@ Drive (page1/, page2/) ──queue──▶ Telegram  [✅ Post] [❌ Skip]
 | `TELEGRAM_USER_ID` | your numeric ID |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | full JSON key |
 | `DRIVE_PAGE1_FOLDER_ID`, `DRIVE_PAGE2_FOLDER_ID` | Drive folder IDs |
+| `LINKS_FILE_ID` | Optional: Drive file ID for Trend Radar links (otherwise found by name) |
 | `IG_PAGE1_ID`, `IG_PAGE1_TOKEN` | page 1 IG user ID and long-lived token |
 | `IG_PAGE2_ID`, `IG_PAGE2_TOKEN` | page 2 IG user ID and long-lived token |
 | `GH_PAT` | PAT used by refresh-token (see step 6) |
