@@ -3,169 +3,208 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Instatomate — Live Dashboard</title>
+<title>Instatomate — Live Control Center</title>
 <style>
   :root {
-    --bg: #0b0e14; --card: #121722; --card2: #171e2d; --border: #232c40;
-    --text: #eef2ff; --muted: #8b98b8;
+    --bg: #080c14; --card: #101725; --card2: #161f33; --border: #202c44;
+    --text: #f1f5ff; --muted: #8a99bb;
     --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444; --accent: #6366f1; --blue: #38bdf8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px;
+    background: radial-gradient(circle at top right, #111b33 0%, var(--bg) 42%);
+    color: var(--text); line-height: 1.5; padding: 16px; min-height: 100vh;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
 
   /* Header */
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
   .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  .brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   button, .btn {
-    background: #1b2335; color: var(--text); border: 1px solid var(--border);
-    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: .15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    background: #1a2338; color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .15s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
   }
-  button:hover, .btn:hover { background: #26324b; }
-  button.primary { background: var(--accent); border-color: var(--accent); }
+  button:hover, .btn:hover { background: #253352; border-color: #33456b; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.primary:hover { background: #4f46e5; }
-  button.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+  button.sm, .btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
   button:disabled { opacity: .45; cursor: not-allowed; }
 
-  /* Live Health Banner */
-  .banner {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 13px 16px; margin-bottom: 14px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .banner.running { border-color: rgba(245,158,11,.55); background: linear-gradient(90deg, rgba(245,158,11,.10), var(--card)); }
-  .banner.ok { border-color: rgba(34,197,94,.4); }
-  .banner.bad { border-color: rgba(239,68,68,.55); background: linear-gradient(90deg, rgba(239,68,68,.09), var(--card)); }
-  .banner-msg { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
-  .banner-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-  /* Pulsing dot */
+  /* Pulsing Live Dot */
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
   .dot-ok { background: var(--ok); }
-  .dot-warn { background: var(--warn); animation: pulse 1.3s infinite; }
+  .dot-warn { background: var(--warn); animation: pulse 1.25s infinite; }
   .dot-bad { background: var(--bad); }
   .dot-muted { background: var(--muted); }
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(245,158,11,.7); }
+    0% { box-shadow: 0 0 0 0 rgba(245,158,11,.75); }
     70% { box-shadow: 0 0 0 8px rgba(245,158,11,0); }
     100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
   }
 
-  /* Navigation Tabs */
-  .tabs {
-    display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
-    padding-bottom: 10px; overflow-x: auto;
-  }
-  .tab {
-    background: transparent; border: 1px solid transparent; color: var(--muted);
-    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap;
-  }
-  .tab:hover { color: var(--text); background: #161d2b; }
-  .tab.active { background: var(--card2); border-color: var(--border); color: var(--text); }
-  .tab .cnt {
-    background: #232d43; color: var(--text); font-size: 11px; padding: 1px 6px;
-    border-radius: 999px; margin-left: 4px;
-  }
-  .panel { display: none; }
-  .panel.active { display: block; }
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .b-ok { background: rgba(34,197,94,.16); color: #4ade80; }
+  .b-warn { background: rgba(245,158,11,.18); color: #fbbf24; }
+  .b-bad { background: rgba(239,68,68,.16); color: #f87171; }
+  .b-info { background: rgba(56,189,248,.16); color: #7dd3fc; }
+  .b-muted { background: rgba(138,153,187,.14); color: var(--muted); }
 
-  /* Cards & Grids */
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-  .card h2 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .bots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 860px) { .bots { grid-template-columns: 1fr; } }
-
-  .bot-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  /* Live Spotlight Card (shown whenever any job is actively running) */
+  .spotlight {
+    display: none; margin-bottom: 14px; border-radius: 14px; padding: 16px 18px;
+    background: linear-gradient(135deg, rgba(245,158,11,.13), rgba(99,102,241,.08) 55%, var(--card));
+    border: 1px solid rgba(245,158,11,.55);
+    box-shadow: 0 8px 28px rgba(0,0,0,.32);
   }
-  .bot-card.is-running { border-color: rgba(245,158,11,.6); }
-  .bot-card.is-bad { border-color: rgba(239,68,68,.5); }
-  .bot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .bot-name { font-size: 15px; font-weight: 700; }
-  .bot-desc { font-size: 12px; color: var(--muted); }
-  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; }
-  .kv .k { color: var(--muted); }
-  .kv .v { text-align: right; font-weight: 500; }
-  .bot-outcome {
-    background: #0d121c; border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; font-size: 12px; color: #cbd5e1; word-break: break-word;
+  .spotlight.show { display: block; }
+  .spot-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .spot-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+  .spot-now { font-size: 14px; color: #fde68a; font-weight: 600; margin-bottom: 10px; }
+  .spot-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .s-chip {
+    font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 7px;
+    border: 1px solid var(--border); background: rgba(12,18,30,.75); color: var(--muted);
   }
-  .bot-outcome.err-box { border-color: rgba(239,68,68,.4); color: #fca5a5; }
-  .bot-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .s-chip.done { border-color: rgba(34,197,94,.4); color: #86efac; background: rgba(34,197,94,.10); }
+  .s-chip.now { border-color: rgba(245,158,11,.7); color: #fde68a; background: rgba(245,158,11,.16); }
+  .s-chip.fail { border-color: rgba(239,68,68,.6); color: #fca5a5; background: rgba(239,68,68,.15); }
 
-  /* Today's Schedule Strip */
-  .slots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .slot-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-    border-radius: 9px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: #0e131e;
+  /* Progress Bars */
+  .prog-wrap { width: 100%; }
+  .prog-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px; gap: 8px; }
+  .prog-track { width: 100%; height: 9px; border-radius: 999px; background: #0c1220; border: 1px solid var(--border); overflow: hidden; }
+  .prog-track.sm { height: 6px; }
+  .prog-fill { height: 100%; border-radius: 999px; transition: width .45s ease; }
+  .prog-ok { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .prog-bad { background: linear-gradient(90deg, #dc2626, #f87171); }
+  .prog-info { background: linear-gradient(90deg, #4f46e5, #38bdf8); }
+  .prog-run {
+    background: repeating-linear-gradient(
+      -45deg, #f59e0b, #f59e0b 10px, #fbbf24 10px, #fbbf24 20px
+    );
+    background-size: 28px 28px;
+    animation: stripes 1s linear infinite;
   }
-  .slot-done { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.10); color: #86efac; }
-  .slot-next { border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.10); color: #7dd3fc; }
-  .slot-miss { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.10); color: #fca5a5; }
-  .slot-later { color: var(--muted); }
+  @keyframes stripes { from { background-position: 0 0; } to { background-position: 28px 0; } }
 
-  /* Badges & Pills */
-  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
-  .b-ok { background: rgba(34,197,94,.16); color: var(--ok); }
-  .b-warn { background: rgba(245,158,11,.18); color: var(--warn); }
-  .b-bad { background: rgba(239,68,68,.16); color: var(--bad); }
-  .b-info { background: rgba(56,189,248,.16); color: var(--blue); }
-  .b-muted { background: rgba(139,152,184,.14); color: var(--muted); }
-
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .pill {
-    background: #0e131e; border: 1px solid var(--border); color: var(--muted);
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  /* Summary KPI Strip */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 14px; }
+  @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
   }
-  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  /* Tables & Step Drawer */
-  .scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-  tr:last-child td { border-bottom: none; }
-  tr.detail-row td { background: #0d121c; padding: 10px 14px; }
-  .steps-list { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
-  .step-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 6px; background: #131a29; }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .kpi .sub { font-size: 12px; color: var(--muted); }
 
   /* Action Response Bar */
   .resp-bar {
     display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
-    background: #0e1524; border: 1px solid var(--blue); font-size: 12px;
+    background: #0d1629; border: 1px solid var(--blue); font-size: 12px;
     justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
   }
   .resp-bar.show { display: flex; }
   .resp-bar.bad { border-color: var(--bad); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+  .tab {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: #141c2e; }
+  .tab.active { background: var(--card2); border-color: var(--border); color: var(--text); }
+  .tab .cnt { background: #23304d; color: var(--text); font-size: 11px; padding: 1px 7px; border-radius: 999px; margin-left: 5px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Cards & Bot Grid */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .bots { grid-template-columns: 1fr; } }
+
+  .bot-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 15px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 11px;
+  }
+  .bot-card.is-running { border-color: rgba(245,158,11,.65); box-shadow: 0 0 0 1px rgba(245,158,11,.2); }
+  .bot-card.is-bad { border-color: rgba(239,68,68,.55); }
+  .bot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .bot-name { font-size: 15px; font-weight: 800; }
+  .bot-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .performing-box {
+    background: #0b111e; border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .performing-box.live { border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.06); }
+  .performing-box.err { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.07); }
+  .performing-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  .performing-txt { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { text-align: right; font-weight: 500; }
+  .bot-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Schedule Pills */
+  .slots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .slot-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    border-radius: 9px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: #0d1322;
+  }
+  .slot-done { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.10); color: #86efac; }
+  .slot-next { border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.11); color: #7dd3fc; }
+  .slot-run { border-color: rgba(245,158,11,.6); background: rgba(245,158,11,.13); color: #fde68a; }
+  .slot-miss { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.10); color: #fca5a5; }
+  .slot-later { color: var(--muted); }
+
+  /* Filter Pills */
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill {
+    background: #0d1322; border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Tables & Expanded Steps */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: none; }
+  tr.detail-row td { background: #0b101c; padding: 12px 14px; }
+  .steps-list { display: flex; flex-direction: column; gap: 5px; font-size: 12px; margin-top: 8px; }
+  .step-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 7px; background: #131b2e; }
+  .step-item.step-now { border: 1px solid rgba(245,158,11,.55); background: rgba(245,158,11,.10); }
+  .step-item.step-fail { border: 1px solid rgba(239,68,68,.55); background: rgba(239,68,68,.10); }
 
   /* Forms & Misc */
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .muted { color: var(--muted); font-size: 12px; }
   .err { color: #fca5a5; font-size: 12px; margin-top: 5px; word-break: break-word; }
-  .chip { display: inline-block; background: #1a2234; border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; font-size: 12px; margin: 2px 4px 2px 0; }
+  .chip { display: inline-block; background: #1a2338; border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; font-size: 12px; margin: 2px 4px 2px 0; }
   input[type="text"], input[type="password"] {
-    background: #0d121d; border: 1px solid var(--border); color: var(--text);
+    background: #0b101c; border: 1px solid var(--border); color: var(--text);
     padding: 8px 10px; border-radius: 8px; font-size: 13px; width: 100%;
   }
   label.field { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
   .toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; cursor: pointer; }
   .pb-item { margin-bottom: 10px; font-size: 13px; }
   .pb-item b { color: var(--blue); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 780px) { .grid2 { grid-template-columns: 1fr; } }
   .toast {
     position: fixed; bottom: 18px; right: 18px; background: #1b2438; border: 1px solid var(--accent);
     padding: 10px 15px; border-radius: 10px; font-size: 13px; display: none; z-index: 99; max-width: 360px;
   }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 780px) { .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -173,19 +212,18 @@
   <header>
     <div class="brand">
       <h1>⚡ Instatomate</h1>
-      <span id="lockBadge" class="badge b-muted" style="cursor:pointer" onclick="switchTab('settings')" title="Click to unlock controls">🔒 Read-only</span>
+      <span id="livePill" class="badge b-muted"><span class="dot dot-muted"></span>Connecting…</span>
+      <span id="lockBadge" class="badge b-muted" style="cursor:pointer" onclick="switchTab('settings')" title="Click to unlock Run & Save controls">🔒 View Only</span>
     </div>
     <div class="row">
+      <span class="muted" id="refreshMeta">–</span>
       <button onclick="loadAll(true)">↻ Refresh</button>
       <a class="btn" href="https://github.com/mayurgb1/instatomate/actions" target="_blank">GitHub Actions ↗</a>
     </div>
   </header>
 
-  <!-- Live Health Banner -->
-  <div class="banner" id="healthBanner">
-    <div class="banner-msg"><span class="dot dot-muted"></span> Loading live bot status…</div>
-    <div class="banner-meta" id="bannerMeta">Checking GitHub…</div>
-  </div>
+  <!-- LIVE RUNNING SPOTLIGHT (appears automatically whenever any automation is running) -->
+  <div class="spotlight" id="liveSpotlight"></div>
 
   <!-- Last Manual Trigger / API Response Bar -->
   <div class="resp-bar" id="respBar">
@@ -193,78 +231,103 @@
     <button class="sm" onclick="document.getElementById('respBar').classList.remove('show')">Dismiss</button>
   </div>
 
-  <!-- Simple 4-Tab Navigation -->
-  <div class="tabs">
-    <button class="tab active" data-tab="live" onclick="switchTab('live')">📡 Live Tracking</button>
-    <button class="tab" data-tab="reels" onclick="switchTab('reels')">🎬 Reels <span class="cnt" id="cntReels">0</span></button>
-    <button class="tab" data-tab="trends" onclick="switchTab('trends')">🔥 Trends <span class="cnt" id="cntTrends">0</span></button>
-    <button class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</button>
+  <!-- 4 Clean KPI Cards -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Today's Posts</div>
+      <div class="val" id="kpiPosts">– / 3</div>
+      <div class="prog-track sm"><div class="prog-fill prog-ok" id="kpiPostsBar" style="width:0%"></div></div>
+      <div class="sub" id="kpiPostsSub">Loading daily quota…</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">What's Running Now</div>
+      <div class="val" id="kpiActive" style="font-size:18px">Checking…</div>
+      <div class="sub" id="kpiActiveSub">–</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Reels Ready / Waiting</div>
+      <div class="val" id="kpiWaiting">–</div>
+      <div class="sub" id="kpiWaitingSub">–</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Next Scheduled Slot</div>
+      <div class="val" id="kpiNext" style="font-size:18px">–</div>
+      <div class="sub" id="kpiNextSub">Asia/Kolkata (IST)</div>
+    </div>
   </div>
 
-  <!-- TAB 1: LIVE TRACKING -->
+  <!-- Clean 4-Tab Navigation -->
+  <div class="tabs">
+    <button class="tab active" data-tab="live" onclick="switchTab('live')">📡 Live Monitor</button>
+    <button class="tab" data-tab="reels" onclick="switchTab('reels')">🎬 My Reels <span class="cnt" id="cntReels">0</span></button>
+    <button class="tab" data-tab="trends" onclick="switchTab('trends')">🔥 Viral Trends <span class="cnt" id="cntTrends">0</span></button>
+    <button class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Controls & Schedule</button>
+  </div>
+
+  <!-- TAB 1: LIVE MONITOR -->
   <section class="panel active" id="tab-live">
     <div class="card">
       <h2>
         <span>📅 Today's Schedule (IST)</span>
-        <span class="muted" id="quotaSummary">Posted today: – / 3</span>
+        <span class="muted" id="scheduleMeta">–</span>
       </h2>
-      <div class="slots" id="slotsStrip"><span class="muted">Loading schedule…</span></div>
+      <div class="slots" id="slotsStrip"><span class="muted">Loading today's slots…</span></div>
     </div>
 
     <div class="bots" id="botCards">
-      <div class="bot-card"><div class="muted">Loading Queue Bot…</div></div>
-      <div class="bot-card"><div class="muted">Loading Telegram Poll Bot…</div></div>
-      <div class="bot-card"><div class="muted">Loading Trend Radar…</div></div>
+      <div class="bot-card"><div class="muted">Loading Reel Picker…</div></div>
+      <div class="bot-card"><div class="muted">Loading Telegram Auto-Poster…</div></div>
+      <div class="bot-card"><div class="muted">Loading Viral Trend Finder…</div></div>
     </div>
 
     <div class="card">
       <h2>
-        <span>📜 Run History & Responses</span>
-        <span class="muted">Click <b>Inspect</b> on any run to see every step</span>
+        <span>📜 Job History & Step Progress</span>
+        <span class="muted">Click <b>Steps</b> on any run to see every action inside it</span>
       </h2>
       <div class="pills" id="runFilters">
-        <button class="pill active" onclick="setRunFilter('bots', this)">Automation Bots</button>
-        <button class="pill" onclick="setRunFilter('queue', this)">Queue</button>
-        <button class="pill" onclick="setRunFilter('poll', this)">Poll</button>
-        <button class="pill" onclick="setRunFilter('trends', this)">Trends</button>
-        <button class="pill" onclick="setRunFilter('all', this)">All (+ System Builds)</button>
+        <button class="pill active" onclick="setRunFilter('bots', this)">My Automations</button>
+        <button class="pill" onclick="setRunFilter('queue', this)">🎬 Reel Picker</button>
+        <button class="pill" onclick="setRunFilter('poll', this)">📲 Auto-Poster</button>
+        <button class="pill" onclick="setRunFilter('trends', this)">🔥 Trend Finder</button>
+        <button class="pill" onclick="setRunFilter('all', this)">All (+ System)</button>
       </div>
       <div class="scroll">
         <table>
           <thead>
             <tr>
-              <th>Bot</th>
-              <th>Status</th>
+              <th>Job Name</th>
+              <th>Status & Progress</th>
+              <th>Performing / Last Action</th>
               <th>Started (IST)</th>
               <th>Duration</th>
-              <th>Triggered By</th>
-              <th>Response / Steps</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody id="runsBody"><tr><td colspan="6" class="muted">Loading runs…</td></tr></tbody>
+          <tbody id="runsBody"><tr><td colspan="6" class="muted">Loading recent jobs…</td></tr></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: REELS -->
+  <!-- TAB 2: MY REELS -->
   <section class="panel" id="tab-reels">
     <div class="card">
       <h2>
-        <span>🎬 Reels Queue & History</span>
+        <span>🎬 Reels Queue & Published History</span>
         <span class="muted" id="reelsStats"></span>
       </h2>
       <div class="pills" id="reelFilters">
         <button class="pill active" onclick="setReelFilter('all', this)">All</button>
         <button class="pill" onclick="setReelFilter('waiting', this)">⏳ Waiting</button>
-        <button class="pill" onclick="setReelFilter('posted', this)">✅ Posted</button>
+        <button class="pill" onclick="setReelFilter('posted', this)">✅ Published</button>
         <button class="pill" onclick="setReelFilter('failed', this)">❌ Failed</button>
         <button class="pill" onclick="setReelFilter('skipped', this)">⏭ Skipped</button>
       </div>
       <div class="scroll">
         <table>
           <thead>
-            <tr><th>Video File</th><th>Status</th><th>Updated (IST)</th><th>Caption / What Happened</th><th>Links</th></tr>
+            <tr><th>Video File</th><th>Status</th><th>Updated (IST)</th><th>Caption & Details</th><th>Links</th></tr>
           </thead>
           <tbody id="itemsBody"><tr><td colspan="5" class="muted">Loading reels…</td></tr></tbody>
         </table>
@@ -272,7 +335,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: TRENDS -->
+  <!-- TAB 3: VIRAL TRENDS -->
   <section class="panel" id="tab-trends">
     <div class="card">
       <h2>
@@ -280,54 +343,54 @@
         <div class="row">
           <span class="badge b-info" id="pbDate">–</span>
           <button class="sm" onclick="copyHashtags()">📋 Copy Hashtags</button>
-          <button class="sm primary" onclick="triggerWorkflow('trends.yml')">🔥 Run Now</button>
+          <button class="sm primary" onclick="triggerWorkflow('trends.yml')">🔥 Scan Now</button>
         </div>
       </h2>
       <div id="playbookBox" class="muted">Loading trends…</div>
     </div>
 
     <div class="card">
-      <h2>🔥 Top 10 Trending Reels</h2>
+      <h2>🔥 Top 10 Trending Reels Found</h2>
       <div class="scroll">
         <table>
-          <thead><tr><th>#</th><th>Creator</th><th>Hook</th><th>Engagement</th><th>Score</th><th>Link</th></tr></thead>
+          <thead><tr><th>#</th><th>Creator</th><th>Hook</th><th>Engagement</th><th>Viral Score</th><th>Watch</th></tr></thead>
           <tbody id="trendsBody"><tr><td colspan="6" class="muted">Loading trends…</td></tr></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- TAB 4: SETTINGS -->
+  <!-- TAB 4: CONTROLS & SCHEDULE -->
   <section class="panel" id="tab-settings">
     <div class="grid2">
       <div class="card" style="margin-bottom:0">
-        <h2>⏰ Posting Schedule & Bot Rules</h2>
+        <h2>⏰ Posting Schedule & Rules</h2>
         <label class="field">Page 1 Posting Times (24h IST, comma-separated, e.g. 18:15, 18:45, 19:15)</label>
         <input type="text" id="inTimes" placeholder="18:15, 18:45, 19:15" />
-        <div class="muted" style="margin-top:4px">Remember to also match these times in <b>cron-job.org</b> so they fire on the exact minute.</div>
-        <label class="toggle"><input type="checkbox" id="inDryRun" /> Dry Run mode (send Telegram approval, never publish)</label>
+        <div class="muted" style="margin-top:4px">Keep these same times enabled in <b>cron-job.org</b> so they fire on the exact minute.</div>
+        <label class="toggle"><input type="checkbox" id="inDryRun" /> Dry Run mode (send Telegram approval, never post to Instagram)</label>
         <label class="toggle"><input type="checkbox" id="inTranscode" /> Auto-convert VP9 / non-H.264 videos with ffmpeg</label>
         <div class="row" style="margin-top:14px">
-          <button class="primary" onclick="saveConfig()">💾 Save to GitHub</button>
+          <button class="primary" onclick="saveConfig()">💾 Save Schedule</button>
           <span class="muted" id="cfgStatus"></span>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:0">
         <h2>🔑 Unlock Controls (Browser Only)</h2>
-        <p class="muted">Your token is saved only in this browser (<code>localStorage</code>) — never uploaded anywhere. Needed to click <b>Run Now</b> or save schedule changes.</p>
+        <p class="muted">Saved only in this browser (<code>localStorage</code>) — never uploaded anywhere. Needed for <b>Run Now</b> buttons, saving schedule, and fast 8s live updates.</p>
         <label class="field">GitHub Fine-Grained Token (PAT)</label>
         <div class="row">
           <input type="password" id="inPat" placeholder="github_pat_…" style="flex:1" />
           <button class="primary" onclick="savePat()">Save</button>
         </div>
         <div class="row" style="margin-top:10px">
-          <button class="sm" onclick="testToken()">Test Token & Rate Limit</button>
+          <button class="sm" onclick="testToken()">Test Token & API Limit</button>
           <button class="sm" onclick="clearPat()">Clear Token</button>
         </div>
         <div class="muted" id="tokenStatus" style="margin-top:10px"></div>
         <div class="muted" style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
-          Permissions needed on <code>mayurgb1/instatomate</code>: <b>Actions: Read & Write</b> (to run bots) and <b>Contents: Read & Write</b> (to edit schedule).
+          Permissions on <code>mayurgb1/instatomate</code>: <b>Actions: Read & Write</b> + <b>Contents: Read & Write</b>.
         </div>
       </div>
     </div>
@@ -343,21 +406,64 @@ const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}`;
 const API = `https://api.github.com/repos/${REPO}`;
 
 const BOT_DEFS = [
-  { key: "queue",  file: "queue.yml",  title: "🎬 Queue Bot",         desc: "Checks Drive & sends reel to Telegram", runInputs: { force: true } },
-  { key: "poll",   file: "poll.yml",   title: "💬 Telegram Poll Bot", desc: "Listens for your Post / Skip / Rewrite taps", runInputs: {} },
-  { key: "trends", file: "trends.yml", title: "🔥 Trend Radar",       desc: "Finds viral reels & writes Favourite Reels.txt", runInputs: {} },
+  { key: "queue",  file: "queue.yml",  title: "🎬 Reel Picker",            short: "Reel Picker",     desc: "Picks next reel from Drive & sends to Telegram", runInputs: { force: true } },
+  { key: "poll",   file: "poll.yml",   title: "📲 Telegram & Auto-Poster", short: "Auto-Poster",     desc: "Listens for your tap & publishes to Instagram",  runInputs: {} },
+  { key: "trends", file: "trends.yml", title: "🔥 Viral Trend Finder",     short: "Trend Finder",    desc: "Scans creators & saves links to Favourite Reels", runInputs: {} },
 ];
+
+const WORKFLOW_NAMES = {
+  "queue": "🎬 Reel Picker",
+  "poll": "📲 Telegram & Auto-Poster",
+  "trends": "🔥 Viral Trend Finder",
+  "refresh-token": "🔑 Token Renewal",
+  "pages-build-deployment": "🌐 Dashboard Update",
+  "pages build and deployment": "🌐 Dashboard Update",
+  "tests": "🧪 Code Check",
+};
+
+function friendlyJobName(raw) {
+  const k = (raw || "").toLowerCase();
+  if (WORKFLOW_NAMES[k]) return WORKFLOW_NAMES[k];
+  if (k.includes("pages")) return "🌐 Dashboard Update";
+  return raw || "Automation Job";
+}
+
+function friendlyStepName(raw) {
+  const s = (raw || "").trim();
+  const l = s.toLowerCase();
+  if (l === "set up job") return "Starting cloud runner";
+  if (l.includes("actions/checkout")) return "Loading bot files";
+  if (l.includes("setup-python")) return "Setting up Python";
+  if (l.includes("pip install")) return "Installing required tools";
+  if (l === "queue due reels") return "Checking Drive & sending reel to Telegram";
+  if (l.includes("check if any reel is pending")) return "Checking for pending reels";
+  if (l.includes("install ffprobe")) return "Preparing video converter (ffmpeg)";
+  if (l === "process telegram taps") return "Listening for Telegram taps & posting";
+  if (l === "trend radar") return "Scanning creators & ranking viral reels";
+  if (l === "commit state" || l === "commit trends") return "Saving results to GitHub";
+  if (l.includes("start poll immediately")) return "Waking up Telegram Auto-Poster";
+  if (l.startsWith("post ") || l === "complete job") return "Finishing & cleaning up";
+  return s;
+}
+
+function isHousekeepingStep(raw) {
+  const l = (raw || "").toLowerCase();
+  return l.startsWith("post ") || l === "complete job";
+}
 
 let stateData = {};
 let trendsData = {};
 let postedLinks = {};
 let allRuns = [];
+let runsError = "";
 let cfgText = "";
 let cfgTimes = ["18:15", "18:45", "19:15"];
+let dailyQuota = 3;
 let runFilter = "bots";
 let reelFilter = "all";
 let expandedRunIds = new Set();
-let jobsCache = {};
+let jobsCache = {};      // runId -> { jobs, fetchedAt, done }
+let inflightJobs = new Set();
 let lastRefreshAt = null;
 let refreshTimer = null;
 
@@ -377,7 +483,7 @@ function toast(msg, isErr = false) {
   el.style.borderColor = isErr ? "var(--bad)" : "var(--ok)";
   el.style.display = "block";
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => el.style.display = "none", 4200);
+  window._tt = setTimeout(() => el.style.display = "none", 4000);
 }
 function showResp(html, isErr = false) {
   const bar = document.getElementById("respBar");
@@ -432,38 +538,118 @@ function fmtDur(startIso, endIso, isRunning) {
   if (sec < 60) return `${sec}s`;
   return `${Math.floor(sec / 60)}m ${sec % 60}s`;
 }
+function fmtMinEta(mins) {
+  if (mins <= 0) return "now";
+  if (mins < 60) return `in ${mins}m`;
+  return `in ${Math.floor(mins / 60)}h ${mins % 60}m`;
+}
 function friendlyTrigger(ev) {
-  const map = {
-    workflow_dispatch: "Cron / Manual",
-    schedule: "GitHub Cron",
-    push: "Code Push",
-    dynamic: "GitHub Pages"
-  };
-  return map[ev] || ev || "–";
+  return ({
+    workflow_dispatch: "Auto Cron / Manual",
+    schedule: "GitHub Schedule",
+    push: "Code Update",
+    dynamic: "Dashboard Deploy"
+  })[ev] || ev || "–";
+}
+function friendlyReelStatus(st) {
+  return ({
+    posted: "Published",
+    awaiting_approval: "Waiting for Tap",
+    publishing: "Uploading",
+    skipped: "Skipped",
+    failed: "Failed",
+    invalid: "Invalid Video",
+    uncertain: "Check IG"
+  })[st] || st || "–";
 }
 function friendlyError(err) {
   if (!err) return "";
-  if (err.includes("ProcessingFailedError")) return "Instagram rejected this video during upload (usually too long, unsupported codec, or Meta server hiccup).";
-  if (err.includes("403") && err.includes("Drive")) return "Google Drive permission issue (service account can't delete owner files).";
-  if (err.includes("401") || err.includes("OAuthException")) return "Instagram token error — check IG_PAGE1_TOKEN.";
+  if (err.includes("ProcessingFailedError")) return "Instagram rejected the video upload (format/duration or temporary Meta issue).";
+  if (err.includes("403") && err.includes("Drive")) return "Google Drive blocked delete (normal for owner files — moved to subfolder instead).";
+  if (err.includes("401") || err.includes("OAuthException")) return "Instagram access token issue — check IG_PAGE1_TOKEN.";
   return "";
 }
+
 function runState(r) {
-  if (!r) return { label: "Never ran", cls: "b-muted", dot: "dot-muted", running: false, failed: false };
+  if (!r) return { label: "Never Ran", cls: "b-muted", dot: "dot-muted", running: false, failed: false, ok: false };
   if (r.status === "in_progress" || r.status === "queued" || r.status === "waiting") {
-    return { label: r.status === "queued" ? "Starting…" : "Running now", cls: "b-warn", dot: "dot-warn", running: true, failed: false };
+    return { label: r.status === "queued" ? "Starting…" : "Running Now", cls: "b-warn", dot: "dot-warn", running: true, failed: false, ok: false };
   }
   const c = (r.conclusion || "").toLowerCase();
-  if (c === "success") return { label: "Success", cls: "b-ok", dot: "dot-ok", running: false, failed: false };
-  if (c === "cancelled" || c === "skipped") return { label: c, cls: "b-muted", dot: "dot-muted", running: false, failed: false };
-  return { label: c || "Failed", cls: "b-bad", dot: "dot-bad", running: false, failed: true };
+  if (c === "success") return { label: "Completed", cls: "b-ok", dot: "dot-ok", running: false, failed: false, ok: true };
+  if (c === "cancelled" || c === "skipped") return { label: c, cls: "b-muted", dot: "dot-muted", running: false, failed: false, ok: false };
+  return { label: "Failed", cls: "b-bad", dot: "dot-bad", running: false, failed: true, ok: false };
 }
-function statusBadge(st) {
+
+function reelStatusBadge(st) {
   const s = (st || "").toLowerCase();
-  if (["posted", "success"].includes(s)) return `<span class="badge b-ok">${esc(st)}</span>`;
-  if (["failed", "failure", "invalid", "timed_out", "uncertain"].includes(s)) return `<span class="badge b-bad">${esc(st)}</span>`;
-  if (["awaiting_approval", "in_progress", "queued", "publishing"].includes(s)) return `<span class="badge b-warn">${esc(st.replace(/_/g, " "))}</span>`;
-  return `<span class="badge b-muted">${esc(st || "–")}</span>`;
+  const lbl = friendlyReelStatus(s);
+  if (s === "posted") return `<span class="badge b-ok">✅ ${esc(lbl)}</span>`;
+  if (["failed", "invalid", "uncertain"].includes(s)) return `<span class="badge b-bad">❌ ${esc(lbl)}</span>`;
+  if (["awaiting_approval", "publishing"].includes(s)) return `<span class="badge b-warn">⏳ ${esc(lbl)}</span>`;
+  return `<span class="badge b-muted">⏭ ${esc(lbl)}</span>`;
+}
+
+/* Compute exact step-level progress for any run */
+function computeProgress(run) {
+  if (!run) return { pct: 0, done: 0, total: 0, currentText: "Has not run yet", steps: [], known: false };
+  const st = runState(run);
+  const cached = jobsCache[run.id];
+  const rawSteps = (cached?.jobs || []).flatMap(j => j.steps || []);
+  const steps = rawSteps.filter(s => !isHousekeepingStep(s.name));
+
+  if (!steps.length) {
+    if (st.running) {
+      return {
+        pct: run.status === "queued" ? 8 : 20,
+        done: 0, total: 0,
+        currentText: run.status === "queued" ? "Waiting for cloud server to start…" : "Starting job steps…",
+        steps: [], known: false
+      };
+    }
+    if (st.ok) return { pct: 100, done: 1, total: 1, currentText: "All steps completed cleanly", steps: [], known: false };
+    if (st.failed) return { pct: 100, done: 0, total: 1, currentText: `Stopped (${run.conclusion || "failed"})`, steps: [], known: false };
+    return { pct: 0, done: 0, total: 0, currentText: run.conclusion || "Idle", steps: [], known: false };
+  }
+
+  const activeSteps = steps.filter(s => s.conclusion !== "skipped");
+  const total = Math.max(activeSteps.length, 1);
+  const done = activeSteps.filter(s => s.status === "completed").length;
+  const inProg = activeSteps.find(s => s.status === "in_progress");
+  const failedStep = activeSteps.find(s => s.conclusion === "failure" || s.conclusion === "timed_out");
+
+  let pct = Math.round((done / total) * 100);
+  let currentText = "";
+
+  if (st.running) {
+    if (inProg) {
+      // Smooth fractional progress while on the current step (especially 4-min poll listener!)
+      let frac = 0.45;
+      if (inProg.name === "Process Telegram taps" && inProg.started_at) {
+        const elapsed = Math.max(0, (Date.now() - new Date(inProg.started_at).getTime()) / 1000);
+        frac = Math.min(0.95, elapsed / 245);
+        currentText = `${friendlyStepName(inProg.name)} (${fmtDur(inProg.started_at, null, true)} / ~4m)`;
+      } else {
+        currentText = `${friendlyStepName(inProg.name)} (${fmtDur(inProg.started_at, null, true)})`;
+      }
+      pct = Math.min(97, Math.max(8, Math.round(((done + frac) / total) * 100)));
+    } else {
+      currentText = done >= total ? "Finishing & saving…" : "Moving to next step…";
+      pct = Math.min(98, Math.max(10, pct));
+    }
+  } else if (failedStep) {
+    currentText = `Failed at: ${friendlyStepName(failedStep.name)}`;
+  } else if (st.ok) {
+    pct = 100;
+    const mainStep = [...activeSteps].reverse().find(s =>
+      !["Saving results to GitHub", "Waking up Telegram Auto-Poster"].includes(friendlyStepName(s.name))
+    ) || activeSteps[activeSteps.length - 1];
+    currentText = `Finished: ${friendlyStepName(mainStep.name)}`;
+  } else {
+    currentText = `Ended (${run.conclusion || run.status})`;
+  }
+
+  return { pct, done, total, currentText, steps: activeSteps, known: true, inProg, failedStep };
 }
 
 function switchTab(name) {
@@ -487,7 +673,7 @@ function updateLockUI() {
   const has = !!pat();
   const b = document.getElementById("lockBadge");
   b.className = has ? "badge b-ok" : "badge b-muted";
-  b.textContent = has ? "🔓 Unlocked" : "🔒 Read-only";
+  b.textContent = has ? "🔓 Controls Active" : "🔒 View Only";
   document.getElementById("inPat").value = pat();
 }
 
@@ -503,7 +689,7 @@ function savePat() {
 function clearPat() {
   localStorage.removeItem("instatomate_pat");
   updateLockUI();
-  document.getElementById("tokenStatus").textContent = "Token removed — read-only mode.";
+  document.getElementById("tokenStatus").textContent = "Token removed — view-only mode.";
   toast("Token cleared");
 }
 async function testToken() {
@@ -515,7 +701,7 @@ async function testToken() {
     const j = await r.json();
     if (!r.ok) throw new Error(`HTTP ${r.status}: ${j.message || "invalid token"}`);
     const core = j.resources?.core || {};
-    box.innerHTML = `<span style="color:var(--ok)">✅ Token valid!</span> GitHub API calls left: <b>${core.remaining} / ${core.limit}</b>`;
+    box.innerHTML = `<span style="color:var(--ok)">✅ Token valid!</span> API calls remaining: <b>${core.remaining} / ${core.limit}</b>`;
   } catch (e) {
     box.innerHTML = `<span style="color:var(--bad)">❌ ${esc(e.message)}</span>`;
   }
@@ -536,144 +722,239 @@ function latestRunFor(botKey) {
   return allRuns.find(r => (r.name || "").toLowerCase() === botKey);
 }
 
-function renderBannerAndSlots() {
-  const ist = istNowParts();
-  const daily = stateData?.daily?.page1?.[ist.day] || { posts: 0, prompts: 0 };
-  document.getElementById("quotaSummary").textContent = `Today: ${daily.posts || 0} / 3 posted · ${daily.prompts || 0} / 10 prompts`;
+async function ensureJobsLoaded(run, forceRefresh = false) {
+  if (!run) return;
+  const cached = jobsCache[run.id];
+  const isRunning = runState(run).running;
+  if (!forceRefresh && cached && (!isRunning || (Date.now() - cached.fetchedAt < 6000))) return;
+  if (inflightJobs.has(run.id)) return;
+  inflightJobs.add(run.id);
+  try {
+    const data = await fetchJson(`${API}/actions/runs/${run.id}/jobs`, { headers: authHeaders() });
+    jobsCache[run.id] = { jobs: data.jobs || [], fetchedAt: Date.now(), done: !isRunning };
+  } catch (e) {
+    if (!cached) jobsCache[run.id] = { error: e.message, fetchedAt: Date.now(), done: !isRunning };
+  } finally {
+    inflightJobs.delete(run.id);
+  }
+}
 
+function renderSpotlightAndKPIs() {
+  const ist = istNowParts();
+  const runningRuns = allRuns.filter(r =>
+    ["queue", "poll", "trends", "refresh-token"].includes((r.name || "").toLowerCase()) && runState(r).running
+  );
+
+  // Header live pill
+  const lp = document.getElementById("livePill");
+  if (runningRuns.length) {
+    lp.className = "badge b-warn";
+    lp.innerHTML = `<span class="dot dot-warn"></span>${runningRuns.length} Running Now`;
+  } else {
+    const anyFail = BOT_DEFS.some(b => { const r = latestRunFor(b.key); return r && runState(r).failed; });
+    lp.className = anyFail ? "badge b-bad" : "badge b-ok";
+    lp.innerHTML = anyFail
+      ? `<span class="dot dot-bad"></span>Last Run Failed`
+      : `<span class="dot dot-ok"></span>All Systems Idle`;
+  }
+
+  // Live Spotlight Card (shown whenever any bot is actively running!)
+  const spot = document.getElementById("liveSpotlight");
+  if (runningRuns.length) {
+    spot.classList.add("show");
+    spot.innerHTML = runningRuns.map(r => {
+      const prog = computeProgress(r);
+      const elapsed = fmtDur(r.run_started_at || r.created_at, null, true);
+      const stepLabel = prog.total ? `Step ${Math.min(prog.done + 1, prog.total)} of ${prog.total}` : "Starting…";
+      const chips = prog.steps.map(s => {
+        const cls = s.status === "completed"
+          ? (s.conclusion === "failure" ? "fail" : "done")
+          : (s.status === "in_progress" ? "now" : "");
+        const icon = cls === "done" ? "✅" : cls === "now" ? "🟡" : cls === "fail" ? "❌" : "⚪";
+        return `<span class="s-chip ${cls}">${icon} ${esc(friendlyStepName(s.name))}</span>`;
+      }).join("");
+      return `
+        <div style="margin-bottom:${runningRuns.length > 1 ? "14px" : "0"}">
+          <div class="spot-head">
+            <div class="spot-title">
+              <span class="dot dot-warn"></span>
+              <span>${esc(friendlyJobName(r.name))}</span>
+              <span class="badge b-warn">Run #${r.run_number}</span>
+            </div>
+            <div class="row">
+              <span class="muted">Started ${fmtTimeOnlyIST(r.run_started_at || r.created_at)} · <b>${elapsed}</b></span>
+              <a class="btn sm" href="${esc(r.html_url)}" target="_blank">Live Logs ↗</a>
+            </div>
+          </div>
+          <div class="spot-now">⚡ Performing now: ${esc(prog.currentText)}</div>
+          <div class="prog-wrap">
+            <div class="prog-meta">
+              <span><b>${prog.pct}% completed</b> · ${esc(stepLabel)}</span>
+              <span class="muted">Triggered by ${esc(friendlyTrigger(r.event))}</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill prog-run" style="width:${prog.pct}%"></div></div>
+          </div>
+          ${chips ? `<div class="spot-steps">${chips}</div>` : ""}
+        </div>`;
+    }).join("");
+  } else {
+    spot.classList.remove("show");
+    spot.innerHTML = "";
+  }
+
+  // KPI 1: Today's Posts
+  const daily = stateData?.daily?.page1?.[ist.day] || { posts: 0, prompts: 0 };
+  const posts = daily.posts || 0;
+  const postPct = Math.min(100, Math.round((posts / Math.max(dailyQuota, 1)) * 100));
+  document.getElementById("kpiPosts").textContent = `${posts} / ${dailyQuota}`;
+  document.getElementById("kpiPostsBar").style.width = `${postPct}%`;
+  document.getElementById("kpiPostsSub").textContent = `${postPct}% of daily goal · ${daily.prompts || 0} Telegram prompts`;
+
+  // KPI 2: What's Running Now
+  if (runningRuns.length) {
+    const first = runningRuns[0];
+    const prog = computeProgress(first);
+    document.getElementById("kpiActive").innerHTML = `<span style="color:var(--warn)">${esc(friendlyJobName(first.name))}</span>`;
+    document.getElementById("kpiActiveSub").textContent = `${prog.pct}% done · ${prog.currentText}`;
+  } else {
+    document.getElementById("kpiActive").innerHTML = `<span style="color:var(--ok)">Idle</span>`;
+    const latestBot = allRuns.find(r => ["queue", "poll", "trends"].includes((r.name || "").toLowerCase()));
+    document.getElementById("kpiActiveSub").textContent = latestBot
+      ? `Last: ${friendlyJobName(latestBot.name)} (${fmtAgo(latestBot.updated_at || latestBot.created_at)})`
+      : "Waiting for next schedule";
+  }
+
+  // KPI 3: Reels Waiting / Ready
+  const items = Object.values(stateData.items || {});
+  const awaiting = items.filter(i => i.status === "awaiting_approval");
+  const failed = items.filter(i => i.status === "failed" || i.status === "invalid" || i.status === "uncertain");
+  const readyH264 = (stateData.ready_h264 || []).length;
+  if (awaiting.length) {
+    document.getElementById("kpiWaiting").innerHTML = `<span style="color:var(--warn)">${awaiting.length} waiting</span>`;
+    document.getElementById("kpiWaitingSub").textContent = `Tap Post/Skip on Telegram (${awaiting[0].name})`;
+  } else if (failed.length) {
+    document.getElementById("kpiWaiting").innerHTML = `<span style="color:var(--bad)">${failed.length} failed</span>`;
+    document.getElementById("kpiWaitingSub").textContent = `${readyH264} pre-converted H.264 ready`;
+  } else {
+    document.getElementById("kpiWaiting").innerHTML = `<span style="color:var(--blue)">${readyH264} ready</span>`;
+    document.getElementById("kpiWaitingSub").textContent = "0 waiting for Telegram tap";
+  }
+
+  // Schedule timeline + KPI 4: Next Slot
   const slotsDone = new Set(stateData?.slots_done?.page1 || []);
   const trendsUpdatedToday = (trendsData?.updated_at || "").slice(0, 10) === ist.day ||
-    (trendsData?.updated_at && fmtIST(trendsData.updated_at).includes(new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" })));
+    (trendsData?.updated_at && fmtIST(trendsData.updated_at).includes(
+      new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" })
+    ));
 
-  // Build schedule timeline
-  const scheduleItems = [{ time: "08:00", label: "🔥 Trends", kind: "trends" }];
-  cfgTimes.forEach(t => scheduleItems.push({ time: t, label: "🎬 Queue", kind: "queue" }));
+  const scheduleItems = [{ time: "08:00", label: "🔥 Trend Finder", kind: "trends" }];
+  cfgTimes.forEach(t => scheduleItems.push({ time: t, label: "🎬 Reel Picker", kind: "queue" }));
   scheduleItems.sort((a, b) => a.time.localeCompare(b.time));
 
-  let nextSlotInfo = null;
+  let nextSlot = null;
+  let doneCount = 0;
   const pillsHtml = scheduleItems.map(s => {
     const [hh, mm] = s.time.split(":").map(Number);
-    const slotMin = hh * 60 + mm;
-    const diff = slotMin - ist.minutes;
+    const diff = (hh * 60 + mm) - ist.minutes;
 
     if (s.kind === "trends") {
-      const trRun = latestRunFor("trends");
-      if (trRun && runState(trRun).running) {
-        return `<span class="slot-pill slot-next"><span class="dot dot-warn"></span>${s.time} ${s.label} · Running</span>`;
+      const tr = latestRunFor("trends");
+      if (tr && runState(tr).running) {
+        return `<span class="slot-pill slot-run"><span class="dot dot-warn"></span>${s.time} ${s.label} · Running</span>`;
       }
       if (trendsUpdatedToday) {
+        doneCount++;
         return `<span class="slot-pill slot-done">✅ ${s.time} ${s.label} · Done</span>`;
       }
       if (diff > 0) {
-        if (!nextSlotInfo) nextSlotInfo = { label: `Trends at ${s.time} IST`, mins: diff };
-        return `<span class="slot-pill slot-later">🕒 ${s.time} ${s.label}</span>`;
+        if (!nextSlot) nextSlot = { time: `Today ${s.time}`, name: "🔥 Trend Finder", mins: diff };
+        return `<span class="slot-pill slot-next">⏳ ${s.time} ${s.label} (${fmtMinEta(diff)})</span>`;
       }
       return `<span class="slot-pill slot-later">🕒 ${s.time} ${s.label}</span>`;
     }
 
     const doneKey = `${ist.day} ${s.time}`;
-    const qRun = latestRunFor("queue");
+    const qr = latestRunFor("queue");
     if (slotsDone.has(doneKey)) {
+      doneCount++;
       return `<span class="slot-pill slot-done">✅ ${s.time} ${s.label} · Done</span>`;
     }
-    if (qRun && runState(qRun).running && Math.abs(diff) <= 20) {
-      return `<span class="slot-pill slot-next"><span class="dot dot-warn"></span>${s.time} ${s.label} · Running</span>`;
+    if (qr && runState(qr).running && Math.abs(diff) <= 20) {
+      return `<span class="slot-pill slot-run"><span class="dot dot-warn"></span>${s.time} ${s.label} · Running</span>`;
     }
     if (diff > 0) {
-      if (!nextSlotInfo) {
-        nextSlotInfo = { label: `Post slot at ${s.time} IST`, mins: diff };
-        const eta = diff < 60 ? `in ${diff}m` : `in ${Math.floor(diff/60)}h ${diff%60}m`;
-        return `<span class="slot-pill slot-next">⏳ ${s.time} ${s.label} (${eta})</span>`;
+      if (!nextSlot) {
+        nextSlot = { time: `Today ${s.time}`, name: "🎬 Reel Picker", mins: diff };
+        return `<span class="slot-pill slot-next">⏳ ${s.time} ${s.label} (${fmtMinEta(diff)})</span>`;
       }
       return `<span class="slot-pill slot-later">🕒 ${s.time} ${s.label}</span>`;
     }
     if (diff >= -90) {
-      if (!nextSlotInfo) nextSlotInfo = { label: `Slot ${s.time} IST (grace window)`, mins: 0 };
+      if (!nextSlot) nextSlot = { time: `Now (${s.time})`, name: "🎬 Reel Picker", mins: 0 };
       return `<span class="slot-pill slot-next">⚡ ${s.time} ${s.label} (due now)</span>`;
     }
     return `<span class="slot-pill slot-miss">⚠️ ${s.time} ${s.label} · Missed</span>`;
   }).join("");
+
   document.getElementById("slotsStrip").innerHTML = pillsHtml;
+  document.getElementById("scheduleMeta").textContent = `${doneCount} of ${scheduleItems.length} scheduled slots done today`;
 
-  // Health banner
-  const runningBots = BOT_DEFS.map(b => ({ b, r: latestRunFor(b.key) })).filter(x => x.r && runState(x.r).running);
-  const items = Object.values(stateData.items || {});
-  const awaiting = items.filter(i => i.status === "awaiting_approval");
-  const recentFailed = BOT_DEFS.map(b => ({ b, r: latestRunFor(b.key) })).filter(x => x.r && runState(x.r).failed);
-
-  const banner = document.getElementById("healthBanner");
-  banner.className = "banner";
-  let msg = "";
-  if (runningBots.length) {
-    banner.classList.add("running");
-    const first = runningBots[0];
-    msg = `<span class="dot dot-warn"></span> Running right now: ${first.b.title} (started ${fmtDur(first.r.run_started_at || first.r.created_at, null, true)} ago)`;
-  } else if (awaiting.length) {
-    banner.classList.add("running");
-    msg = `<span class="dot dot-warn"></span> Waiting for your Telegram tap: <b>${esc(awaiting[0].name)}</b>`;
-  } else if (recentFailed.length) {
-    banner.classList.add("bad");
-    msg = `<span class="dot dot-bad"></span> ${recentFailed[0].b.title} failed on its last run — click Inspect below to see why`;
+  if (nextSlot) {
+    document.getElementById("kpiNext").textContent = nextSlot.time;
+    document.getElementById("kpiNextSub").textContent = `${nextSlot.name} (${fmtMinEta(nextSlot.mins)})`;
   } else {
-    banner.classList.add("ok");
-    const nextTxt = nextSlotInfo
-      ? (nextSlotInfo.mins > 0 ? `Next: ${nextSlotInfo.label} (in ${nextSlotInfo.mins < 60 ? nextSlotInfo.mins + "m" : Math.floor(nextSlotInfo.mins/60) + "h " + (nextSlotInfo.mins%60) + "m"})` : `Next: ${nextSlotInfo.label}`)
-      : "All of today's slots finished";
-    msg = `<span class="dot dot-ok"></span> Everything healthy & idle · ${nextTxt}`;
+    const first = scheduleItems[0];
+    const [fh, fm] = first.time.split(":").map(Number);
+    const tomorrowDiff = (24 * 60 - ist.minutes) + fh * 60 + fm;
+    document.getElementById("kpiNext").textContent = `Tomorrow ${first.time}`;
+    document.getElementById("kpiNextSub").textContent = `${first.label} (${fmtMinEta(tomorrowDiff)})`;
   }
-  banner.querySelector(".banner-msg").innerHTML = msg;
 
-  const autoSec = runningBots.length ? 15 : (pat() ? 30 : 60);
-  document.getElementById("bannerMeta").textContent =
-    `Refreshed ${lastRefreshAt ? fmtTimeOnlyIST(lastRefreshAt) : "–"} · Auto-updates every ${autoSec}s`;
+  const autoSec = runningRuns.length ? (pat() ? 8 : 15) : (pat() ? 30 : 60);
+  document.getElementById("refreshMeta").textContent =
+    `Updated ${lastRefreshAt ? fmtTimeOnlyIST(lastRefreshAt) : "–"} · Auto ${autoSec}s`;
 }
 
-function botOutcomeSummary(botKey, run) {
+function botOutcomeNote(botKey) {
   const items = Object.entries(stateData.items || {})
     .sort((a, b) => (b[1].updated_at || "").localeCompare(a[1].updated_at || ""));
   const latestItem = items[0]?.[1];
-
-  if (run && runState(run).running) {
-    return { text: `In progress (${fmtDur(run.run_started_at || run.created_at, null, true)} elapsed)…`, err: false };
-  }
-  if (run && runState(run).failed) {
-    return { text: `Workflow finished with "${run.conclusion}". Click Steps to see which step failed.`, err: true };
-  }
   if (botKey === "queue") {
     const waiting = items.find(([, it]) => it.status === "awaiting_approval");
-    if (waiting) return { text: `Queued "${waiting[1].name}" → waiting for your Telegram tap.`, err: false };
+    if (waiting) return `Sent "${waiting[1].name}" to Telegram for approval.`;
     const ist = istNowParts();
     const d = stateData?.daily?.page1?.[ist.day] || {};
-    return { text: `OK · Today: ${d.posts || 0}/3 posted, ${d.prompts || 0} sent to Telegram.`, err: false };
+    return `Today: ${d.posts || 0}/${dailyQuota} posted · ${d.prompts || 0} sent to Telegram.`;
   }
   if (botKey === "poll") {
     const waiting = items.find(([, it]) => it.status === "awaiting_approval");
-    if (waiting) return { text: `Listening for tap on "${waiting[1].name}".`, err: false };
-    if (latestItem?.status === "failed") {
-      return { text: `Last reel "${latestItem.name}" failed: ${friendlyError(latestItem.error) || latestItem.error.slice(0, 90)}`, err: true };
-    }
-    if (latestItem) {
-      return { text: `Idle · Last handled: "${latestItem.name}" (${latestItem.status}).`, err: false };
-    }
-    return { text: "Idle · Waiting for next queued reel.", err: false };
+    if (waiting) return `Waiting for your tap on "${waiting[1].name}".`;
+    if (latestItem?.status === "posted") return `Last posted: "${latestItem.name}".`;
+    if (latestItem) return `Last reel: "${latestItem.name}" (${friendlyReelStatus(latestItem.status)}).`;
+    return "Ready for your next Telegram tap.";
   }
   if (botKey === "trends") {
     const topN = (trendsData.top || []).length;
     const pool = trendsData.unseen_remaining ?? "–";
-    return { text: `Ranked ${topN} fresh viral reels · ${pool} unseen reels left in pool.`, err: false };
+    return `Ranked ${topN} fresh viral reels · ${pool} unseen reels left in pool.`;
   }
-  return { text: "OK", err: false };
+  return "";
 }
 
 function renderBotCards() {
   const html = BOT_DEFS.map(b => {
     const r = latestRunFor(b.key);
     const st = runState(r);
-    const outcome = botOutcomeSummary(b.key, r);
+    const prog = computeProgress(r);
     const started = r ? `${fmtIST(r.run_started_at || r.created_at)} (${fmtAgo(r.run_started_at || r.created_at)})` : "Never";
     const dur = r ? fmtDur(r.run_started_at || r.created_at, r.updated_at, st.running) : "–";
     const trig = r ? friendlyTrigger(r.event) : "–";
     const inputsJson = JSON.stringify(b.runInputs).replace(/"/g, "&quot;");
+    const barCls = st.running ? "prog-run" : st.failed ? "prog-bad" : st.ok ? "prog-ok" : "prog-info";
+    const boxCls = st.running ? "live" : st.failed ? "err" : "";
+    const stepText = prog.total ? `${prog.done}/${prog.total} steps · ${prog.pct}%` : `${prog.pct}%`;
+    const note = botOutcomeNote(b.key);
+
     return `
       <div class="bot-card ${st.running ? "is-running" : st.failed ? "is-bad" : ""}">
         <div>
@@ -684,13 +965,26 @@ function renderBotCards() {
             </div>
             <span class="badge ${st.cls}"><span class="dot ${st.dot}"></span>${esc(st.label)}</span>
           </div>
-          <div class="kv" style="margin-top:11px">
-            <span class="k">Last started</span><span class="v">${esc(started)}</span>
-            <span class="k">Duration</span><span class="v">${esc(dur)}</span>
+
+          <div class="performing-box ${boxCls}" style="margin-top:11px">
+            <div class="performing-lbl">${st.running ? "⚡ Performing Now" : st.failed ? "❌ Stopped At" : "✅ Last Completed"}</div>
+            <div class="performing-txt">${esc(prog.currentText)}</div>
+            <div class="prog-wrap">
+              <div class="prog-meta">
+                <span class="muted">${esc(stepText)}</span>
+                <span class="muted">${esc(dur)}</span>
+              </div>
+              <div class="prog-track sm"><div class="prog-fill ${barCls}" style="width:${prog.pct}%"></div></div>
+            </div>
+          </div>
+
+          <div class="kv" style="margin-top:10px">
+            <span class="k">Started</span><span class="v">${esc(started)}</span>
             <span class="k">Triggered by</span><span class="v">${esc(trig)}</span>
           </div>
+          ${note ? `<div class="muted" style="margin-top:7px">${esc(note)}</div>` : ""}
         </div>
-        <div class="bot-outcome ${outcome.err ? "err-box" : ""}">${esc(outcome.text)}</div>
+
         <div class="bot-actions">
           <button class="sm primary" onclick="triggerWorkflow('${b.file}', ${inputsJson})">▶ Run Now</button>
           ${r ? `<button class="sm" onclick="inspectRun(${r.id}, true)">📋 Steps</button>` : ""}
@@ -722,22 +1016,34 @@ function renderRuns() {
 
   body.innerHTML = filtered.slice(0, 20).map(r => {
     const st = runState(r);
+    const prog = computeProgress(r);
     const dur = fmtDur(r.run_started_at || r.created_at, r.updated_at, st.running);
     const open = expandedRunIds.has(r.id);
-    let detailRow = "";
-    if (open) {
-      detailRow = `<tr class="detail-row"><td colspan="6">${renderStepsHtml(r.id, r.html_url)}</td></tr>`;
-    }
+    const barCls = st.running ? "prog-run" : st.failed ? "prog-bad" : st.ok ? "prog-ok" : "prog-info";
+    const detailRow = open ? `<tr class="detail-row"><td colspan="6">${renderStepsHtml(r.id, r.html_url)}</td></tr>` : "";
+
     return `
       <tr>
-        <td><b>${esc(r.name)}</b><div class="muted">#${r.run_number}</div></td>
-        <td><span class="badge ${st.cls}"><span class="dot ${st.dot}"></span>${esc(st.label)}</span></td>
-        <td><div>${fmtIST(r.run_started_at || r.created_at)}</div><div class="muted">${fmtAgo(r.run_started_at || r.created_at)}</div></td>
+        <td>
+          <b>${esc(friendlyJobName(r.name))}</b>
+          <div class="muted">Run #${r.run_number} · ${esc(friendlyTrigger(r.event))}</div>
+        </td>
+        <td style="min-width:130px">
+          <span class="badge ${st.cls}"><span class="dot ${st.dot}"></span>${esc(st.label)}</span>
+          <div class="prog-track sm" style="margin-top:6px"><div class="prog-fill ${barCls}" style="width:${prog.pct}%"></div></div>
+          <div class="muted" style="margin-top:2px">${prog.pct}%${prog.total ? ` (${prog.done}/${prog.total} steps)` : ""}</div>
+        </td>
+        <td>
+          <div style="font-size:12.5px;font-weight:500">${esc(prog.currentText)}</div>
+        </td>
+        <td>
+          <div>${fmtIST(r.run_started_at || r.created_at)}</div>
+          <div class="muted">${fmtAgo(r.run_started_at || r.created_at)}</div>
+        </td>
         <td class="muted">${dur}</td>
-        <td class="muted">${esc(friendlyTrigger(r.event))}</td>
         <td>
           <div class="row">
-            <button class="sm" onclick="inspectRun(${r.id})">${open ? "Hide ▴" : "Inspect ▾"}</button>
+            <button class="sm" onclick="inspectRun(${r.id})">${open ? "Hide ▴" : "Steps ▾"}</button>
             <a class="btn sm" href="${esc(r.html_url)}" target="_blank">Logs ↗</a>
           </div>
         </td>
@@ -747,23 +1053,33 @@ function renderRuns() {
 
 function renderStepsHtml(runId, htmlUrl) {
   const cached = jobsCache[runId];
-  if (!cached) return `<span class="muted">Loading step details from GitHub…</span>`;
+  if (!cached) return `<span class="muted">Loading step breakdown from GitHub…</span>`;
   if (cached.error) return `<span class="err">Could not load steps: ${esc(cached.error)}</span>`;
-  if (!cached.jobs?.length) return `<span class="muted">No job steps reported yet.</span>`;
+  if (!cached.jobs?.length) return `<span class="muted">No steps reported yet.</span>`;
 
   return cached.jobs.map(job => {
-    const steps = (job.steps || []).map(s => {
+    const visibleSteps = (job.steps || []).filter(s => !isHousekeepingStep(s.name));
+    const done = visibleSteps.filter(s => s.status === "completed" && s.conclusion !== "skipped").length;
+    const total = visibleSteps.filter(s => s.conclusion !== "skipped").length;
+    const stepsHtml = visibleSteps.map((s, idx) => {
       const st = s.status === "completed" ? (s.conclusion || "completed") : s.status;
-      const icon = st === "success" ? "✅" : st === "skipped" ? "⏭" : (st === "in_progress" || st === "queued") ? "🟡" : "❌";
-      const dur = fmtDur(s.started_at, s.completed_at, st === "in_progress");
-      return `<div class="step-item"><span>${icon} ${esc(s.name)}</span><span class="muted">${esc(st)} · ${dur}</span></div>`;
+      const isNow = st === "in_progress" || st === "queued";
+      const isFail = st === "failure" || st === "timed_out";
+      const icon = st === "success" ? "✅" : st === "skipped" ? "⏭" : isNow ? "🟡" : "❌";
+      const dur = fmtDur(s.started_at, s.completed_at, isNow);
+      const lbl = st === "success" ? "Done" : st === "skipped" ? "Skipped" : isNow ? "Running now" : st;
+      return `
+        <div class="step-item ${isNow ? "step-now" : isFail ? "step-fail" : ""}">
+          <span>${icon} <b>${idx + 1}.</b> ${esc(friendlyStepName(s.name))}</span>
+          <span class="muted">${esc(lbl)} · ${dur}</span>
+        </div>`;
     }).join("");
     return `
-      <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
-        <b>Job: ${esc(job.name)} (${esc(job.conclusion || job.status)})</b>
-        <a href="${esc(job.html_url || htmlUrl)}" target="_blank" style="font-size:12px">Open raw console log ↗</a>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <b>Progress: ${done} of ${total} steps completed</b>
+        <a href="${esc(job.html_url || htmlUrl)}" target="_blank" style="font-size:12px">Open full console log ↗</a>
       </div>
-      <div class="steps-list">${steps}</div>`;
+      <div class="steps-list">${stepsHtml}</div>`;
   }).join("");
 }
 
@@ -778,12 +1094,10 @@ async function inspectRun(runId, scrollToTable = false) {
   if (scrollToTable) {
     document.getElementById("runsBody").scrollIntoView({ behavior: "smooth", block: "center" });
   }
-  try {
-    const data = await fetchJson(`${API}/actions/runs/${runId}/jobs`, { headers: authHeaders() });
-    jobsCache[runId] = { jobs: data.jobs || [] };
-  } catch (e) {
-    jobsCache[runId] = { error: e.message };
-  }
+  const run = allRuns.find(r => r.id === runId);
+  await ensureJobsLoaded(run || { id: runId, status: "completed" }, true);
+  renderSpotlightAndKPIs();
+  renderBotCards();
   renderRuns();
 }
 
@@ -795,11 +1109,11 @@ function renderReels() {
   entries.forEach(([, it]) => {
     if (it.status === "posted") posted++;
     else if (it.status === "awaiting_approval" || it.status === "publishing") waiting++;
-    else if (it.status === "failed" || it.status === "invalid" || it.status === "uncertain") failed++;
+    else if (["failed", "invalid", "uncertain"].includes(it.status)) failed++;
     else if (it.status === "skipped") skipped++;
   });
   document.getElementById("cntReels").textContent = entries.length;
-  document.getElementById("reelsStats").textContent = `✅ ${posted} posted · ⏳ ${waiting} waiting · ❌ ${failed} failed · ⏭ ${skipped} skipped`;
+  document.getElementById("reelsStats").textContent = `✅ ${posted} published · ⏳ ${waiting} waiting · ❌ ${failed} failed · ⏭ ${skipped} skipped`;
 
   const filtered = entries.filter(([, it]) => {
     if (reelFilter === "all") return true;
@@ -814,22 +1128,23 @@ function renderReels() {
     return;
   }
   body.innerHTML = filtered.map(([fid, it]) => {
-    const plain = friendlyError(it.error);
-    const igUrl = postedLinks[fid];
+    const showErr = it.error && it.status !== "posted";
+    const plain = showErr ? friendlyError(it.error) : "";
+    const igUrl = it.permalink || postedLinks[fid];
     return `
       <tr>
-        <td><b>${esc(it.name)}</b><div class="muted">${esc(it.page)} · tries: ${it.attempts ?? 0}</div></td>
-        <td>${statusBadge(it.status)}</td>
+        <td><b>${esc(it.name)}</b><div class="muted">${esc(it.page)} · attempts: ${it.attempts ?? 0}</div></td>
+        <td>${reelStatusBadge(it.status)}</td>
         <td><div>${fmtIST(it.updated_at)}</div><div class="muted">${fmtAgo(it.updated_at)}</div></td>
         <td>
           ${it.caption ? esc(it.caption).slice(0, 160) + (it.caption.length > 160 ? "…" : "") : '<span class="muted">No caption</span>'}
-          ${plain ? `<div class="err"><b>Why it failed:</b> ${esc(plain)}</div>` : ""}
-          ${it.error ? `<div class="muted" style="margin-top:3px;font-family:monospace;font-size:11px">${esc(it.error).slice(0, 220)}</div>` : ""}
+          ${plain ? `<div class="err"><b>Why:</b> ${esc(plain)}</div>` : ""}
+          ${showErr ? `<div class="muted" style="margin-top:3px;font-family:monospace;font-size:11px">${esc(it.error).slice(0, 200)}</div>` : ""}
         </td>
         <td>
           <div class="row">
             <a class="btn sm" href="https://drive.google.com/file/d/${encodeURIComponent(fid)}/view" target="_blank">Drive ↗</a>
-            ${igUrl ? `<a class="btn sm" href="${esc(igUrl)}" target="_blank">Reel ↗</a>` : ""}
+            ${igUrl ? `<a class="btn sm" href="${esc(igUrl)}" target="_blank">Watch Reel ↗</a>` : ""}
           </div>
         </td>
       </tr>`;
@@ -843,7 +1158,7 @@ function renderTrends() {
 
   const pb = trendsData.ai_playbook || {};
   let html = "";
-  if (pb.why_trending) html += `<div class="pb-item"><b>Why #1 wins:</b> ${esc(pb.why_trending)}</div>`;
+  if (pb.why_trending) html += `<div class="pb-item"><b>Why #1 is winning:</b> ${esc(pb.why_trending)}</div>`;
   if (pb.hook_templates?.length) html += `<div class="pb-item"><b>Hook formulas:</b><ul style="margin:4px 0 0 18px">${pb.hook_templates.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>`;
   if (pb.seo_keywords?.length) html += `<div class="pb-item"><b>SEO keywords:</b><br/>${pb.seo_keywords.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>`;
   if (trendsData.suggested_hashtags?.length) {
@@ -851,7 +1166,7 @@ function renderTrends() {
       trendsData.suggested_hashtags.slice(0, 15).map(t => `<span class="chip" style="border-color:var(--accent)">#${esc(t)}</span>`).join("") + `</div>`;
   }
   if (trendsData.best_hours?.length) {
-    html += `<div class="muted">Hot posting hours (IST): ${trendsData.best_hours.map(h => String(h).padStart(2, "0") + ":00").join(", ")}</div>`;
+    html += `<div class="muted">Best posting hours (IST): ${trendsData.best_hours.map(h => String(h).padStart(2, "0") + ":00").join(", ")}</div>`;
   }
   document.getElementById("playbookBox").innerHTML = html || `<span class="muted">No AI Playbook generated yet.</span>`;
 
@@ -893,41 +1208,43 @@ async function loadConfig() {
   cfgText = await fetchText(`${RAW}/config.yaml?t=${Date.now()}`);
   const tm = cfgText.match(/times:\s*\[([^\]]*)\]/);
   cfgTimes = tm ? tm[1].replace(/["'\s]/g, "").split(",").filter(Boolean) : [];
+  const qm = cfgText.match(/^daily_post_quota:\s*(\d+)/m);
+  dailyQuota = qm ? parseInt(qm[1], 10) : 3;
   document.getElementById("inTimes").value = cfgTimes.join(", ");
   const dr = cfgText.match(/^dry_run:\s*(true|false)/m);
   document.getElementById("inDryRun").checked = dr ? dr[1] === "true" : false;
   const tr = cfgText.match(/^\s*auto_transcode:\s*(true|false)/m);
   document.getElementById("inTranscode").checked = tr ? tr[1] === "true" : true;
 }
-let runsError = "";
 async function loadRuns() {
   try {
-    const d = await fetchJson(`${API}/actions/runs?per_page=30`, { headers: authHeaders() });
+    const d = await fetchJson(`${API}/actions/runs?per_page=25`, { headers: authHeaders() });
     allRuns = d.workflow_runs || [];
     runsError = "";
-    for (const id of expandedRunIds) {
-      const r = allRuns.find(x => x.id === id);
-      if (r && runState(r).running) {
-        fetchJson(`${API}/actions/runs/${id}/jobs`, { headers: authHeaders() })
-          .then(j => { jobsCache[id] = { jobs: j.jobs || [] }; renderRuns(); })
-          .catch(() => {});
-      }
-    }
+
+    // Automatically load step details for any active running jobs + latest run of each of the 3 bots
+    const toFetch = new Map();
+    allRuns.forEach(r => { if (runState(r).running) toFetch.set(r.id, r); });
+    BOT_DEFS.forEach(b => { const lr = latestRunFor(b.key); if (lr) toFetch.set(lr.id, lr); });
+    expandedRunIds.forEach(id => { const r = allRuns.find(x => x.id === id); if (r && runState(r).running) toFetch.set(r.id, r); });
+
+    await Promise.allSettled([...toFetch.values()].map(r => ensureJobsLoaded(r, runState(r).running)));
   } catch (e) {
     runsError = e.message.includes("403")
-      ? "GitHub API rate limit hit (60/hr without token). Paste your PAT in ⚙️ Settings for 5,000/hr."
-      : `Could not load runs (${e.message})`;
+      ? "GitHub API rate limit reached (60/hr without token). Paste your PAT in ⚙️ Controls & Schedule for 5,000/hr."
+      : `Could not load jobs (${e.message})`;
   }
 }
 
 async function triggerWorkflow(file, inputs = {}) {
   if (!pat()) {
-    toast("Unlock with your GitHub token in ⚙️ Settings first", true);
+    toast("Save your GitHub token in ⚙️ Controls & Schedule first", true);
     switchTab("settings");
     return;
   }
   const nowStr = fmtTimeOnlyIST(new Date().toISOString());
-  showResp(`⏳ Sending trigger to <b>${esc(file)}</b>…`);
+  const label = friendlyJobName(file.replace(".yml", ""));
+  showResp(`⏳ Starting <b>${esc(label)}</b>…`);
   try {
     const r = await fetch(`${API}/actions/workflows/${file}/dispatches`, {
       method: "POST",
@@ -938,13 +1255,13 @@ async function triggerWorkflow(file, inputs = {}) {
       const txt = await r.text();
       throw new Error(`HTTP ${r.status} — ${txt.slice(0, 120)}`);
     }
-    showResp(`✅ <b>${esc(file)}</b> triggered → <b>HTTP ${r.status} Accepted</b> at ${nowStr}. Refreshing live status in 3s…`);
-    toast(`Triggered ${file} (HTTP ${r.status})`);
-    setTimeout(() => loadAll(false), 3000);
+    showResp(`✅ <b>${esc(label)}</b> started → <b>HTTP ${r.status} Accepted</b> at ${nowStr}. Live progress will appear in ~4 seconds…`);
+    toast(`Started ${label}!`);
+    setTimeout(() => loadAll(false), 3500);
     setTimeout(() => loadAll(false), 9000);
   } catch (e) {
-    showResp(`❌ <b>${esc(file)}</b> failed → ${esc(e.message)}`, true);
-    toast("Trigger failed — check token Actions permission", true);
+    showResp(`❌ Could not start <b>${esc(label)}</b> → ${esc(e.message)}`, true);
+    toast("Start failed — check token Actions permission", true);
   }
 }
 
@@ -980,7 +1297,7 @@ async function saveConfig() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     cfgTimes = rawTimes;
     document.getElementById("cfgStatus").textContent = `Saved (HTTP ${r.status})`;
-    renderBannerAndSlots();
+    renderSpotlightAndKPIs();
     toast("Schedule saved to GitHub!");
   } catch (e) {
     document.getElementById("cfgStatus").textContent = "";
@@ -990,8 +1307,10 @@ async function saveConfig() {
 
 function scheduleNextRefresh() {
   clearTimeout(refreshTimer);
-  const anyRunning = BOT_DEFS.some(b => { const r = latestRunFor(b.key); return r && runState(r).running; });
-  const ms = anyRunning ? 15000 : (pat() ? 30000 : 60000);
+  const anyRunning = allRuns.some(r =>
+    ["queue", "poll", "trends", "refresh-token"].includes((r.name || "").toLowerCase()) && runState(r).running
+  );
+  const ms = anyRunning ? (pat() ? 8000 : 15000) : (pat() ? 30000 : 60000);
   refreshTimer = setTimeout(() => loadAll(false), ms);
 }
 
@@ -999,7 +1318,7 @@ async function loadAll(showToast = false) {
   updateLockUI();
   await Promise.allSettled([loadState(), loadPosted(), loadTrends(), loadConfig(), loadRuns()]);
   lastRefreshAt = new Date().toISOString();
-  renderBannerAndSlots();
+  renderSpotlightAndKPIs();
   renderBotCards();
   renderRuns();
   renderReels();
@@ -1008,11 +1327,13 @@ async function loadAll(showToast = false) {
   if (showToast) toast("Dashboard refreshed");
 }
 
-// Keep live elapsed seconds ticking every second when any bot is running
+// Keep live timers & step elapsed durations smoothly ticking every second while any job runs
 setInterval(() => {
-  const anyRunning = BOT_DEFS.some(b => { const r = latestRunFor(b.key); return r && runState(r).running; });
+  const anyRunning = allRuns.some(r =>
+    ["queue", "poll", "trends", "refresh-token"].includes((r.name || "").toLowerCase()) && runState(r).running
+  );
   if (anyRunning) {
-    renderBannerAndSlots();
+    renderSpotlightAndKPIs();
     renderBotCards();
     renderRuns();
   }
