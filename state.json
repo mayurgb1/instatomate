@@ -11,16 +11,18 @@
   "flagged_duplicates": [],
   "items": {
     "1CYQU2xCYiIEpNQbEF6J6LPgK2cMCNnly": {
-      "attempts": 0,
+      "attempts": 1,
       "caption": "Never open the front door when your twin brother with your face brings a cake... 🎂\n\nWhen your family lies about a fatal crash for 9 years, how would you react?\n\nSend this to someone who loves a dark mystery plot twist.\n\n#twinmystery #birthdaycakehorror #familysecrets #animatedstory #animationstorytime #horrorrules #whatifscenario #interactivepov #scarystories #animation #storytime #viralreels",
+      "container_id": "18123458414098148",
+      "error": "create/upload reel container failed after 3 attempts: upload failed: HTTP 400: {'debug_info': {'retriable': False, 'type': 'ProcessingFailedError', 'message': 'Request processing failed'}}",
       "message_id": 40,
       "name": "2026-12-20_1759.mp4",
       "page": "page1",
       "queued_at": "2026-12-20T12:49:58+00:00",
       "queued_day": "2026-12-20",
-      "status": "awaiting_approval",
+      "status": "failed",
       "txt_id": null,
-      "updated_at": "2026-12-20T12:49:58+00:00"
+      "updated_at": "2026-12-20T12:54:40+00:00"
     },
     "1E-txXLv1CMgM7nFB4_dho26VEjbNMIeX": {
       "attempts": 1,
@@ -88,5 +90,5 @@
       "2026-12-20 18:15"
     ]
   },
-  "telegram_offset": 131109047
+  "telegram_offset": 131109048
 }
