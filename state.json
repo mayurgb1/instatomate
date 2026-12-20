@@ -1,5 +1,27 @@
 {
+  "daily": {
+    "page1": {
+      "2026-12-20": {
+        "empty_alerted": false,
+        "posts": 0,
+        "prompts": 1
+      }
+    }
+  },
+  "flagged_duplicates": [],
   "items": {
+    "1CYQU2xCYiIEpNQbEF6J6LPgK2cMCNnly": {
+      "attempts": 0,
+      "caption": "Never open the front door when your twin brother with your face brings a cake... 🎂\n\nWhen your family lies about a fatal crash for 9 years, how would you react?\n\nSend this to someone who loves a dark mystery plot twist.\n\n#twinmystery #birthdaycakehorror #familysecrets #animatedstory #animationstorytime #horrorrules #whatifscenario #interactivepov #scarystories #animation #storytime #viralreels",
+      "message_id": 40,
+      "name": "2026-12-20_1759.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-20T12:49:58+00:00",
+      "queued_day": "2026-12-20",
+      "status": "awaiting_approval",
+      "txt_id": null,
+      "updated_at": "2026-12-20T12:49:58+00:00"
+    },
     "1E-txXLv1CMgM7nFB4_dho26VEjbNMIeX": {
       "attempts": 1,
       "caption": "Every person on Earth disappears at once. 🌍\n1 day → the lights go out.\n1 year → nature takes the streets.\n1,007 years → only stone and concrete remain.\n\nWhat part shocked you the most? 👇\n\n🎥 Credit: @zenith.whatif\n\n#whatif #earthwithouthumans #3danimation #animation #storytime #interactivestory #mystery #pov #science #timelapse #reels #reelsinstagram",
@@ -61,6 +83,10 @@
       "updated_at": "2026-12-19T18:37:00+00:00"
     }
   },
-  "slots_done": {},
+  "slots_done": {
+    "page1": [
+      "2026-12-20 18:15"
+    ]
+  },
   "telegram_offset": 131109047
 }
