@@ -21,7 +21,7 @@ import requests
 
 log = logging.getLogger(__name__)
 API = "https://generativelanguage.googleapis.com"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 INLINE_LIMIT_BYTES = 18 * 1024 * 1024  # Gemini inlineData cap is ~20 MB
 
 SPAM_TAGS = {
@@ -106,8 +106,8 @@ def _upload_file(path: str, api_key: str, session: requests.Session, mime: str =
     size = os.path.getsize(path)
     r = session.post(
         f"{API}/upload/v1beta/files",
-        params={"key": api_key},
         headers={
+            "x-goog-api-key": api_key,
             "X-Goog-Upload-Protocol": "resumable",
             "X-Goog-Upload-Command": "start",
             "X-Goog-Upload-Header-Content-Length": str(size),
@@ -142,7 +142,7 @@ def _upload_file(path: str, api_key: str, session: requests.Session, mime: str =
         if time.monotonic() > deadline:
             raise CaptionError("Gemini video processing timed out")
         time.sleep(3)
-        st = session.get(f"{API}/v1beta/{name}", params={"key": api_key}, timeout=30)
+        st = session.get(f"{API}/v1beta/{name}", headers={"x-goog-api-key": api_key}, timeout=30)
         info = st.json()
     if info.get("state") == "FAILED":
         raise CaptionError(f"Gemini failed to process video: {info}")
@@ -185,7 +185,7 @@ def generate_caption(
 
     r = s.post(
         f"{API}/v1beta/models/{model}:generateContent",
-        params={"key": api_key},
+        headers={"x-goog-api-key": api_key},
         json={"contents": [{"parts": [video_part, {"text": prompt}]}]},
         timeout=120,
     )
@@ -193,7 +193,10 @@ def generate_caption(
         raise CaptionError(f"Gemini generateContent failed: HTTP {r.status_code}: {r.text[:300]}")
     data = r.json()
     try:
-        text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        parts = data["candidates"][0]["content"]["parts"]
+        text = "\n".join(p["text"] for p in parts if "text" in p and not p.get("thought")).strip()
+        if not text:
+            text = parts[0]["text"].strip()
     except (KeyError, IndexError, TypeError) as exc:
         raise CaptionError(f"Unexpected Gemini response: {str(data)[:300]}") from exc
     return trim_caption(text, max_chars=max_chars, max_hashtags=max_hashtags)

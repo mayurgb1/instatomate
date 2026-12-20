@@ -53,7 +53,7 @@ class Config:
     telegram_user_id: int = 0
     google_sa_info: dict | None = None
     gemini_api_key: str = ""
-    caption_model: str = "gemini-2.5-flash"
+    caption_model: str = "gemini-3.5-flash-lite"
 
     def require(self, *names: str) -> None:
         missing = [n for n in names if not getattr(self, n)]
@@ -124,5 +124,5 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         telegram_user_id=int(uid) if uid else 0,
         google_sa_info=sa_info,
         gemini_api_key=env.get("GEMINI_API_KEY", "").strip(),
-        caption_model=raw.get("caption_model", "gemini-2.5-flash"),
+        caption_model=raw.get("caption_model", "gemini-3.5-flash-lite"),
     )

@@ -204,27 +204,38 @@ def format_report(result: dict, queried: list[str], suggested: list[str], now_lo
 
 
 # ------------------------------------------------------------------ AI Intelligence (Gemini Free Tier)
-def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
-                                  model: str = "gemini-2.5-flash", session=None) -> list[str]:
-    """Ask Gemini (with free Google Search grounding) for trending Instagram animation
-    accounts. Returns candidate usernames; each is verified via business_discovery."""
+def _gemini_text(api_key: str, prompt: str, model: str = "gemini-3.5-flash-lite",
+                 use_search: bool = True, session=None, timeout: int = 90) -> str:
+    """Call Gemini free tier cleanly; auto-falls back to non-grounded mode if search returns 429."""
     import requests
     s = session or requests.Session()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {"x-goog-api-key": api_key}
+    body: dict = {"contents": [{"parts": [{"text": prompt}]}]}
+    if use_search:
+        body["tools"] = [{"google_search": {}}]
+    r = s.post(url, headers=headers, json=body, timeout=timeout)
+    if use_search and r.status_code in (400, 403, 429):
+        log.info("Gemini search grounding unavailable (HTTP %d), retrying standard generation", r.status_code)
+        body.pop("tools", None)
+        r = s.post(url, headers=headers, json=body, timeout=timeout)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
+    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    return "\n".join(p["text"] for p in parts if "text" in p and not p.get("thought")).strip()
+
+
+def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
+                                  model: str = "gemini-3.5-flash-lite", session=None) -> list[str]:
+    """Ask Gemini for trending Instagram animation accounts. Returns candidate usernames;
+    each is verified via business_discovery."""
     prompt = (
-        f"Search the web and list 25 currently viral, fast-growing Instagram Reels accounts in this niche: {niche}. "
+        f"List 25 popular, active Instagram Reels accounts in this niche: {niche}. "
         "Focus on interactive story/what-would-you-do/horror/POV/stickman/3D short animation pages getting high engagement. "
         f"Exclude these: {', '.join(sorted(known)[:80])}. "
         "Reply ONLY with Instagram usernames, one per line, without @ or any other text."
     )
-    r = s.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        params={"key": api_key},
-        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
-        timeout=120,
-    )
-    r.raise_for_status()
-    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
-    text = "\n".join(p.get("text", "") for p in parts)
+    text = _gemini_text(api_key, prompt, model=model, use_search=True, session=session, timeout=120)
     out = []
     for line in text.splitlines():
         u = line.strip().lstrip("-*•0123456789. ").lstrip("@").strip().lower()
@@ -234,13 +245,11 @@ def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
 
 
 def build_viral_playbook(api_key: str, top: list[dict], niche: str,
-                         model: str = "gemini-2.5-flash", session=None) -> dict:
-    """Use Gemini (+ Google Search grounding) to deconstruct today's top breakout reels
-    into actionable hook formulas, Instagram Search SEO keywords, and top 5 clean hashtags."""
-    import requests
+                         model: str = "gemini-3.5-flash-lite", session=None) -> dict:
+    """Use Gemini to deconstruct today's top breakout reels into actionable hook formulas,
+    Instagram Search SEO keywords, and top 5 clean hashtags."""
     if not api_key or not top:
         return {}
-    s = session or requests.Session()
     summary = "\n".join(
         f"- {it.get('source')} | likes={it.get('like_count')} comments={it.get('comments_count')} "
         f"breakout={it.get('breakout_x', 1)}x debate={it.get('debate_pct', 0)}% | "
@@ -249,7 +258,7 @@ def build_viral_playbook(api_key: str, top: list[dict], niche: str,
     )
     prompt = (
         f"You are an Instagram Reels growth strategist for the niche: {niche}.\n"
-        "Analyze today's top-performing Reels below (and search the web for any rising formats in this niche):\n"
+        "Analyze today's top-performing Reels below:\n"
         f"{summary}\n\n"
         "Return ONLY valid JSON (no markdown fences) with these keys:\n"
         '  "why_trending": one crisp sentence explaining the psychological hook driving #1,\n'
@@ -257,15 +266,7 @@ def build_viral_playbook(api_key: str, top: list[dict], niche: str,
         '  "seo_keywords": array of 6-8 natural Instagram Search phrases people search in this niche,\n'
         '  "best_hashtags": array of 5 laser-focused niche hashtags WITHOUT # (NEVER use fyp, viral, reels, explore, trending).\n'
     )
-    r = s.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        params={"key": api_key},
-        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
-        timeout=90,
-    )
-    r.raise_for_status()
-    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
-    raw = "\n".join(p.get("text", "") for p in parts).strip()
+    raw = _gemini_text(api_key, prompt, model=model, use_search=True, session=session, timeout=90)
     m = re.search(r"\{.*\}", raw, re.DOTALL)
     if not m:
         return {}
