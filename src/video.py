@@ -87,9 +87,9 @@ def transcode(src: str, dst: str) -> None:
           "pad='max(iw,ih*9/16)':'max(ih,iw*16/9)':(ow-iw)/2:(oh-ih)/2:color=black,"
           "scale='trunc(iw/2)*2':'trunc(ih/2)*2',setsar=1,fps=30")
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", vf,
-           "-c:v", "libx264", "-preset", "superfast", "-crf", "24", "-maxrate", "2200k", "-bufsize", "4400k",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-maxrate", "2500k", "-bufsize", "5000k",
            "-profile:v", "high", "-level", "4.0",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
            "-movflags", "+faststart", dst]
     try:
         subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=1800)

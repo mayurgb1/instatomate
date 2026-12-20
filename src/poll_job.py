@@ -26,9 +26,9 @@ from zoneinfo import ZoneInfo
 from . import video
 from .config import Config, PageConfig, load_config
 from .drive import DriveClient
-from .instagram import InstagramClient
+from .instagram import InstagramClient, stage_github_asset
 from .log import setup_logging
-from .retry import PermanentError, with_retry
+from .retry import PermanentError, RetryError, with_retry
 from .state import (AWAITING, DRY_RUN_OK, FAILED, INVALID, POSTED, PUBLISHING, SKIPPED,
                     TERMINAL, UNCERTAIN, State, append_posted_log)
 from .telegram import TelegramClient, approval_keyboard, esc, parse_callback
@@ -58,6 +58,7 @@ class Context:
     sleep: Callable[[float], None] = time.sleep
     probe: Callable[[str], video.VideoInfo] = video.probe
     transcode: Callable[[str, str], None] | None = video.transcode
+    stage_video: Callable | None = None
     save: Callable[[], None] = lambda: None
     now_fn: Callable[[], datetime] = lambda: datetime.now(timezone.utc)
     seen: set = field(default_factory=set)
@@ -478,17 +479,44 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
             raise QuotaExceeded(f"publishing limit reached ({used}/{total} in last 24h)")
 
         # --- Stage 1: Upload & container processing (safe to retry 3x) ---
-        def create_upload_wait() -> str:
-            new_cid, uri = ig.create_resumable_container(caption)
-            ctx.state.mark(file_id, PUBLISHING, container_id=new_cid)
-            ctx.save()
-            ctx.sleep(5)  # Meta's rupload often rejects bytes sent immediately after container creation
-            ig.upload(new_cid, path, uri)
-            ig.wait_until_finished(new_cid, ctx.cfg.publish_poll_interval,
-                                   ctx.cfg.publish_timeout, sleep=ctx.sleep)
-            return new_cid
+        # Prefer async `video_url` via ephemeral GitHub release asset when GITHUB_TOKEN +
+        # GITHUB_REPOSITORY are available (avoids Meta rupload's ~34s proxy timeout on 1080p/long reels).
+        gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+        gh_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+        stager = ctx.stage_video
+        if stager is None and gh_token and gh_repo and hasattr(ig, "create_url_container"):
+            stager = lambda p: stage_github_asset(p, gh_repo, gh_token)
 
-        cid = ctx.retry(create_upload_wait, "create/upload reel container")
+        cid = None
+        if stager is not None and hasattr(ig, "create_url_container"):
+            try:
+                with stager(path) as public_url:
+                    def create_url_wait() -> str:
+                        new_cid = ig.create_url_container(public_url, caption)
+                        ctx.state.mark(file_id, PUBLISHING, container_id=new_cid)
+                        ctx.save()
+                        ig.wait_until_finished(new_cid, ctx.cfg.publish_poll_interval,
+                                               ctx.cfg.publish_timeout, sleep=ctx.sleep)
+                        return new_cid
+
+                    cid = ctx.retry(create_url_wait, "create/process reel container")
+            except (RetryError, PermanentError):
+                raise
+            except Exception as exc:  # noqa: BLE001
+                log.warning("[%s] async video_url staging failed (%s) – falling back to rupload", page.key, exc)
+
+        if cid is None:
+            def create_upload_wait() -> str:
+                new_cid, uri = ig.create_resumable_container(caption)
+                ctx.state.mark(file_id, PUBLISHING, container_id=new_cid)
+                ctx.save()
+                ctx.sleep(5)  # Meta's rupload often rejects bytes sent immediately after container creation
+                ig.upload(new_cid, path, uri)
+                ig.wait_until_finished(new_cid, ctx.cfg.publish_poll_interval,
+                                       ctx.cfg.publish_timeout, sleep=ctx.sleep)
+                return new_cid
+
+            cid = ctx.retry(create_upload_wait, "create/upload reel container")
 
     # --- Stage 2: Final media_publish (never blindly retry — check status & recent posts!) ---
     try:

@@ -1,10 +1,13 @@
 """Instagram Graph API (Instagram Login) – Reels resumable publishing."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 import logging
 import os
 import time
-from typing import Callable
+import uuid
+from typing import Callable, Iterator
 
 import requests
 
@@ -61,6 +64,12 @@ class InstagramClient:
                       fields="quota_usage,config")["data"][0]
         return int(d.get("quota_usage", 0)), int(d.get("config", {}).get("quota_total", 50))
 
+    def create_url_container(self, video_url: str, caption: str) -> str:
+        """Create an async Reels container from a public video URL (avoids rupload's ~34s proxy timeout)."""
+        d = self._req("POST", f"{self.ig_id}/media", media_type="REELS",
+                      video_url=video_url, caption=caption, share_to_feed="true")
+        return d["id"]
+
     def create_resumable_container(self, caption: str) -> tuple[str, str | None]:
         d = self._req("POST", f"{self.ig_id}/media", media_type="REELS",
                       upload_type="resumable", caption=caption, share_to_feed="true")
@@ -69,7 +78,12 @@ class InstagramClient:
     def upload(self, container_id: str, path: str, uri: str | None = None) -> None:
         url = uri or f"{RUPLOAD}/{self.version}/{container_id}"
         size = os.path.getsize(path)
-        headers = {"Authorization": f"OAuth {self.token}", "offset": "0", "file_size": str(size)}
+        headers = {
+            "Authorization": f"OAuth {self.token}",
+            "offset": "0",
+            "file_size": str(size),
+            "Content-Type": "application/octet-stream",
+        }
         with open(path, "rb") as f:
             try:
                 r = self.s.post(url, headers=headers, data=f, timeout=1800)
@@ -77,7 +91,19 @@ class InstagramClient:
             except (requests.RequestException, ValueError) as exc:
                 raise IGError(f"upload failed: {exc}") from exc
         if r.status_code >= 400 or not data.get("success", False):
-            raise IGError(f"upload failed: HTTP {r.status_code}: {str(data)[:300]}")
+            body_str = str(data)[:300]
+            # Meta's rupload proxy times out after ~34s with ProcessingFailedError even when
+            # the backend accepted the file and finishes processing asynchronously.
+            if "ProcessingFailedError" in body_str or r.status_code >= 500:
+                try:
+                    st = self.container_status(container_id)
+                    if st.startswith(("FINISHED", "PUBLISHED")):
+                        log.warning("rupload returned HTTP %d (%s), but container %s is %s – continuing",
+                                    r.status_code, body_str, container_id, st)
+                        return
+                except Exception:  # noqa: BLE001
+                    pass
+            raise IGError(f"upload failed: HTTP {r.status_code}: {body_str}")
         log.info("Uploaded %d bytes to container %s", size, container_id)
 
     def container_status(self, container_id: str) -> str:
@@ -140,3 +166,65 @@ def refresh_long_lived_token(token: str, session: requests.Session | None = None
     if r.status_code >= 400 or "access_token" not in data:
         raise IGError(f"token refresh failed: HTTP {r.status_code}: {data.get('error', data)}")
     return data["access_token"], int(data.get("expires_in", 0))
+
+
+@contextmanager
+def stage_github_asset(path: str, repo: str, token: str, tag: str = "upload-staging",
+                       session: requests.Session | None = None) -> Iterator[str]:
+    """Upload a video temporarily as a GitHub prerelease asset for async IG `video_url` ingestion,
+    then delete the asset on exit. Free, fast CDN, zero 34s rupload timeout."""
+    s = session or requests.Session()
+    api_headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    base = f"https://api.github.com/repos/{repo}"
+
+    # 1. Reuse one persistent prerelease so we never spam git tags or trigger CI runs
+    r = s.get(f"{base}/releases/tags/{tag}", headers=api_headers, timeout=30)
+    if r.status_code == 404:
+        r = s.post(
+            f"{base}/releases", headers=api_headers,
+            json={"tag_name": tag, "name": "Temporary Upload Staging",
+                  "body": "Ephemeral staging area for Instagram async video_url ingestion (auto-cleaned).",
+                  "prerelease": True, "draft": False},
+            timeout=30,
+        )
+    if r.status_code >= 400:
+        raise RuntimeError(f"GitHub staging release failed (HTTP {r.status_code}): {r.text[:200]}")
+    rel = r.json()
+
+    # Best-effort cleanup of any stale assets (>2h old) left behind by crashed/cancelled runs
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=2)
+    for old in rel.get("assets") or []:
+        try:
+            created = datetime.fromisoformat(old["created_at"].replace("Z", "+00:00"))
+            if created < cutoff:
+                s.delete(f"{base}/releases/assets/{old['id']}", headers=api_headers, timeout=20)
+        except Exception:  # noqa: BLE001
+            pass
+
+    upload_base = rel["upload_url"].split("{", 1)[0]
+    asset_name = f"reel_{uuid.uuid4().hex[:12]}.mp4"
+    size = os.path.getsize(path)
+    up_headers = {**api_headers, "Content-Type": "video/mp4", "Content-Length": str(size)}
+    with open(path, "rb") as fh:
+        ur = s.post(f"{upload_base}?name={asset_name}", headers=up_headers, data=fh, timeout=300)
+    if ur.status_code >= 400:
+        raise RuntimeError(f"GitHub asset upload failed (HTTP {ur.status_code}): {ur.text[:200]}")
+    asset = ur.json()
+    asset_id = asset["id"]
+    download_url = asset["browser_download_url"]
+    log.info("Staged %.2f MB video at temporary release asset %s", size / 1_048_576, asset_name)
+    try:
+        yield download_url
+    finally:
+        try:
+            dr = s.delete(f"{base}/releases/assets/{asset_id}", headers=api_headers, timeout=30)
+            if dr.status_code < 400:
+                log.info("Deleted temporary staging asset %s", asset_name)
+            else:
+                log.warning("Could not delete staging asset %s (HTTP %d)", asset_name, dr.status_code)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Could not delete staging asset %s: %s", asset_name, exc)
