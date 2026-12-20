@@ -28,7 +28,12 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Install ffprobe (video validation)
+      - name: Check if any reel is pending approval
+        id: pending
+        run: |
+          python -c "import json,os; items=json.load(open('state.json')).get('items',{}) if os.path.exists('state.json') else {}; print('has_pending=' + str(any(v.get('status') in ('awaiting_approval','failed','publishing') for v in items.values())).lower())" >> "$GITHUB_OUTPUT"
+      - name: Install ffprobe (only when a reel is pending)
+        if: steps.pending.outputs.has_pending == 'true'
         run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Process Telegram taps
         env:

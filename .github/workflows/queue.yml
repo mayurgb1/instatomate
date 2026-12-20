@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 # Same group as poll: runs never overlap and state.json is never written concurrently.
 concurrency:
@@ -48,3 +49,11 @@ jobs:
       - name: Commit state
         if: always()
         run: bash scripts/commit_state.sh queue
+      - name: Start poll immediately if a reel is awaiting approval
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python -c "import json,sys; items=json.load(open('state.json')).get('items',{}); sys.exit(0 if any(v.get('status')=='awaiting_approval' for v in items.values()) else 1)"; then
+            gh workflow run poll.yml --repo "$GITHUB_REPOSITORY" || true
+          fi

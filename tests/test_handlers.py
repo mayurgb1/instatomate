@@ -235,3 +235,16 @@ def test_queue_picks_oldest_unknown_file_once():
     assert len(tg.sent) == 1
     run_queue(cfg, state, tg, drive, now, force=True)  # forced -> next file
     assert state.get("f2")["status"] == AWAITING
+
+
+def test_has_pending_exits_when_all_handled():
+    from src.poll_job import has_pending
+    s = State()
+    assert not has_pending(s)
+    s.add_awaiting("page1", "f1", "a.mp4", None, 1)
+    assert has_pending(s)
+    s.mark("f1", POSTED)
+    assert not has_pending(s)
+    s.add_awaiting("page1", "f2", "b.mp4", None, 2)
+    s.mark("f2", SKIPPED)
+    assert not has_pending(s)

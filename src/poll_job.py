@@ -394,6 +394,11 @@ def queue_now(ctx: Context) -> str:
     return "queued"
 
 
+def has_pending(state: State) -> bool:
+    """True if any reel is waiting for a Post / Skip / Rewrite tap."""
+    return any(it.get("status") in (AWAITING, FAILED, PUBLISHING) for it in state.items.values())
+
+
 def main() -> int:
     setup_logging()
     cfg = load_config()
@@ -405,20 +410,26 @@ def main() -> int:
         ig_factory=lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host),
         save=lambda: state.save(cfg.state_file),
     )
-    log.info("poll run (dry_run=%s, offset=%d)", cfg.dry_run, state.offset)
-    # Stay connected for LISTEN_SECONDS using Telegram long polling, so taps are
-    # handled within ~1s instead of waiting for the next scheduled run.
+    pending_start = has_pending(state)
+    log.info("poll run (dry_run=%s, offset=%d, pending=%s)", cfg.dry_run, state.offset, pending_start)
+    # Only stay connected in long-poll mode while a reel is awaiting your tap.
+    # Exits immediately once all pending reels are posted or skipped!
     listen = int(os.environ.get("LISTEN_SECONDS", "0") or 0)
     deadline = time.monotonic() + listen
     try:
         process_updates(ctx)
-        while time.monotonic() < deadline:
+        if not pending_start or not has_pending(state):
+            log.info("no pending reels to wait on – exiting immediately")
+            return 0
+        while time.monotonic() < deadline and has_pending(state):
             ctx.seen.clear()
             try:
                 process_updates(ctx, long_poll=min(25, max(1, int(deadline - time.monotonic()))))
             except Exception as exc:  # noqa: BLE001 – transient network errors
                 log.warning("long poll error: %s", exc)
                 time.sleep(3)
+        if not has_pending(state):
+            log.info("all pending reels handled – exiting immediately")
     finally:
         state.save(cfg.state_file)
     return 0
