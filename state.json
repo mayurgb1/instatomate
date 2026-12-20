@@ -4,7 +4,7 @@
       "2026-12-20": {
         "empty_alerted": false,
         "posts": 0,
-        "prompts": 1
+        "prompts": 2
       }
     }
   },
@@ -20,9 +20,9 @@
       "page": "page1",
       "queued_at": "2026-12-20T12:49:58+00:00",
       "queued_day": "2026-12-20",
-      "status": "failed",
+      "status": "skipped",
       "txt_id": null,
-      "updated_at": "2026-12-20T12:54:40+00:00"
+      "updated_at": "2026-12-20T13:14:08+00:00"
     },
     "1E-txXLv1CMgM7nFB4_dho26VEjbNMIeX": {
       "attempts": 1,
@@ -83,6 +83,19 @@
       "status": "publishing",
       "txt_id": null,
       "updated_at": "2026-12-19T18:37:00+00:00"
+    },
+    "1ue8xcxTIk26lY7pCRIC5vuONC2FOJch7": {
+      "attempts": 1,
+      "caption": "Your husband of 6 years is getting married this weekend... but not to you 💀\nAn animated interactive story about betrayal and an impossible choice.\nComment TELL or GO to decide what she does in Part 2!\n\n#interactivepov #animationstorytime #whatifscenario #cheatinghusband #interactivechoices #storytimeanimation #animation #storytelling #trendingreels #storytime #whatif #pov",
+      "container_id": "18123460961098148",
+      "message_id": 42,
+      "name": "2026-12-20_1759_2.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-20T13:14:16+00:00",
+      "queued_day": "2026-12-20",
+      "status": "publishing",
+      "txt_id": null,
+      "updated_at": "2026-12-20T13:16:27+00:00"
     }
   },
   "slots_done": {
@@ -90,5 +103,5 @@
       "2026-12-20 18:15"
     ]
   },
-  "telegram_offset": 131109048
+  "telegram_offset": 131109054
 }
