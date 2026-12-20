@@ -166,7 +166,7 @@ def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item:
                 seo_keywords=tc.get("seo_keywords"),
                 credit_handle=credit,
                 max_chars=ctx.cfg.video.get("max_caption_chars", 2200),
-                max_hashtags=ctx.cfg.video.get("ai_max_hashtags", 5),
+                max_hashtags=ctx.cfg.video.get("ai_max_hashtags", 12),
             )
     except Exception as exc:  # noqa: BLE001
         log.exception("caption rewrite failed")

@@ -25,9 +25,8 @@ DEFAULT_MODEL = "gemini-3.5-flash-lite"
 INLINE_LIMIT_BYTES = 18 * 1024 * 1024  # Gemini inlineData cap is ~20 MB
 
 SPAM_TAGS = {
-    "reels", "reelsinstagram", "reelitfeelit", "reel", "viral", "viralreels", "viralvideos",
-    "fyp", "foryou", "foryoupage", "explore", "explorepage", "trending", "trendingreels",
-    "instagood", "instagram", "insta", "shorts", "youtubeshorts", "tiktok", "video",
+    "follow", "followme", "followforfollow", "f4f", "like", "likeforlike", "l4l",
+    "share", "comment", "claudecode", "codedshorts", "video", "videos", "insta",
 }
 
 ANGLES: dict[str, str] = {
@@ -64,9 +63,12 @@ Watch AND listen to this video carefully. Write a high-reach Instagram Reel capt
    Add 1 concise, scannable line describing the scenario using natural searchable keywords (Instagram indexes captions as search queries and reading holds watch-time replays).
 3. LINE 3 (ONE HIGH-INTENT CTA):
    Pick ONE strong engagement driver: either a comment debate / A-vs-B vote OR a specific DM-share trigger ("Send this to..."). Never ask for multiple actions.
-4. FINAL LINE (4-5 LASER-FOCUSED HASHTAGS ONLY):
-   Include exactly 4 or 5 specific niche + topic hashtags on one line after a blank line.
-   STRICTLY FORBIDDEN hashtags (never use): #fyp #viral #reels #reelsinstagram #explore #trending #instagood #shorts #foryou.
+4. FINAL LINE (10–12 HIGH-REACH TIERED HASHTAGS):
+   Include 10 to 12 trending, high-reach hashtags on one line after a blank line:
+   - 4 hyper-specific video/niche tags (e.g. #stickmananimation #horrorrules #whatwouldyoudo)
+   - 4 mid-volume trending topic tags (e.g. #interactivestory #scarystories #3danimation #storytime)
+   - 4 broad discovery tags (e.g. #animation #reels #viralreels #explorepage)
+   No duplicate hashtags and no follow/like spam (#f4f #l4l).
 
 Output ONLY the final ready-to-post caption (no quotes, no labels like "Hook:", no explanations)."""
 
@@ -92,9 +94,9 @@ def build_prompt(
         parts.append("High-intent Instagram Search keywords to weave naturally into Line 1–2 if relevant: "
                      + ", ".join(seo_keywords[:8]))
     if trending_hashtags:
-        clean = [t.lstrip("#").lower() for t in trending_hashtags if t.lstrip("#").lower() not in SPAM_TAGS][:10]
+        clean = [t.lstrip("#").lower() for t in trending_hashtags if t.lstrip("#").lower() not in SPAM_TAGS][:18]
         if clean:
-            parts.append("Verified high-velocity niche hashtags (pick the 2–3 most relevant, plus 2 video-specific tags): "
+            parts.append("Verified high-velocity trending hashtags (use the 6–8 most relevant, plus 4 video-specific/discovery tags): "
                          + " ".join("#" + t for t in clean))
     if credit_handle:
         h = credit_handle.lstrip("@")
@@ -161,7 +163,7 @@ def generate_caption(
     seo_keywords: list[str] | None = None,
     credit_handle: str = "",
     max_chars: int = 2200,
-    max_hashtags: int = 5,
+    max_hashtags: int = 12,
     session: requests.Session | None = None,
 ) -> str:
     if not api_key:
@@ -202,7 +204,7 @@ def generate_caption(
     return trim_caption(text, max_chars=max_chars, max_hashtags=max_hashtags)
 
 
-def trim_caption(text: str, *, max_chars: int = 2200, max_hashtags: int = 5) -> str:
+def trim_caption(text: str, *, max_chars: int = 2200, max_hashtags: int = 12) -> str:
     """Enforce Instagram's 2025/2026 clean hashtag cap (strip spam tags + excess tags) and char limit."""
     seen_tags = 0
     seen_set: set[str] = set()

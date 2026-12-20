@@ -34,12 +34,10 @@ HASHTAG_RE = re.compile(r"#(\w+)", re.UNICODE)
 MENTION_RE = re.compile(r"(?<![\w.])@([A-Za-z0-9._]{2,30})")
 TRENDS_FILE = "trends.json"
 
-# Generic mega-tags that dilute Instagram's 2025/2026 semantic categorization
+# Pure junk/bot tags to exclude (keeps high-reach animation/story discovery tags)
 SPAM_TAGS = {
-    "reels", "reelsinstagram", "reelitfeelit", "reel", "viral", "viralreels", "viralvideos",
-    "fyp", "foryou", "foryoupage", "explore", "explorepage", "trending", "trendingreels",
-    "instagood", "instagram", "insta", "shorts", "youtubeshorts", "tiktok", "video",
-    "videos", "follow", "like", "share", "comment", "claudecode", "codedshorts",
+    "follow", "followme", "followforfollow", "f4f", "like", "likeforlike", "l4l",
+    "share", "comment", "claudecode", "codedshorts", "video", "videos", "insta",
 }
 
 
@@ -69,8 +67,8 @@ def debate_rate(m: dict) -> float:
 
 
 def score(m: dict, now: datetime, followers: int | None = None) -> float:
-    """Engagement velocity weighted heavily toward comments (debate/community signal)
-    and normalised by account size so breakout reels from smaller pages win."""
+    """Engagement velocity weighted heavily toward comments (debate/community signal),
+    normalised by account size, with a hot-now boost for reels under 48h / 7d old."""
     likes = m.get("like_count") or 0
     comments = m.get("comments_count") or 0
     try:
@@ -78,6 +76,10 @@ def score(m: dict, now: datetime, followers: int | None = None) -> float:
     except (KeyError, ValueError):
         age_h = 72
     s = (likes + 4 * comments) / (age_h + 2) ** 1.2
+    if age_h <= 48:
+        s *= 1.4
+    elif age_h <= 168:
+        s *= 1.15
     if followers:
         s = s / max(followers, 1000) * 10_000
     return round(s, 3)
@@ -125,14 +127,52 @@ def pick_hashtags(seeds: list[str], discovered: list[str], log_: dict[str, str],
     return picked
 
 
-def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int) -> dict:
+def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int,
+            seen_ids: set[str] | None = None, max_per_account: int = 2,
+            now: datetime | None = None, max_age_days: int = 30) -> dict:
     apply_breakout_multipliers(items)
-    items = sorted(items, key=lambda x: x.get("rank_score", x["score"]), reverse=True)
-    top = items[:top_n]
+    ranked = sorted(items, key=lambda x: x.get("rank_score", x["score"]), reverse=True)
+
+    # Filter out reels already surfaced in previous Trend Radar runs!
+    seen = seen_ids or set()
+    unseen = [it for it in ranked if it.get("id") not in seen]
+
+    # Prefer fresh reels (<= max_age_days) first, then fall back to older unseen hits
+    if now is not None and max_age_days > 0:
+        cutoff = now - timedelta(days=max_age_days)
+        fresh, older = [], []
+        for it in unseen:
+            try:
+                (fresh if parse_ts(it["timestamp"]) >= cutoff else older).append(it)
+            except (KeyError, ValueError):
+                older.append(it)
+        ordered = fresh + older
+    else:
+        ordered = unseen
+
+    # Enforce per-account diversity so one creator never hogs all 10 slots
+    top: list[dict] = []
+    per_src: Counter = Counter()
+    overflow: list[dict] = []
+    for it in ordered:
+        src = it.get("source", "")
+        if max_per_account > 0 and per_src[src] >= max_per_account:
+            overflow.append(it)
+            continue
+        top.append(it)
+        per_src[src] += 1
+        if len(top) >= top_n:
+            break
+    # Top up from overflow only if we still have fewer than top_n unseen reels
+    for it in overflow:
+        if len(top) >= top_n:
+            break
+        top.append(it)
+
     tag_counts: Counter = Counter()
     tag_sources: dict[str, set] = {}
     hours: Counter = Counter()
-    for it in items[: max(top_n * 4, 40)]:
+    for it in ranked[: max(top_n * 8, 80)]:
         tags = set(extract_hashtags(it.get("caption")))
         tag_counts.update(tags)
         for t in tags:
@@ -144,22 +184,27 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int) -> dict:
     accounts = {s.lstrip("@").replace(".", "").replace("_", "")
                 for s in {it.get("source", "") for it in items}}
     multi_source = len({it.get("source") for it in items}) > 1
-    trending_tags = [t for t, _ in tag_counts.most_common(60)
+    trending_tags = [t for t, _ in tag_counts.most_common(80)
                      if t not in accounts and (not multi_source or len(tag_sources.get(t, ())) >= 2)]
-    discovered = [t for t in trending_tags if t not in exclude][:15]
+    # Add high-frequency single-source tags after cross-account ones so we always have a rich pool
+    for t, _ in tag_counts.most_common(60):
+        if t not in accounts and t not in trending_tags:
+            trending_tags.append(t)
+    discovered = [t for t in trending_tags if t not in exclude][:20]
     lengths = [len(it.get("caption") or "") for it in top]
     top_hooks = [hook(it.get("caption"), 110) for it in top if hook(it.get("caption"))]
     return {
         "top": top,
+        "unseen_remaining": max(0, len(unseen) - len(top)),
         "top_hooks": top_hooks[:10],
-        "trending_hashtags": trending_tags[:20],
+        "trending_hashtags": trending_tags[:30],
         "discovered_hashtags": discovered,
         "best_hours": [h for h, _ in hours.most_common(4)],
         "avg_caption_len": int(sum(lengths) / len(lengths)) if lengths else 0,
     }
 
 
-def suggested_hashtags(result: dict, seeds: list[str], n: int = 8) -> list[str]:
+def suggested_hashtags(result: dict, seeds: list[str], n: int = 18) -> list[str]:
     out: list[str] = []
     for t in result.get("trending_hashtags", []) + [s.lower().lstrip("#") for s in seeds]:
         if t not in out and t not in SPAM_TAGS:
@@ -169,12 +214,11 @@ def suggested_hashtags(result: dict, seeds: list[str], n: int = 8) -> list[str]:
 
 def format_report(result: dict, queried: list[str], suggested: list[str], now_local: datetime,
                   playbook: dict | None = None) -> str:
-    lines = [f"🔥 <b>Trend Radar</b> – {now_local:%d %b %Y}",
-             f"Scanned: {', '.join(esc(t) if t.startswith('@') else '#' + esc(t) for t in queried[:12]) or '—'}"
-             + (f" (+{len(queried) - 12} more)" if len(queried) > 12 else ""), ""]
+    lines = [f"🔥 <b>Trend Radar</b> – {now_local:%d %b %Y} (100% fresh unseen reels)",
+             f"Scanned: {len(queried)} sources | Pool remaining: {result.get('unseen_remaining', 0)} unseen reels", ""]
     if not result["top"]:
-        lines.append("No reels found this run.")
-    for i, it in enumerate(result["top"][:8], 1):
+        lines.append("No new unseen reels found this run.")
+    for i, it in enumerate(result["top"][:10], 1):
         src = f"@{esc(it['source'][1:])}" if it["source"].startswith("@") else f"#{esc(it['source'])}"
         bx = it.get("breakout_x", 1.0)
         bx_txt = f" 🚀{bx:.1f}x" if bx >= 2.0 else ""
@@ -198,8 +242,8 @@ def format_report(result: dict, queried: list[str], suggested: list[str], now_lo
 
     if result["best_hours"]:
         lines += ["", "<b>Hot posting hours (IST):</b> " + ", ".join(f"{h:02d}:00" for h in result["best_hours"])]
-    clean_tags = (playbook.get("best_hashtags") if playbook and playbook.get("best_hashtags") else suggested)[:5]
-    lines.append("<b>Top 5 clean hashtags (IG 2026 SEO):</b> " + " ".join("#" + esc(t.lstrip("#")) for t in clean_tags))
+    lines += ["", f"<b>Trending Hashtags ({len(suggested[:15])} high-reach tags):</b>",
+              " ".join("#" + esc(t.lstrip("#")) for t in suggested[:15])]
     return "\n".join(lines)
 
 
@@ -264,7 +308,7 @@ def build_viral_playbook(api_key: str, top: list[dict], niche: str,
         '  "why_trending": one crisp sentence explaining the psychological hook driving #1,\n'
         '  "hook_templates": array of 3 short fill-in-the-blank opening hook formulas (<90 chars each),\n'
         '  "seo_keywords": array of 6-8 natural Instagram Search phrases people search in this niche,\n'
-        '  "best_hashtags": array of 5 laser-focused niche hashtags WITHOUT # (NEVER use fyp, viral, reels, explore, trending).\n'
+        '  "best_hashtags": array of 12-15 high-reach trending hashtags WITHOUT # (mix of 5 hyper-specific niche tags, 5 mid-volume topic tags, and 4 broad animation/story discovery tags).\n'
     )
     raw = _gemini_text(api_key, prompt, model=model, use_search=True, session=session, timeout=90)
     m = re.search(r"\{.*\}", raw, re.DOTALL)
@@ -276,7 +320,7 @@ def build_viral_playbook(api_key: str, top: list[dict], niche: str,
             re.sub(r"[^a-z0-9_]", "", str(t).lower().lstrip("#"))
             for t in parsed["best_hashtags"]
             if str(t).lower().lstrip("#") not in SPAM_TAGS
-        ][:5]
+        ][:15]
         parsed["best_hashtags"] = [t for t in parsed["best_hashtags"] if t]
     return parsed
 
@@ -343,7 +387,7 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     discovered = [u for u in data.get("discovered_competitors", []) if u not in bad]
 
     last_ai = data.get("ai_discovery_at")
-    if cfg.gemini_api_key and (not last_ai or now - datetime.fromisoformat(last_ai) > timedelta(days=7)):
+    if cfg.gemini_api_key and (not last_ai or now - datetime.fromisoformat(last_ai) > timedelta(days=3)):
         try:
             known = set(configured) | set(discovered) | bad | set(stats)
             found = discover_accounts_with_gemini(
@@ -399,9 +443,26 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     if new_accounts:
         notes.append("New accounts discovered: " + " ".join("@" + esc(u) for u in new_accounts[:8]))
 
+    # Prune old seen_reel_ids (>30 days) so previously shown reels are never duplicated
+    seen_map: dict[str, str] = data.get("seen_reel_ids") or {}
+    seen_ttl = int(tcfg.get("seen_ttl_days", 30))
+    seen_cutoff = now - timedelta(days=seen_ttl)
+    seen_map = {rid: ts for rid, ts in seen_map.items() if datetime.fromisoformat(ts) >= seen_cutoff}
+
     exclude = {s.lower().lstrip("#") for s in seeds} | set(queried)
-    result = analyse(list(items.values()), cfg.timezone, exclude, int(tcfg.get("top_n", 10)))
-    sugg = suggested_hashtags(result, seeds)
+    result = analyse(
+        list(items.values()), cfg.timezone, exclude, int(tcfg.get("top_n", 10)),
+        seen_ids=set(seen_map),
+        max_per_account=int(tcfg.get("max_per_account", 2)),
+        now=now,
+        max_age_days=int(tcfg.get("max_age_days", 30)),
+    )
+    # Mark newly shown top reels as seen so the next run picks brand-new viral reels
+    for it in result["top"]:
+        if it.get("id"):
+            seen_map[it["id"]] = now.isoformat(timespec="seconds")
+
+    sugg = suggested_hashtags(result, seeds, n=18)
 
     # AI Viral Playbook (optional — runs automatically when GEMINI_API_KEY is set)
     playbook = data.get("ai_playbook") or {}
@@ -426,11 +487,13 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
         "updated_at": now.isoformat(timespec="seconds"),
         "queried": queried,
         "top": result["top"],
+        "seen_reel_ids": seen_map,
+        "unseen_remaining": result.get("unseen_remaining", 0),
         "top_hooks": result["top_hooks"],
         "trending_hashtags": result["trending_hashtags"],
         "discovered_hashtags": result["discovered_hashtags"] or data.get("discovered_hashtags", []),
         "best_hours": result["best_hours"],
-        "suggested_hashtags": merged_tags[:10],
+        "suggested_hashtags": merged_tags[:18],
         "ai_playbook": playbook,
     })
     cutoff = now - timedelta(days=8)

@@ -120,7 +120,7 @@ class InstagramClient:
                       fields=self.MEDIA_FIELDS, limit=limit)
         return d.get("data") or []
 
-    def business_discovery(self, username: str, limit: int = 25) -> dict:
+    def business_discovery(self, username: str, limit: int = 45) -> dict:
         f = (f"business_discovery.username({username}){{username,followers_count,"
              f"media.limit({limit}){{{self.MEDIA_FIELDS}}}}}")
         return self._req("GET", self.ig_id, fields=f).get("business_discovery", {})

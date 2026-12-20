@@ -83,7 +83,7 @@ def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
                     top_hooks=tc.get("top_hooks"),
                     seo_keywords=tc.get("seo_keywords"),
                     max_chars=cfg.video.get("max_caption_chars", 2200),
-                    max_hashtags=cfg.video.get("ai_max_hashtags", 5),
+                    max_hashtags=cfg.video.get("ai_max_hashtags", 12),
                 )
             ai_note = " <i>(AI-generated)</i>"
             log.info("[%s] generated AI caption for %s (%d chars)", page.key, f["name"], len(caption))

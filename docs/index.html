@@ -235,7 +235,7 @@ async function loadTrends() {
   if (pb.why_trending) html += `<div class="pb-item"><b>Why #1 wins:</b> ${esc(pb.why_trending)}</div>`;
   if (pb.hook_templates?.length) html += `<div class="pb-item"><b>Hook formulas:</b><ul style="margin:4px 0 0 18px">${pb.hook_templates.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div>`;
   if (pb.seo_keywords?.length) html += `<div class="pb-item"><b>SEO keywords:</b><br/>${pb.seo_keywords.map(k=>`<span class="chip">${esc(k)}</span>`).join("")}</div>`;
-  if (d.suggested_hashtags?.length) html += `<div class="pb-item"><b>Top 5 clean hashtags:</b><br/>${d.suggested_hashtags.slice(0,5).map(t=>`<span class="chip" style="border-color:var(--accent)">#${esc(t)}</span>`).join("")}</div>`;
+  if (d.suggested_hashtags?.length) html += `<div class="pb-item"><b>Trending hashtags (${Math.min(15, d.suggested_hashtags.length)}):</b><br/>${d.suggested_hashtags.slice(0,15).map(t=>`<span class="chip" style="border-color:var(--accent)">#${esc(t)}</span>`).join("")}</div>`;
   if (d.best_hours?.length) html += `<div class="muted" style="margin-top:6px">Hot posting hours (IST): ${d.best_hours.map(h=>String(h).padStart(2,"0")+":00").join(", ")}</div>`;
   box.innerHTML = html || `<span class="muted">No AI Playbook generated yet.</span>`;
 

@@ -12,7 +12,7 @@ def ts(hours_ago):
 
 
 def test_extract_hashtags_and_hook():
-    cap = "Day 2. 12:08 AM #Stickman #horror #fyp #reels\nmore #animation"
+    cap = "Day 2. 12:08 AM #Stickman #horror #f4f #follow\nmore #animation"
     assert extract_hashtags(cap) == ["stickman", "horror", "animation"]
     assert hook(cap) == "Day 2. 12:08 AM"
     assert extract_mentions("by @Stick.Dimension. and mail a@b.com @x_y") == ["stick.dimension", "x_y"]
@@ -121,4 +121,19 @@ def test_hashtag_app_review_block_pauses_hashtags():
 
 def test_format_report_handles_empty():
     r = {"top": [], "trending_hashtags": [], "best_hours": [], "avg_caption_len": 0}
-    assert "No reels found" in format_report(r, [], [], NOW)
+    assert "No new unseen reels" in format_report(r, [], [], NOW)
+
+
+def test_no_duplicate_reels_across_consecutive_runs():
+    items = [
+        {"id": f"r{i}", "source": f"@acc{i % 3}", "score": 100 - i, "like_count": 1000,
+         "comments_count": 50, "caption": f"Hook {i} #animation", "timestamp": ts(4)}
+        for i in range(10)
+    ]
+    r1 = analyse(items, "Asia/Kolkata", set(), top_n=4, seen_ids=set(), max_per_account=2, now=NOW)
+    ids1 = {x["id"] for x in r1["top"]}
+    assert len(ids1) == 4
+    # Run 2 with ids1 marked seen -> 100% different reels!
+    r2 = analyse(items, "Asia/Kolkata", set(), top_n=4, seen_ids=ids1, max_per_account=2, now=NOW)
+    ids2 = {x["id"] for x in r2["top"]}
+    assert len(ids2) == 4 and ids1.isdisjoint(ids2)
