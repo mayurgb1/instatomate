@@ -96,3 +96,4 @@ trends:
   weekly_hashtag_budget: 30     # Instagram limit: 30 unique hashtags per rolling 7 days
   top_n: 10
   use_in_captions: true         # feed trending hashtags into AI captions
+  links_file: links.txt         # every Trend Radar reel link is appended here (one URL per line, deduped)

@@ -36,5 +36,5 @@ jobs:
       - name: Commit trends
         if: always()
         env:
-          FILES: trends.json
+          FILES: "trends.json links.txt"
         run: bash scripts/commit_state.sh trends

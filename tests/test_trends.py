@@ -137,3 +137,19 @@ def test_no_duplicate_reels_across_consecutive_runs():
     r2 = analyse(items, "Asia/Kolkata", set(), top_n=4, seen_ids=ids1, max_per_account=2, now=NOW)
     ids2 = {x["id"] for x in r2["top"]}
     assert len(ids2) == 4 and ids1.isdisjoint(ids2)
+
+
+def test_links_file_only_reel_urls_and_deduped(tmp_path):
+    from src.trends import append_links_file
+    p = str(tmp_path / "links.txt")
+    reels = [
+        {"permalink": "https://www.instagram.com/reel/AAA/"},
+        {"permalink": "https://www.instagram.com/reel/BBB/"},
+        {"permalink": ""},
+        {"permalink": "https://example.com/not-instagram"},
+    ]
+    assert append_links_file(p, reels) == 2
+    # Same reels again (one with tracking params) -> nothing new added
+    assert append_links_file(p, [{"permalink": "https://www.instagram.com/reel/AAA/?igsh=x"}]) == 0
+    lines = open(p, encoding="utf-8").read().splitlines()
+    assert lines == ["https://www.instagram.com/reel/AAA/", "https://www.instagram.com/reel/BBB/"]

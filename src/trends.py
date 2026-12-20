@@ -326,6 +326,31 @@ def build_viral_playbook(api_key: str, top: list[dict], niche: str,
 
 
 # ------------------------------------------------------------------ IO
+def append_links_file(path: str, reels: list[dict]) -> int:
+    """Append each reel's Instagram permalink to `path` (one URL per line, deduplicated)."""
+    if not path:
+        return 0
+    existing: set[str] = set()
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            existing = {ln.strip().split("?")[0].rstrip("/") for ln in f if ln.strip()}
+    new = []
+    for it in reels:
+        url = (it.get("permalink") or "").strip()
+        if not url or "instagram.com/" not in url:
+            continue
+        key = url.split("?")[0].rstrip("/")
+        if key in existing:
+            continue
+        existing.add(key)
+        new.append(url)
+    if new:
+        with open(path, "a", encoding="utf-8") as f:
+            for url in new:
+                f.write(url + "\n")
+    return len(new)
+
+
 def load_trends(path: str = TRENDS_FILE) -> dict:
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -461,6 +486,11 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     for it in result["top"]:
         if it.get("id"):
             seen_map[it["id"]] = now.isoformat(timespec="seconds")
+    try:
+        added = append_links_file(tcfg.get("links_file", "links.txt"), result["top"])
+        log.info("saved %d new reel link(s) to %s", added, tcfg.get("links_file", "links.txt"))
+    except OSError as exc:
+        log.warning("could not write links file: %s", exc)
 
     sugg = suggested_hashtags(result, seeds, n=18)
 

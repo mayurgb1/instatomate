@@ -53,7 +53,7 @@ jobs:
       - name: Commit state
         if: always()
         env:
-          FILES: "state.json trends.json"
+          FILES: "state.json trends.json links.txt"
         run: bash scripts/commit_state.sh queue
       - name: Start poll immediately if a reel is awaiting approval
         if: success()
