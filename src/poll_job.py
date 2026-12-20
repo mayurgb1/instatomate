@@ -67,11 +67,14 @@ class Context:
         return with_retry(fn, attempts=self.cfg.retry_attempts,
                           base_delay=self.cfg.retry_base_delay, what=what, sleep=self.sleep)
 
-    def notify(self, text: str) -> None:
+    def notify(self, text: str, buttons: list | None = None) -> int | None:
         try:
-            self.telegram.send_message(self.cfg.telegram_user_id, text)
+            if buttons is not None:
+                return self.telegram.send_message(self.cfg.telegram_user_id, text, buttons=buttons)
+            return self.telegram.send_message(self.cfg.telegram_user_id, text)
         except Exception:  # noqa: BLE001
             log.exception("failed to send Telegram notification")
+            return None
 
     def edit(self, item: dict, text: str, buttons: list | None = None) -> None:
         if item.get("message_id"):
@@ -358,11 +361,12 @@ def handle_post(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: di
 
 def _run_publish_guarded(ctx: Context, page: PageConfig, file_id: str, item: dict,
                          auto_posted: bool = False) -> str:
+    kb = approval_keyboard(page.key, file_id)
     try:
         return publish_item(ctx, page, file_id, item, auto_posted=auto_posted)
     except QuotaExceeded as exc:
-        ctx.state.mark(file_id, AWAITING, error=str(exc))
-        ctx.notify(f"⏳ <b>{esc(page.name)}</b>: {esc(str(exc))}\nTap ✅ Post again later.")
+        mid = ctx.notify(f"⏳ <b>{esc(page.name)}</b>: {esc(str(exc))}\nTap ✅ Post below to retry later.", buttons=kb)
+        ctx.state.mark(file_id, AWAITING, error=str(exc), **({"message_id": mid} if mid else {}))
         return "quota"
     except ValidationFailed as exc:
         ctx.state.mark(file_id, INVALID, error=str(exc))
@@ -379,19 +383,23 @@ def _run_publish_guarded(ctx: Context, page: PageConfig, file_id: str, item: dic
         _queue_next_for_page(ctx, page)
         return "invalid"
     except UncertainPublishError as exc:
-        ctx.state.mark(file_id, UNCERTAIN, error=str(exc))
-        ctx.notify(
+        mid = ctx.notify(
             f"⚠️ <b>{esc(page.name)}</b>: final publish status is <b>UNCERTAIN</b> for {esc(item['name'])}:\n"
             f"<code>{esc(str(exc))[:800]}</code>\n"
             "Check your Instagram profile first to avoid double-posting. "
-            "Tapping ✅ Post will check your recent posts automatically before retrying."
+            "Tapping ✅ Post below checks your recent posts automatically before retrying.",
+            buttons=kb,
         )
+        ctx.state.mark(file_id, UNCERTAIN, error=str(exc), **({"message_id": mid} if mid else {}))
         return "uncertain"
     except Exception as exc:  # noqa: BLE001
         log.exception("publish failed")
-        ctx.state.mark(file_id, FAILED, error=str(exc))
-        ctx.notify(f"❌ <b>{esc(page.name)}</b>: publishing {esc(item['name'])} failed:\n"
-                   f"<code>{esc(str(exc))[:1500]}</code>\nTap ✅ Post on the original message to retry.")
+        mid = ctx.notify(
+            f"❌ <b>{esc(page.name)}</b>: publishing {esc(item['name'])} failed:\n"
+            f"<code>{esc(str(exc))[:1500]}</code>\nTap below to retry, skip, or rewrite:",
+            buttons=kb,
+        )
+        ctx.state.mark(file_id, FAILED, error=str(exc), **({"message_id": mid} if mid else {}))
         return "failed"
 
 
