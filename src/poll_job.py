@@ -73,7 +73,10 @@ def process_updates(ctx: Context, long_poll: int = 0) -> int:
         # advance offset first: a poisoned update must never block the queue
         ctx.state.offset = upd["update_id"] + 1
         try:
-            handle_update(upd, ctx)
+            res = handle_update(upd, ctx)
+            cb_data = (upd.get("callback_query") or {}).get("data")
+            msg_txt = (upd.get("message") or {}).get("text")
+            log.info("update %s (%s) -> %s", upd.get("update_id"), cb_data or (msg_txt or "")[:30], res)
         except Exception as exc:  # noqa: BLE001
             log.exception("unhandled error for update %s", upd.get("update_id"))
             ctx.notify(f"⚠️ Internal error: <code>{esc(str(exc))}</code>")
