@@ -4,6 +4,9 @@ Free, runs entirely on **GitHub Actions**. Reels come from **Google Drive**, you
 **Telegram**, and they're published with the official **Instagram Graph API** (resumable Reels upload).
 It doesn't use any scraping, yt-dlp, instaloader or browser automation.
 
+> **Full Flowcharts & System Guide:** See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed Yes/No flowcharts of every job, the state machine, and a "How to Change Anything" cheat sheet.  
+> **Live Dashboard:** https://mayurgb1.github.io/instatomate/
+
 ```
 Drive (page1/, page2/) ──queue──▶ Telegram  [✅ Post] [❌ Skip]
                                         │ tap
