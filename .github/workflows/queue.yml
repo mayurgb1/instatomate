@@ -4,7 +4,7 @@ on:
   schedule:
     # GitHub cron is UTC. Runs every 30 min; the script decides (using the
     # Asia/Kolkata times in config.yaml) whether a slot is due.
-    - cron: "0,30 * * * *"
+    - cron: "15,45 * * * *"
   workflow_dispatch:
     inputs:
       force:
