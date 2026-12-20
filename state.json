@@ -3,7 +3,7 @@
     "page1": {
       "2026-12-20": {
         "empty_alerted": false,
-        "posts": 0,
+        "posts": 1,
         "prompts": 2
       }
     }
@@ -85,25 +85,30 @@
       "updated_at": "2026-12-19T18:37:00+00:00"
     },
     "1ue8xcxTIk26lY7pCRIC5vuONC2FOJch7": {
-      "attempts": 2,
+      "attempts": 3,
       "caption": "Would you expose your cheating husband or go to the wedding? 😱\n\nInteractive story choices in our animation storytime series.\n\nComment TELL or GO to decide Part 2!\n\n#animationstorytime #interactivepov #whatifscenario #cheatinghusband #animationseries #storytimeanimation #darkanimation #animation #storytelling #trendingreels #storytime #pov",
-      "container_id": "18123462254098148",
+      "container_id": "18123465227098148",
       "error": "create/upload reel container failed after 3 attempts: upload failed: HTTP 400: {'debug_info': {'retriable': False, 'type': 'ProcessingFailedError', 'message': 'Request processing failed'}}",
+      "media_id": "18116531360186671",
       "message_id": 44,
       "name": "2026-12-20_1759_2.mp4",
       "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhLCq3Wssiy/",
       "queued_at": "2026-12-20T13:17:30+00:00",
       "queued_day": "2026-12-20",
-      "status": "failed",
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-20T13:23:28+00:00"
+      "updated_at": "2026-12-20T13:46:27+00:00"
     }
   },
+  "ready_h264": [
+    "1JV-_WzCUqJJq_t4ePed4C5BHrW79bAcd"
+  ],
   "slots_done": {
     "page1": [
       "2026-12-20 18:15",
       "2026-12-20 18:45"
     ]
   },
-  "telegram_offset": 131109056
+  "telegram_offset": 131109057
 }
