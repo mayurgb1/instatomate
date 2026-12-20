@@ -1,4 +1,13 @@
-"""Workflow "poll": process Telegram button taps (Post / Skip).
+"""Workflow "poll": process Telegram button taps, slash commands, reminders, and auto-post.
+
+Key behaviors:
+  - Skip: moves file to skipped/, logs (skipped), and immediately sends the next reel if daily quota < 3.
+  - Rewrite Caption: max 3 rewrites/reel, keeps old caption on failure, trims to IG limits.
+  - Invalid video: tries auto_transcode; if still invalid, moves to invalid/ and immediately sends next reel.
+  - Stage-split retries: upload/processing retried 3x; final publish timeout checks IG recent posts and marks
+    `uncertain` instead of blindly double-posting.
+  - Telegram-first finalize: sends "Posted ✅ + link" BEFORE Drive cleanup & optional H.264 pre-conversion.
+  - 30-min approval timer: reminds every 5 min; at 30 min auto-posts and sends alerts every 4 min for 15 min.
 
 Usage: python -m src.poll_job
 """
@@ -10,16 +19,18 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Callable
+from zoneinfo import ZoneInfo
 
 from . import video
 from .config import Config, PageConfig, load_config
 from .drive import DriveClient
-from .instagram import ContainerError, InstagramClient
+from .instagram import InstagramClient
 from .log import setup_logging
 from .retry import PermanentError, with_retry
 from .state import (AWAITING, DRY_RUN_OK, FAILED, INVALID, POSTED, PUBLISHING, SKIPPED,
-                    TERMINAL, State, append_posted_log)
+                    TERMINAL, UNCERTAIN, State, append_posted_log)
 from .telegram import TelegramClient, approval_keyboard, esc, parse_callback
 
 log = logging.getLogger("poll")
@@ -33,6 +44,10 @@ class ValidationFailed(PermanentError):
     pass
 
 
+class UncertainPublishError(PermanentError):
+    """Raised when final media_publish outcome is ambiguous (timeout/network drop)."""
+
+
 @dataclass
 class Context:
     cfg: Config
@@ -44,6 +59,7 @@ class Context:
     probe: Callable[[str], video.VideoInfo] = video.probe
     transcode: Callable[[str, str], None] | None = video.transcode
     save: Callable[[], None] = lambda: None
+    now_fn: Callable[[], datetime] = lambda: datetime.now(timezone.utc)
     seen: set = field(default_factory=set)
 
     def retry(self, fn, what):
@@ -63,6 +79,23 @@ class Context:
             else:
                 self.telegram.edit_message_text(self.cfg.telegram_user_id, item["message_id"], text)
 
+    def local_now(self) -> datetime:
+        return self.now_fn().astimezone(ZoneInfo(self.cfg.timezone))
+
+
+def _parse_iso(ts: str | None) -> datetime | None:
+    if not ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
+
 
 # ---------------------------------------------------------------- entry points
 def process_updates(ctx: Context, long_poll: int = 0) -> int:
@@ -70,7 +103,6 @@ def process_updates(ctx: Context, long_poll: int = 0) -> int:
         else ctx.telegram.get_updates(offset=ctx.state.offset)
     log.info("received %d update(s)", len(updates))
     for upd in updates:
-        # advance offset first: a poisoned update must never block the queue
         ctx.state.offset = upd["update_id"] + 1
         try:
             res = handle_update(upd, ctx)
@@ -82,6 +114,74 @@ def process_updates(ctx: Context, long_poll: int = 0) -> int:
             ctx.notify(f"⚠️ Internal error: <code>{esc(str(exc))}</code>")
         ctx.save()
     return len(updates)
+
+
+def tick_timers(ctx: Context) -> list[str]:
+    """Handle 5-min approval reminders, 30-min auto-post, and 15-min post-approval alerts."""
+    now = ctx.now_fn()
+    actions: list[str] = []
+    timeout_m = ctx.cfg.approval_timeout_minutes
+    rem_m = ctx.cfg.reminder_interval_minutes
+    alert_win_m = ctx.cfg.autopost_alert_minutes
+    alert_int_m = ctx.cfg.autopost_alert_interval_minutes
+
+    for file_id, item in list(ctx.state.items.items()):
+        page = ctx.cfg.pages.get(item.get("page", ""))
+        if not page:
+            continue
+
+        # 1. Awaiting approval -> remind every 5 min, auto-post at 30 min
+        if item.get("status") == AWAITING and timeout_m > 0:
+            q_at = _parse_iso(item.get("queued_at"))
+            if not q_at:
+                continue
+            elapsed_m = (now - q_at).total_seconds() / 60.0
+            if elapsed_m >= timeout_m:
+                log.info("[%s] %s waited %.1fm (>= %dm) – auto-posting!", page.key, item["name"], elapsed_m, timeout_m)
+                if ctx.state.begin_publish(file_id):
+                    ctx.save()
+                    res = _run_publish_guarded(ctx, page, file_id, item, auto_posted=True)
+                    actions.append(f"autopost:{file_id}:{res}")
+                    ctx.save()
+                continue
+            if rem_m > 0 and elapsed_m >= rem_m:
+                last_r = _parse_iso(item.get("last_reminder_at")) or q_at
+                if (now - last_r).total_seconds() / 60.0 >= rem_m:
+                    left = max(1, int(round(timeout_m - elapsed_m)))
+                    ctx.notify(
+                        f"⏰ <b>Reminder ({esc(page.name)})</b>: <code>{esc(item['name'])}</code> "
+                        f"is waiting for your approval.\n"
+                        f"Tap ✅ Post or ❌ Skip — auto-posting in <b>~{left} min</b>."
+                    )
+                    ctx.state.mark(file_id, AWAITING, last_reminder_at=_iso(now))
+                    ctx.save()
+                    actions.append(f"remind:{file_id}")
+
+        # 2. Auto-posted without approval -> alert every 4 min for 15 min
+        elif item.get("status") == POSTED and item.get("auto_posted_at") and not item.get("autopost_alerts_done"):
+            ap_at = _parse_iso(item.get("auto_posted_at"))
+            if not ap_at:
+                continue
+            since_m = (now - ap_at).total_seconds() / 60.0
+            if since_m > alert_win_m:
+                ctx.state.mark(file_id, POSTED, autopost_alerts_done=True)
+                ctx.save()
+                actions.append(f"autopost_alerts_done:{file_id}")
+                continue
+            last_a = _parse_iso(item.get("last_autopost_alert_at")) or ap_at
+            if alert_int_m > 0 and (now - last_a).total_seconds() / 60.0 >= alert_int_m:
+                mins = int(round(since_m))
+                link = item.get("permalink") or ""
+                ctx.notify(
+                    f"🔔 <b>Alert ({esc(page.name)})</b>: <code>{esc(item['name'])}</code> was "
+                    f"<b>posted without your approval</b> ({mins} min ago).\n{esc(link)}"
+                )
+                cnt = int(item.get("autopost_alerts_sent", 1)) + 1
+                ctx.state.mark(file_id, POSTED, last_autopost_alert_at=_iso(now), autopost_alerts_sent=cnt)
+                ctx.save()
+                actions.append(f"autopost_alert:{file_id}:{cnt}")
+
+    return actions
 
 
 def handle_update(upd: dict, ctx: Context) -> str:
@@ -119,7 +219,7 @@ def handle_update(upd: dict, ctx: Context) -> str:
         return "bad_callback"
     action, page_key, file_id = parsed
 
-    if (action, file_id) in ctx.seen:  # duplicate tap within this batch
+    if (action, file_id) in ctx.seen:
         ctx.telegram.answer_callback(cb["id"], "Already handled")
         return "duplicate"
     ctx.seen.add((action, file_id))
@@ -136,20 +236,24 @@ def handle_update(upd: dict, ctx: Context) -> str:
     return handle_post(ctx, cb, page, file_id, item)
 
 
-# ---------------------------------------------------------------- rewrite caption
+# ---------------------------------------------------------------- rewrite caption (max 3)
 def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: dict) -> str:
     if item["status"] in TERMINAL:
         ctx.telegram.answer_callback(cb["id"], f"Already {item['status']}")
         return "duplicate"
+    count = int(item.get("rewrite_count", 0))
+    if count >= ctx.cfg.max_rewrites:
+        ctx.telegram.answer_callback(cb["id"], f"Max {ctx.cfg.max_rewrites} rewrites reached")
+        return "max_rewrites"
     if not ctx.cfg.gemini_api_key:
         ctx.telegram.answer_callback(cb["id"], "Add GEMINI_API_KEY first")
         return "no_gemini_key"
-    from .caption import ANGLE_ORDER, generate_caption
+
+    from .caption import ANGLE_ORDER, generate_caption, trim_caption
     from .queue_job import format_approval_text, trend_context
 
-    idx = int(item.get("rewrite_count", 0)) % len(ANGLE_ORDER)
-    angle = ANGLE_ORDER[idx]
-    ctx.telegram.answer_callback(cb["id"], f"Rewriting ({angle})…")
+    angle = ANGLE_ORDER[count % len(ANGLE_ORDER)]
+    ctx.telegram.answer_callback(cb["id"], f"Rewriting ({angle}, {count + 1}/{ctx.cfg.max_rewrites})…")
     credit = (item.get("permission") or {}).get("creator", "")
     try:
         tc = trend_context(ctx.cfg)
@@ -166,39 +270,78 @@ def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item:
                 seo_keywords=tc.get("seo_keywords"),
                 credit_handle=credit,
                 max_chars=ctx.cfg.video.get("max_caption_chars", 2200),
-                max_hashtags=ctx.cfg.video.get("ai_max_hashtags", 12),
+                max_hashtags=min(ctx.cfg.video.get("ai_max_hashtags", 12),
+                                 ctx.cfg.video.get("max_hashtags", 30)),
             )
-    except Exception as exc:  # noqa: BLE001
+        new_cap = trim_caption(
+            new_cap,
+            max_chars=ctx.cfg.video.get("max_caption_chars", 2200),
+            max_hashtags=ctx.cfg.video.get("max_hashtags", 30),
+        )
+    except Exception as exc:  # noqa: BLE001 – keep old caption untouched on failure
         log.exception("caption rewrite failed")
-        ctx.notify(f"⚠️ Caption rewrite failed: <code>{esc(str(exc))[:500]}</code>")
+        ctx.notify(f"⚠️ Caption rewrite failed (old caption kept): <code>{esc(str(exc))[:500]}</code>")
         return "error"
 
-    ctx.state.mark(file_id, item["status"], caption=new_cap, txt_id=None,
-                   rewrite_count=int(item.get("rewrite_count", 0)) + 1)
+    ctx.state.mark(file_id, item["status"], caption=new_cap, txt_id=None, rewrite_count=count + 1)
     ctx.save()
     text = format_approval_text(ctx.cfg, page, item["name"], file_id, new_cap,
-                                ai_note=f" <i>(AI • {angle})</i>")
+                                ai_note=f" <i>(AI • {angle} {count + 1}/{ctx.cfg.max_rewrites})</i>")
     ctx.edit(item, text, buttons=approval_keyboard(page.key, file_id))
-    log.info("[%s] rewrote caption for %s using angle=%s", page.key, item["name"], angle)
+    log.info("[%s] rewrote caption for %s (%d/%d, angle=%s)", page.key, item["name"],
+             count + 1, ctx.cfg.max_rewrites, angle)
     return "rewritten"
 
 
-# ---------------------------------------------------------------- skip
+# ---------------------------------------------------------------- skip -> instant next reel
+def _queue_next_for_page(ctx: Context, page: PageConfig) -> bool:
+    """Immediately offer the next reel for `page` if daily post quota & prompt cap allow."""
+    from .queue_job import queue_one
+    try:
+        return queue_one(
+            ctx.cfg, ctx.state, ctx.telegram, ctx.drive, page,
+            now=ctx.local_now(), force=False,
+            on_empty_trends=lambda: _run_trends_safe(ctx, page),
+        )
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[%s] could not queue next reel: %s", page.key, exc)
+        return False
+
+
+def _run_trends_safe(ctx: Context, page: PageConfig) -> None:
+    if not ctx.cfg.trends.get("enabled", True):
+        return
+    try:
+        from .trends import load_trends, run_trends, save_trends
+        pkey = ctx.cfg.trends.get("page", page.key)
+        tpage = ctx.cfg.pages.get(pkey, page)
+        if not (tpage.ig_id and tpage.token):
+            return
+        data = run_trends(ctx.cfg, ctx.ig_factory(tpage), ctx.telegram, ctx.now_fn(), load_trends())
+        save_trends(data)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("auto Trend Radar on empty queue failed: %s", exc)
+
+
 def handle_skip(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: dict) -> str:
     if not ctx.state.can_skip(file_id):
-        ctx.telegram.answer_callback(cb["id"], f"Already {item['status']}")
+        ctx.telegram.answer_callback(cb["id"], "Already handled")
         return "duplicate"
     ctx.telegram.answer_callback(cb["id"], "Skipping…")
     try:
         _move_item(ctx, page, file_id, item, "skipped")
     except Exception as exc:  # noqa: BLE001
         log.exception("skip failed")
-        ctx.notify(f"❌ Could not clean up <b>{esc(item['name'])}</b>:\n<code>{esc(str(exc))}</code>")
+        ctx.notify(f"❌ Could not move <b>{esc(item['name'])}</b> to skipped:\n<code>{esc(str(exc))}</code>")
         return "error"
     ctx.state.mark(file_id, SKIPPED)
     append_posted_log(ctx.cfg.posted_log, page.key, file_id, item["name"], SKIPPED)
     ctx.edit(item, f"⏭ <b>{esc(page.name)}</b>: skipped {esc(item['name'])}")
+    ctx.save()
     log.info("[%s] skipped %s", page.key, item["name"])
+    # Immediately offer the next reel if today's post quota (<3) & prompt cap (<10) allow
+    _queue_next_for_page(ctx, page)
+    ctx.save()
     return "skipped"
 
 
@@ -209,18 +352,40 @@ def handle_post(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: di
         return "duplicate"
     ctx.save()
     ctx.telegram.answer_callback(cb["id"], "Dry run…" if ctx.cfg.dry_run else "Publishing…")
+    return _run_publish_guarded(ctx, page, file_id, item, auto_posted=False)
+
+
+def _run_publish_guarded(ctx: Context, page: PageConfig, file_id: str, item: dict,
+                         auto_posted: bool = False) -> str:
     try:
-        return publish_item(ctx, page, file_id, item)
+        return publish_item(ctx, page, file_id, item, auto_posted=auto_posted)
     except QuotaExceeded as exc:
         ctx.state.mark(file_id, AWAITING, error=str(exc))
         ctx.notify(f"⏳ <b>{esc(page.name)}</b>: {esc(str(exc))}\nTap ✅ Post again later.")
         return "quota"
     except ValidationFailed as exc:
         ctx.state.mark(file_id, INVALID, error=str(exc))
-        ctx.edit(item, f"🚫 <b>{esc(page.name)}</b>: {esc(item['name'])} is invalid")
-        ctx.notify(f"🚫 <b>{esc(item['name'])}</b> failed validation:\n{esc(str(exc))}\n"
-                   f"Fix the file and re-upload it to Drive under a new name.")
+        try:
+            _move_item(ctx, page, file_id, item, "invalid", force_move=True)
+        except Exception:  # noqa: BLE001
+            log.warning("could not move invalid file %s to invalid/", item["name"])
+        ctx.edit(item, f"🚫 <b>{esc(page.name)}</b>: {esc(item['name'])} moved to invalid/")
+        ctx.notify(
+            f"🚫 <b>{esc(item['name'])}</b> failed validation and was moved to <code>invalid/</code>:\n"
+            f"{esc(str(exc))}\nOffering the next reel…"
+        )
+        ctx.save()
+        _queue_next_for_page(ctx, page)
         return "invalid"
+    except UncertainPublishError as exc:
+        ctx.state.mark(file_id, UNCERTAIN, error=str(exc))
+        ctx.notify(
+            f"⚠️ <b>{esc(page.name)}</b>: final publish status is <b>UNCERTAIN</b> for {esc(item['name'])}:\n"
+            f"<code>{esc(str(exc))[:800]}</code>\n"
+            "Check your Instagram profile first to avoid double-posting. "
+            "Tapping ✅ Post will check your recent posts automatically before retrying."
+        )
+        return "uncertain"
     except Exception as exc:  # noqa: BLE001
         log.exception("publish failed")
         ctx.state.mark(file_id, FAILED, error=str(exc))
@@ -229,27 +394,54 @@ def handle_post(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: di
         return "failed"
 
 
-def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict) -> str:
+def _find_recent_post(ig, caption: str, now: datetime, window_minutes: int = 20) -> tuple[str, str] | None:
+    """Check recent published media on the IG account to detect whether an uncertain publish succeeded."""
+    if not hasattr(ig, "recent_media"):
+        return None
+    try:
+        recent = ig.recent_media(limit=6)
+    except Exception:  # noqa: BLE001
+        return None
+    norm_cap = " ".join((caption or "").split()).lower()
+    cutoff = now - timedelta(minutes=window_minutes)
+    for m in recent:
+        ts = _parse_iso(m.get("timestamp"))
+        if ts and ts < cutoff:
+            continue
+        mcap = " ".join((m.get("caption") or "").split()).lower()
+        if norm_cap and mcap == norm_cap:
+            return m.get("id", ""), m.get("permalink", "")
+    return None
+
+
+def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
+                 auto_posted: bool = False) -> str:
     page.require("ig_id", "token", "folder_id")
     ig = ctx.ig_factory(page)
     drive = ctx.drive
-
-    # --- idempotency guards: never publish the same file twice ---
-    cid = item.get("container_id")
-    if cid and not ctx.cfg.dry_run:
-        st = ctx.retry(lambda: ig.container_status(cid), "check container status")
-        if st.startswith("PUBLISHED"):
-            log.warning("container %s already PUBLISHED – finalizing without re-posting", cid)
-            return finalize(ctx, page, file_id, item, item.get("media_id"))
-    posted_folder = ctx.retry(lambda: drive.ensure_subfolder(page.folder_id, "posted"), "find posted folder")
-    if posted_folder in ctx.retry(lambda: drive.get_parents(file_id), "read file parents"):
-        log.warning("%s is already in posted/ – marking as posted", item["name"])
-        return finalize(ctx, page, file_id, item, item.get("media_id"))
 
     if item.get("txt_id"):
         caption = ctx.retry(lambda: drive.read_text(item["txt_id"]), "read caption")
     else:
         caption = item.get("caption") or ""
+
+    # --- Stage 0: idempotency & uncertain-publish verification ---
+    cid = item.get("container_id")
+    if cid and not ctx.cfg.dry_run:
+        st = ctx.retry(lambda: ig.container_status(cid), "check container status")
+        if st.startswith("PUBLISHED"):
+            log.warning("container %s already PUBLISHED – finalizing without re-posting", cid)
+            return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted)
+        found = _find_recent_post(ig, caption, ctx.now_fn())
+        if found:
+            log.warning("matching recent post %s found on IG – finalizing without double-post", found[0])
+            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted)
+
+    posted_folder = ctx.retry(lambda: drive.ensure_subfolder(page.folder_id, "posted"), "find posted folder")
+    if posted_folder in ctx.retry(lambda: drive.get_parents(file_id), "read file parents"):
+        log.warning("%s is already in posted/ – marking as posted", item["name"])
+        return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted)
+
     errs = video.validate_caption(caption, ctx.cfg.video)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -285,11 +477,12 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict) -> st
         if used >= total:
             raise QuotaExceeded(f"publishing limit reached ({used}/{total} in last 24h)")
 
+        # --- Stage 1: Upload & container processing (safe to retry 3x) ---
         def create_upload_wait() -> str:
             new_cid, uri = ig.create_resumable_container(caption)
             ctx.state.mark(file_id, PUBLISHING, container_id=new_cid)
             ctx.save()
-            ctx.sleep(5)  # Meta's upload endpoint often rejects bytes sent right after container creation
+            ctx.sleep(5)  # Meta's rupload often rejects bytes sent immediately after container creation
             ig.upload(new_cid, path, uri)
             ig.wait_until_finished(new_cid, ctx.cfg.publish_poll_interval,
                                    ctx.cfg.publish_timeout, sleep=ctx.sleep)
@@ -297,44 +490,132 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict) -> st
 
         cid = ctx.retry(create_upload_wait, "create/upload reel container")
 
-    def do_publish() -> str:
+    # --- Stage 2: Final media_publish (never blindly retry — check status & recent posts!) ---
+    try:
+        media_id = ig.publish(cid)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("media_publish threw (%s) – checking container & recent posts before deciding", exc)
         try:
-            return ig.publish(cid)
-        except Exception:
-            # the publish may have succeeded even though the response failed
             if ig.container_status(cid).startswith("PUBLISHED"):
-                return ""
-            raise
+                found = _find_recent_post(ig, caption, ctx.now_fn())
+                return finalize(ctx, page, file_id, item,
+                                found[0] if found else "", permalink=found[1] if found else "",
+                                auto_posted=auto_posted)
+        except Exception:  # noqa: BLE001
+            pass
+        found = _find_recent_post(ig, caption, ctx.now_fn())
+        if found:
+            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted)
+        raise UncertainPublishError(f"media_publish failed/timed out for container {cid}: {exc}") from exc
 
-    media_id = ctx.retry(do_publish, "media_publish")
     ctx.state.mark(file_id, PUBLISHING, media_id=media_id)
     ctx.save()
-    return finalize(ctx, page, file_id, item, media_id)
+    return finalize(ctx, page, file_id, item, media_id, auto_posted=auto_posted)
 
 
-def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id: str | None) -> str:
-    ctx.state.mark(file_id, POSTED, media_id=media_id)
-    ctx.save()
-    link = ""
-    if media_id:
+def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id: str | None,
+             permalink: str = "", auto_posted: bool = False) -> str:
+    """Telegram-first finalization: notify immediately, THEN clean up Drive & pre-convert upcoming reels."""
+    now = ctx.now_fn()
+    link = permalink
+    if not link and media_id:
         try:
             link = ctx.ig_factory(page).permalink(media_id)
         except Exception:  # noqa: BLE001
             log.warning("could not fetch permalink", exc_info=True)
+
+    # 1. Mark POSTED & count toward the day the prompt was sent (midnight IST rule)
+    post_day = item.get("queued_day") or ctx.local_now().date().isoformat()
+    ctx.state.inc_posts(page.key, post_day)
+    extra: dict = {"media_id": media_id, "permalink": link}
+    if auto_posted:
+        extra.update({
+            "auto_posted_at": _iso(now),
+            "last_autopost_alert_at": _iso(now),
+            "autopost_alerts_sent": 1,
+            "autopost_alerts_done": False,
+        })
+    ctx.state.mark(file_id, POSTED, **extra)
+    ctx.save()
+
+    # 2. PUSH TELEGRAM MESSAGE FIRST!
+    if auto_posted:
+        ctx.edit(item, f"🤖 <b>{esc(page.name)}</b>: auto-posted {esc(item['name'])} (no reply in {ctx.cfg.approval_timeout_minutes}m)")
+        ctx.notify(
+            f"🤖 <b>Posted without your approval</b> – <b>{esc(page.name)}</b>: {esc(item['name'])}\n"
+            f"{esc(link) if link else ''}"
+        )
+    else:
+        ctx.edit(item, f"✅ <b>{esc(page.name)}</b>: posted {esc(item['name'])}")
+        ctx.notify(f"Posted ✅ <b>{esc(page.name)}</b>: {esc(item['name'])}\n{esc(link) if link else ''}")
+    log.info("[%s] posted %s media_id=%s auto=%s %s", page.key, item["name"], media_id, auto_posted, link)
+
+    # 3. Complete background housekeeping AFTER Telegram notification is sent
     try:
         _move_item(ctx, page, file_id, item, "posted")
     except Exception as exc:  # noqa: BLE001
         ctx.notify(f"⚠️ Posted, but cleaning up {esc(item['name'])} in Drive failed: "
                    f"<code>{esc(str(exc))}</code> – remove it manually.")
     append_posted_log(ctx.cfg.posted_log, page.key, file_id, item["name"], POSTED, link)
-    ctx.edit(item, f"✅ <b>{esc(page.name)}</b>: posted {esc(item['name'])}")
-    ctx.notify(f"Posted ✅ <b>{esc(page.name)}</b>: {esc(item['name'])}\n{esc(link) if link else ''}")
-    log.info("[%s] posted %s media_id=%s %s", page.key, item["name"], media_id, link)
+    ctx.save()
+
+    # 4. Low-effort pre-conversion: keep up to N upcoming Drive reels H.264-ready
+    if ctx.cfg.preconvert_ready > 0 and ctx.cfg.video.get("auto_transcode", True):
+        preconvert_upcoming(ctx, page, limit=ctx.cfg.preconvert_ready)
     return "posted"
 
 
-def _move_item(ctx: Context, page: PageConfig, file_id: str, item: dict, sub: str) -> None:
-    if ctx.cfg.drive_cleanup == "delete" and hasattr(ctx.drive, "delete"):
+def preconvert_upcoming(ctx: Context, page: PageConfig, limit: int = 3) -> int:
+    """Keep up to `limit` upcoming reels in Drive H.264-ready in place (best-effort, never fails a post)."""
+    if not ctx.transcode or not hasattr(ctx.drive, "replace_content"):
+        return 0
+    ready: list = ctx.state.data.setdefault("ready_h264", [])
+    known = ctx.state.known_ids(page.key)
+    converted = 0
+    try:
+        candidates = [f for f in ctx.drive.list_videos(page.folder_id) if f["id"] not in known]
+    except Exception:  # noqa: BLE001
+        return 0
+
+    ready_count = sum(1 for f in candidates if f["id"] in ready)
+    if ready_count >= limit:
+        return 0
+
+    for f in candidates:
+        if ready_count >= limit:
+            break
+        fid = f["id"]
+        if fid in ready:
+            continue
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                src = os.path.join(tmp, "in.mp4")
+                ctx.drive.download(fid, src)
+                info = ctx.probe(src)
+                errs = video.validate(info, ctx.cfg.video)
+                if not errs:
+                    ready.append(fid)
+                    ready_count += 1
+                    continue
+                dst = os.path.join(tmp, "out.mp4")
+                ctx.transcode(src, dst)
+                if not video.validate(ctx.probe(dst), ctx.cfg.video):
+                    ctx.drive.replace_content(fid, dst)
+                    ready.append(fid)
+                    ready_count += 1
+                    converted += 1
+                    log.info("[%s] pre-converted upcoming reel %s to H.264", page.key, f["name"])
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[%s] pre-convert skipped for %s: %s", page.key, f["name"], exc)
+    if len(ready) > 200:
+        del ready[:-200]
+    ctx.save()
+    return converted
+
+
+def _move_item(ctx: Context, page: PageConfig, file_id: str, item: dict, sub: str,
+               force_move: bool = False) -> None:
+    if not force_move and ctx.cfg.drive_cleanup == "delete" and hasattr(ctx.drive, "delete"):
         ok = ctx.drive.delete(file_id)
         if item.get("txt_id"):
             ctx.drive.delete(item["txt_id"])
@@ -357,7 +638,7 @@ def status_summary(state: State) -> str:
 
 
 def pending_summary(state: State, cfg: Config) -> str:
-    rows = [it for it in state.items.values() if it["status"] in (AWAITING, FAILED)]
+    rows = [it for it in state.items.values() if it["status"] in (AWAITING, FAILED, UNCERTAIN)]
     if not rows:
         return "✅ Nothing waiting for approval."
     lines = [f"• {esc(cfg.pages[it['page']].name if it['page'] in cfg.pages else it['page'])}: "
@@ -366,14 +647,13 @@ def pending_summary(state: State, cfg: Config) -> str:
 
 
 def trends_now(ctx: Context) -> str:
-    from datetime import datetime, timezone
     from .trends import load_trends, run_trends, save_trends
     page_key = ctx.cfg.trends.get("page", next(iter(ctx.cfg.pages)))
     page = ctx.cfg.pages[page_key]
     try:
         page.require("ig_id", "token")
         data = run_trends(ctx.cfg, ctx.ig_factory(page), ctx.telegram,
-                          datetime.now(timezone.utc), load_trends())
+                          ctx.now_fn(), load_trends())
         save_trends(data)
     except Exception as exc:  # noqa: BLE001
         log.exception("/trends failed")
@@ -382,11 +662,13 @@ def trends_now(ctx: Context) -> str:
 
 
 def queue_now(ctx: Context) -> str:
-    from .queue_job import queue_one  # local import avoids a cycle
+    from .queue_job import queue_one
     for page in ctx.cfg.pages.values():
         try:
             page.require("folder_id")
-            queue_one(ctx.cfg, ctx.state, ctx.telegram, ctx.drive, page)
+            queue_one(ctx.cfg, ctx.state, ctx.telegram, ctx.drive, page,
+                      now=ctx.local_now(), force=True,
+                      on_empty_trends=lambda p=page: _run_trends_safe(ctx, p))
         except Exception as exc:  # noqa: BLE001
             log.exception("[%s] /queue failed", page.key)
             ctx.notify(f"⚠️ /queue failed for {esc(page.name)}: <code>{esc(str(exc))}</code>")
@@ -395,8 +677,13 @@ def queue_now(ctx: Context) -> str:
 
 
 def has_pending(state: State) -> bool:
-    """True if any reel is waiting for a Post / Skip / Rewrite tap."""
-    return any(it.get("status") in (AWAITING, FAILED, PUBLISHING) for it in state.items.values())
+    """True if any reel is awaiting a tap OR in its 15-min post-approval alert window."""
+    for it in state.items.values():
+        if it.get("status") in (AWAITING, FAILED, PUBLISHING, UNCERTAIN):
+            return True
+        if it.get("status") == POSTED and it.get("auto_posted_at") and not it.get("autopost_alerts_done"):
+            return True
+    return False
 
 
 def main() -> int:
@@ -412,24 +699,24 @@ def main() -> int:
     )
     pending_start = has_pending(state)
     log.info("poll run (dry_run=%s, offset=%d, pending=%s)", cfg.dry_run, state.offset, pending_start)
-    # Only stay connected in long-poll mode while a reel is awaiting your tap.
-    # Exits immediately once all pending reels are posted or skipped!
     listen = int(os.environ.get("LISTEN_SECONDS", "0") or 0)
     deadline = time.monotonic() + listen
     try:
         process_updates(ctx)
+        tick_timers(ctx)
         if not pending_start or not has_pending(state):
-            log.info("no pending reels to wait on – exiting immediately")
+            log.info("no active pending reels or alerts – exiting immediately")
             return 0
         while time.monotonic() < deadline and has_pending(state):
             ctx.seen.clear()
             try:
                 process_updates(ctx, long_poll=min(25, max(1, int(deadline - time.monotonic()))))
-            except Exception as exc:  # noqa: BLE001 – transient network errors
+            except Exception as exc:  # noqa: BLE001
                 log.warning("long poll error: %s", exc)
                 time.sleep(3)
+            tick_timers(ctx)
         if not has_pending(state):
-            log.info("all pending reels handled – exiting immediately")
+            log.info("all pending reels & alerts handled – exiting immediately")
     finally:
         state.save(cfg.state_file)
     return 0

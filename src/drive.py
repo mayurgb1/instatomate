@@ -98,6 +98,12 @@ class DriveClient:
             fileId=file_id, addParents=to_folder, removeParents=",".join(parents),
             fields="id,parents", supportsAllDrives=True).execute()
 
+    def replace_content(self, file_id: str, local_path: str, mimetype: str = "video/mp4") -> None:
+        """Overwrite an existing Drive file's bytes in place (used for H.264 pre-conversion)."""
+        from googleapiclient.http import MediaFileUpload
+        media = MediaFileUpload(local_path, mimetype=mimetype, resumable=True)
+        self.svc.files().update(fileId=file_id, media_body=media, supportsAllDrives=True).execute()
+
     def delete(self, file_id: str) -> bool:
         """Delete a file (or trash it). Returns False if the owner's sharing forbids deleting."""
         try:

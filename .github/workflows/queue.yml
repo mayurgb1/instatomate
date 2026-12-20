@@ -43,11 +43,17 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
           DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
+          IG_PAGE1_ID: ${{ secrets.IG_PAGE1_ID }}
+          IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}
+          IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
+          IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
         run: python -m src.queue_job ${{ inputs.force && '--force' || '' }}
       - name: Commit state
         if: always()
+        env:
+          FILES: "state.json trends.json"
         run: bash scripts/commit_state.sh queue
       - name: Start poll immediately if a reel is awaiting approval
         if: success()

@@ -106,6 +106,12 @@ class InstagramClient:
     def permalink(self, media_id: str) -> str:
         return self._req("GET", media_id, fields="permalink").get("permalink", "")
 
+    def recent_media(self, limit: int = 6) -> list[dict]:
+        """Fetch the page's most recent published media (used to avoid blind retries after uncertain publish)."""
+        d = self._req("GET", f"{self.ig_id}/media",
+                      fields="id,caption,permalink,timestamp,media_type", limit=limit)
+        return d.get("data") or []
+
     # ---------- Trend Radar (read-only, official endpoints) ----------
     MEDIA_FIELDS = ("id,caption,media_type,media_product_type,like_count,comments_count,"
                     "permalink,timestamp")

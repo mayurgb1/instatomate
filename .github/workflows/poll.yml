@@ -28,10 +28,10 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Check if any reel is pending approval
+      - name: Check if any reel is pending approval or in alert window
         id: pending
         run: |
-          python -c "import json,os; items=json.load(open('state.json')).get('items',{}) if os.path.exists('state.json') else {}; print('has_pending=' + str(any(v.get('status') in ('awaiting_approval','failed','publishing') for v in items.values())).lower())" >> "$GITHUB_OUTPUT"
+          python -c "import json,os; items=json.load(open('state.json')).get('items',{}) if os.path.exists('state.json') else {}; active=any(v.get('status') in ('awaiting_approval','failed','publishing','uncertain') or (v.get('status')=='posted' and v.get('auto_posted_at') and not v.get('autopost_alerts_done')) for v in items.values()); print('has_pending=' + str(active).lower())" >> "$GITHUB_OUTPUT"
       - name: Install ffprobe (only when a reel is pending)
         if: steps.pending.outputs.has_pending == 'true'
         run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
@@ -53,5 +53,5 @@ jobs:
       - name: Commit state
         if: always()
         env:
-          FILES: "state.json posted.txt"
+          FILES: "state.json posted.txt trends.json"
         run: bash scripts/commit_state.sh poll

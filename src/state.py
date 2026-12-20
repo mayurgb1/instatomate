@@ -19,16 +19,14 @@ PUBLISHING = "publishing"
 POSTED = "posted"
 SKIPPED = "skipped"
 FAILED = "failed"
+UNCERTAIN = "uncertain"
 INVALID = "invalid"
 DRY_RUN_OK = "dry_run_ok"
 
 TERMINAL = {POSTED, SKIPPED, INVALID}
 # States from which a "Post" tap may start (or resume) publishing.
-# PUBLISHING is included because runs never overlap (concurrency group): if a
-# new run sees PUBLISHING, the previous run crashed, and the publish code
-# checks the saved container status before doing anything.
-POSTABLE = {AWAITING, FAILED, PUBLISHING, DRY_RUN_OK}
-SKIPPABLE = {AWAITING, FAILED, DRY_RUN_OK}
+POSTABLE = {AWAITING, FAILED, UNCERTAIN, PUBLISHING, DRY_RUN_OK}
+SKIPPABLE = {AWAITING, FAILED, UNCERTAIN, DRY_RUN_OK}
 
 
 def _now() -> str:
@@ -41,6 +39,7 @@ class State:
         self.data.setdefault("telegram_offset", 0)
         self.data.setdefault("items", {})
         self.data.setdefault("slots_done", {})
+        self.data.setdefault("daily", {})
 
     # ---------- persistence ----------
     @classmethod
@@ -80,14 +79,19 @@ class State:
     def known_ids(self, page: str) -> set[str]:
         return {fid for fid, it in self.items.items() if it.get("page") == page}
 
+    def known_names(self, page: str) -> set[str]:
+        return {str(it.get("name", "")).strip().lower()
+                for it in self.items.values() if it.get("page") == page and it.get("name")}
+
     def add_awaiting(self, page: str, file_id: str, name: str, txt_id: str | None,
-                     message_id: int | None, caption: str | None = None) -> bool:
+                     message_id: int | None, caption: str | None = None,
+                     queued_day: str | None = None) -> bool:
         """Returns False (and changes nothing) if the file is already tracked."""
         if file_id in self.items:
             return False
         self.items[file_id] = {
             "page": page, "name": name, "txt_id": txt_id, "message_id": message_id,
-            "caption": caption,
+            "caption": caption, "queued_day": queued_day,
             "status": AWAITING, "attempts": 0, "queued_at": _now(), "updated_at": _now(),
         }
         return True
@@ -124,6 +128,39 @@ class State:
         cutoff = (today.date() - timedelta(days=keep_days)).isoformat()
         for page, keys in self.data["slots_done"].items():
             self.data["slots_done"][page] = [k for k in keys if k[:10] >= cutoff]
+        for page, days in self.data.get("daily", {}).items():
+            self.data["daily"][page] = {d: v for d, v in days.items() if d >= cutoff}
+
+    # ---------- per-page daily counters (reset at midnight local TZ) ----------
+    def _day(self, page: str, day_str: str) -> dict:
+        return self.data.setdefault("daily", {}).setdefault(page, {}).setdefault(
+            day_str, {"posts": 0, "prompts": 0, "empty_alerted": False}
+        )
+
+    def posts_today(self, page: str, day_str: str) -> int:
+        return int(self._day(page, day_str).get("posts", 0))
+
+    def inc_posts(self, page: str, day_str: str) -> int:
+        d = self._day(page, day_str)
+        d["posts"] = int(d.get("posts", 0)) + 1
+        return d["posts"]
+
+    def prompts_today(self, page: str, day_str: str) -> int:
+        return int(self._day(page, day_str).get("prompts", 0))
+
+    def inc_prompts(self, page: str, day_str: str) -> int:
+        d = self._day(page, day_str)
+        d["prompts"] = int(d.get("prompts", 0)) + 1
+        return d["prompts"]
+
+    def empty_alerted_today(self, page: str, day_str: str) -> bool:
+        return bool(self._day(page, day_str).get("empty_alerted", False))
+
+    def mark_empty_alerted(self, page: str, day_str: str) -> None:
+        self._day(page, day_str)["empty_alerted"] = True
+
+    def has_open_prompt(self, page: str) -> bool:
+        return any(it.get("page") == page and it.get("status") == AWAITING for it in self.items.values())
 
 
 def due_slots(times: list[str], now: datetime, done: list[str],

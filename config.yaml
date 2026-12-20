@@ -14,6 +14,20 @@ graph_api_version: v21.0
 # after the slot time (GitHub cron can be delayed). Older missed slots are dropped.
 slot_grace_minutes: 90
 
+# Per-page daily limits (reset at midnight in `timezone`, e.g. Asia/Kolkata)
+daily_post_quota: 3             # stop sending new reels on skip once 3 posts succeeded today
+max_prompts_per_day: 10         # safety cap on approval prompts per page per day
+max_rewrites: 3                 # max Rewrite Caption taps per reel
+
+# Approval reminder & auto-post window
+approval_timeout_minutes: 30    # auto-post if no tap after 30 min
+reminder_interval_minutes: 5    # send reminder every 5 min while awaiting approval
+autopost_alert_minutes: 15      # after auto-posting, send alerts for 15 min
+autopost_alert_interval_minutes: 4  # 1 alert every 4 min after auto-post
+
+# Keep up to N upcoming Drive reels pre-converted to H.264 after a post (0 = disable)
+preconvert_ready: 3
+
 pages:
   page1:
     name: "StickMan Dimension"
