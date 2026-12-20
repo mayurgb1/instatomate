@@ -1,7 +1,14 @@
-"""Auto-generate Instagram Reel captions + hashtags from a video using Gemini (free tier).
+"""Algorithm-engineered Instagram Reels caption & hashtag writer (Gemini free tier).
 
-Uses only `requests` (no extra SDK dependency). Only runs when GEMINI_API_KEY is set
-and the Drive video has no matching .txt caption file.
+Grounded in 2025/2026 Instagram Reels ranking signals (Watch Time / Replays,
+DM Sends per Reach, Saves, Comment Debates, and Semantic Search SEO):
+  - Line 1 (<=110 chars, before "...more"): scroll-stopping hook tailored to the video
+  - Line 2: short natural keyword-rich Reels SEO sentence (boosts search & replay dwell)
+  - Line 3: ONE high-intent engagement trigger (DM share OR debate/A-vs-B comment)
+  - Final line: 4-5 laser-focused niche hashtags (zero spam tags like #fyp/#viral/#reels)
+
+Automatically absorbs live winning hooks, SEO keywords, and clean trending hashtags
+from trends.json. Supports 4 selectable angles for one-tap Telegram rewrites.
 """
 from __future__ import annotations
 
@@ -17,17 +24,82 @@ API = "https://generativelanguage.googleapis.com"
 DEFAULT_MODEL = "gemini-2.5-flash"
 INLINE_LIMIT_BYTES = 18 * 1024 * 1024  # Gemini inlineData cap is ~20 MB
 
+SPAM_TAGS = {
+    "reels", "reelsinstagram", "reelitfeelit", "reel", "viral", "viralreels", "viralvideos",
+    "fyp", "foryou", "foryoupage", "explore", "explorepage", "trending", "trendingreels",
+    "instagood", "instagram", "insta", "shorts", "youtubeshorts", "tiktok", "video",
+}
+
+ANGLES: dict[str, str] = {
+    "debate": (
+        "Angle: COMMENT DEBATE. Focus the hook on the dilemma/choice in the video and end with "
+        "a sharp A-vs-B or controversial question that makes viewers argue their choice in comments."
+    ),
+    "dm_share": (
+        "Angle: DM SHARE TRIGGER. Make the hook painfully relatable or suspenseful and end with "
+        "a specific friend-share CTA (e.g. 'Send this to the friend who would definitely...')."
+    ),
+    "curiosity": (
+        "Angle: OPEN-LOOP CURIOSITY. Open with a mystery or twist teased in the video so viewers "
+        "re-read and rewatch the loop to catch every detail."
+    ),
+    "pov": (
+        "Angle: IMMERSIVE 2ND-PERSON POV. Write in tense present-tense 'You...' storytelling "
+        "matching the exact time/setting shown in the video, ending with a one-line cliffhanger CTA."
+    ),
+}
+ANGLE_ORDER = ["debate", "dm_share", "curiosity", "pov"]
+
 
 class CaptionError(Exception):
     pass
 
 
-PROMPT = (
-    "Watch this Instagram Reel carefully. Write an engaging, concise Instagram caption "
-    "(1-2 punchy lines, max 1-2 emojis) that fits what happens in the video, followed by "
-    "a blank line and 8-12 relevant, high-reach hashtags on one line. "
-    "Output ONLY the final caption and hashtags — no quotes, no labels, no extra commentary."
-)
+BASE_PROMPT = """You are an elite Instagram Reels copywriter optimizing for the 2025/2026 Instagram algorithm.
+Watch AND listen to this video carefully. Write a high-reach Instagram Reel caption following these exact rules:
+
+1. LINE 1 (HOOK — max 105 characters, visible before "...more"):
+   Stop the scroll with an instant curiosity gap, high-stakes tension, or bold question tied directly to what happens in the video. Max 1 emoji.
+2. LINE 2 (VALUE + REELS SEO — 1 short punchy line):
+   Add 1 concise, scannable line describing the scenario using natural searchable keywords (Instagram indexes captions as search queries and reading holds watch-time replays).
+3. LINE 3 (ONE HIGH-INTENT CTA):
+   Pick ONE strong engagement driver: either a comment debate / A-vs-B vote OR a specific DM-share trigger ("Send this to..."). Never ask for multiple actions.
+4. FINAL LINE (4-5 LASER-FOCUSED HASHTAGS ONLY):
+   Include exactly 4 or 5 specific niche + topic hashtags on one line after a blank line.
+   STRICTLY FORBIDDEN hashtags (never use): #fyp #viral #reels #reelsinstagram #explore #trending #instagood #shorts #foryou.
+
+Output ONLY the final ready-to-post caption (no quotes, no labels like "Hook:", no explanations)."""
+
+
+def build_prompt(
+    *,
+    page_name: str = "",
+    angle: str = "auto",
+    trending_hashtags: list[str] | None = None,
+    top_hooks: list[str] | None = None,
+    seo_keywords: list[str] | None = None,
+    credit_handle: str = "",
+) -> str:
+    parts = [BASE_PROMPT]
+    if page_name:
+        parts.append(f"Account name: {page_name}")
+    if angle in ANGLES:
+        parts.append(ANGLES[angle])
+    if top_hooks:
+        examples = "\n".join(f"- {h}" for h in top_hooks[:5])
+        parts.append(f"Top-performing hooks in this niche THIS WEEK (match their punchy rhythm, never copy verbatim):\n{examples}")
+    if seo_keywords:
+        parts.append("High-intent Instagram Search keywords to weave naturally into Line 1–2 if relevant: "
+                     + ", ".join(seo_keywords[:8]))
+    if trending_hashtags:
+        clean = [t.lstrip("#").lower() for t in trending_hashtags if t.lstrip("#").lower() not in SPAM_TAGS][:10]
+        if clean:
+            parts.append("Verified high-velocity niche hashtags (pick the 2–3 most relevant, plus 2 video-specific tags): "
+                         + " ".join("#" + t for t in clean))
+    if credit_handle:
+        h = credit_handle.lstrip("@")
+        parts.append(f"Keep this exact credit line just above the hashtags: 🎥 Credit: @{h}")
+    return "\n\n".join(parts)
 
 
 def _upload_file(path: str, api_key: str, session: requests.Session, mime: str = "video/mp4") -> str:
@@ -83,18 +155,26 @@ def generate_caption(
     *,
     model: str = DEFAULT_MODEL,
     page_name: str = "",
+    angle: str = "auto",
     trending_hashtags: list[str] | None = None,
+    top_hooks: list[str] | None = None,
+    seo_keywords: list[str] | None = None,
+    credit_handle: str = "",
     max_chars: int = 2200,
-    max_hashtags: int = 30,
+    max_hashtags: int = 5,
     session: requests.Session | None = None,
 ) -> str:
     if not api_key:
         raise CaptionError("GEMINI_API_KEY is not set")
     s = session or requests.Session()
-    prompt = PROMPT if not page_name else f"{PROMPT}\nAccount name: {page_name}"
-    if trending_hashtags:
-        prompt += ("\nHashtags currently trending in this niche (prefer the relevant ones): "
-                   + " ".join("#" + t for t in trending_hashtags[:20]))
+    prompt = build_prompt(
+        page_name=page_name,
+        angle=angle,
+        trending_hashtags=trending_hashtags,
+        top_hooks=top_hooks,
+        seo_keywords=seo_keywords,
+        credit_handle=credit_handle,
+    )
     if os.path.getsize(path) <= INLINE_LIMIT_BYTES:
         with open(path, "rb") as f:
             b64 = base64.b64encode(f.read()).decode("ascii")
@@ -119,18 +199,22 @@ def generate_caption(
     return trim_caption(text, max_chars=max_chars, max_hashtags=max_hashtags)
 
 
-def trim_caption(text: str, *, max_chars: int = 2200, max_hashtags: int = 30) -> str:
-    """Enforce Instagram's caption length and hashtag limits."""
+def trim_caption(text: str, *, max_chars: int = 2200, max_hashtags: int = 5) -> str:
+    """Enforce Instagram's 2025/2026 clean hashtag cap (strip spam tags + excess tags) and char limit."""
     seen_tags = 0
+    seen_set: set[str] = set()
     out_lines = []
     for line in text.strip().splitlines():
         words = []
         for w in line.split():
             if w.startswith("#"):
-                if seen_tags >= max_hashtags:
+                clean = w.lstrip("#").lower().rstrip(".,!?:;")
+                if not clean or clean in SPAM_TAGS or clean in seen_set or seen_tags >= max_hashtags:
                     continue
+                seen_set.add(clean)
                 seen_tags += 1
             words.append(w)
-        out_lines.append(" ".join(words))
+        if words or not line.strip():
+            out_lines.append(" ".join(words))
     cleaned = "\n".join(out_lines).strip()
     return cleaned[:max_chars].rstrip()

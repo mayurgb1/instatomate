@@ -20,7 +20,7 @@ from .log import setup_logging
 from .retry import PermanentError, with_retry
 from .state import (AWAITING, DRY_RUN_OK, FAILED, INVALID, POSTED, PUBLISHING, SKIPPED,
                     TERMINAL, State)
-from .telegram import TelegramClient, esc, parse_callback
+from .telegram import TelegramClient, approval_keyboard, esc, parse_callback
 
 log = logging.getLogger("poll")
 
@@ -56,9 +56,12 @@ class Context:
         except Exception:  # noqa: BLE001
             log.exception("failed to send Telegram notification")
 
-    def edit(self, item: dict, text: str) -> None:
+    def edit(self, item: dict, text: str, buttons: list | None = None) -> None:
         if item.get("message_id"):
-            self.telegram.edit_message_text(self.cfg.telegram_user_id, item["message_id"], text)
+            if buttons is not None:
+                self.telegram.edit_message_text(self.cfg.telegram_user_id, item["message_id"], text, buttons=buttons)
+            else:
+                self.telegram.edit_message_text(self.cfg.telegram_user_id, item["message_id"], text)
 
 
 # ---------------------------------------------------------------- entry points
@@ -96,9 +99,12 @@ def handle_update(upd: dict, ctx: Context) -> str:
             return "pending"
         if cmd == "/queue":
             return queue_now(ctx)
+        if cmd == "/trends":
+            return trends_now(ctx)
         if cmd in ("/help", "/start"):
             ctx.notify("Commands:\n/status – counts per status\n/pending – reels awaiting your tap\n"
-                       "/queue – queue the next reel for every page now")
+                       "/queue – queue the next reel for every page now\n"
+                       "/trends – run AI Trend Radar right now")
             return "help"
         return "ignored"
     if not cb:
@@ -122,7 +128,56 @@ def handle_update(upd: dict, ctx: Context) -> str:
         return "unknown_item"
     if action == "skip":
         return handle_skip(ctx, cb, page, file_id, item)
+    if action == "rewrite":
+        return handle_rewrite(ctx, cb, page, file_id, item)
     return handle_post(ctx, cb, page, file_id, item)
+
+
+# ---------------------------------------------------------------- rewrite caption
+def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: dict) -> str:
+    if item["status"] in TERMINAL:
+        ctx.telegram.answer_callback(cb["id"], f"Already {item['status']}")
+        return "duplicate"
+    if not ctx.cfg.gemini_api_key:
+        ctx.telegram.answer_callback(cb["id"], "Add GEMINI_API_KEY first")
+        return "no_gemini_key"
+    from .caption import ANGLE_ORDER, generate_caption
+    from .queue_job import format_approval_text, trend_context
+
+    idx = int(item.get("rewrite_count", 0)) % len(ANGLE_ORDER)
+    angle = ANGLE_ORDER[idx]
+    ctx.telegram.answer_callback(cb["id"], f"Rewriting ({angle})…")
+    credit = (item.get("permission") or {}).get("creator", "")
+    try:
+        tc = trend_context(ctx.cfg)
+        with tempfile.TemporaryDirectory() as tmp:
+            vpath = os.path.join(tmp, "reel.mp4")
+            ctx.retry(lambda: ctx.drive.download(file_id, vpath), "download for caption rewrite")
+            new_cap = generate_caption(
+                vpath, ctx.cfg.gemini_api_key,
+                model=ctx.cfg.caption_model,
+                page_name=page.name,
+                angle=angle,
+                trending_hashtags=tc.get("trending_hashtags"),
+                top_hooks=tc.get("top_hooks"),
+                seo_keywords=tc.get("seo_keywords"),
+                credit_handle=credit,
+                max_chars=ctx.cfg.video.get("max_caption_chars", 2200),
+                max_hashtags=ctx.cfg.video.get("ai_max_hashtags", 5),
+            )
+    except Exception as exc:  # noqa: BLE001
+        log.exception("caption rewrite failed")
+        ctx.notify(f"⚠️ Caption rewrite failed: <code>{esc(str(exc))[:500]}</code>")
+        return "error"
+
+    ctx.state.mark(file_id, item["status"], caption=new_cap, txt_id=None,
+                   rewrite_count=int(item.get("rewrite_count", 0)) + 1)
+    ctx.save()
+    text = format_approval_text(ctx.cfg, page, item["name"], file_id, new_cap,
+                                ai_note=f" <i>(AI • {angle})</i>")
+    ctx.edit(item, text, buttons=approval_keyboard(page.key, file_id))
+    log.info("[%s] rewrote caption for %s using angle=%s", page.key, item["name"], angle)
+    return "rewritten"
 
 
 # ---------------------------------------------------------------- skip
@@ -295,6 +350,22 @@ def pending_summary(state: State, cfg: Config) -> str:
     lines = [f"• {esc(cfg.pages[it['page']].name if it['page'] in cfg.pages else it['page'])}: "
              f"{esc(it['name'])} ({it['status']})" for it in rows[:30]]
     return f"⏳ <b>{len(rows)} pending</b>\n" + "\n".join(lines)
+
+
+def trends_now(ctx: Context) -> str:
+    from datetime import datetime, timezone
+    from .trends import load_trends, run_trends, save_trends
+    page_key = ctx.cfg.trends.get("page", next(iter(ctx.cfg.pages)))
+    page = ctx.cfg.pages[page_key]
+    try:
+        page.require("ig_id", "token")
+        data = run_trends(ctx.cfg, ctx.ig_factory(page), ctx.telegram,
+                          datetime.now(timezone.utc), load_trends())
+        save_trends(data)
+    except Exception as exc:  # noqa: BLE001
+        log.exception("/trends failed")
+        ctx.notify(f"⚠️ /trends failed: <code>{esc(str(exc))}</code>")
+    return "trends"
 
 
 def queue_now(ctx: Context) -> str:

@@ -12,10 +12,23 @@ def ts(hours_ago):
 
 
 def test_extract_hashtags_and_hook():
-    cap = "Day 2. 12:08 AM #Stickman #horror\nmore #animation"
+    cap = "Day 2. 12:08 AM #Stickman #horror #fyp #reels\nmore #animation"
     assert extract_hashtags(cap) == ["stickman", "horror", "animation"]
     assert hook(cap) == "Day 2. 12:08 AM"
     assert extract_mentions("by @Stick.Dimension. and mail a@b.com @x_y") == ["stick.dimension", "x_y"]
+
+
+def test_breakout_and_debate_metrics():
+    from src.trends import apply_breakout_multipliers
+    items = [
+        {"id": "1", "source": "@a", "score": 10.0, "like_count": 1000, "comments_count": 10},
+        {"id": "2", "source": "@a", "score": 10.0, "like_count": 1000, "comments_count": 10},
+        {"id": "3", "source": "@a", "score": 50.0, "like_count": 1000, "comments_count": 80},
+    ]
+    out = apply_breakout_multipliers(items)
+    assert out[2]["breakout_x"] == 5.0
+    assert out[2]["debate_pct"] == 8.0
+    assert out[2]["rank_score"] > out[2]["score"]
 
 
 def test_score_prefers_fresh_and_engaged():

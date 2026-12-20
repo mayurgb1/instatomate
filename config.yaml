@@ -41,6 +41,7 @@ video:
   max_width: 1920
   max_caption_chars: 2200
   max_hashtags: 30
+  ai_max_hashtags: 5           # Instagram 2025/2026 SEO best practice (3-5 laser-focused niche tags)
 
 retry:
   attempts: 3

@@ -19,16 +19,19 @@ def esc(s: str) -> str:
 
 
 def approval_keyboard(page: str, file_id: str) -> list[list[dict]]:
-    post, skip = f"post:{page}:{file_id}", f"skip:{page}:{file_id}"
-    if len(post.encode()) > 64 or len(skip.encode()) > 64:
+    post, skip, rewrite = f"post:{page}:{file_id}", f"skip:{page}:{file_id}", f"rewrite:{page}:{file_id}"
+    if any(len(s.encode()) > 64 for s in (post, skip, rewrite)):
         raise ValueError("callback_data exceeds Telegram's 64-byte limit; use a shorter page key")
-    return [[{"text": "✅ Post", "callback_data": post},
-             {"text": "❌ Skip", "callback_data": skip}]]
+    return [
+        [{"text": "✅ Post", "callback_data": post},
+         {"text": "❌ Skip", "callback_data": skip}],
+        [{"text": "🔄 Rewrite Caption", "callback_data": rewrite}],
+    ]
 
 
 def parse_callback(data: str) -> tuple[str, str, str] | None:
     parts = (data or "").split(":", 2)
-    if len(parts) != 3 or parts[0] not in ("post", "skip") or not parts[1] or not parts[2]:
+    if len(parts) != 3 or parts[0] not in ("post", "skip", "rewrite") or not parts[1] or not parts[2]:
         return None
     return parts[0], parts[1], parts[2]
 
@@ -62,10 +65,14 @@ class TelegramClient:
             payload["reply_markup"] = {"inline_keyboard": buttons}
         return self._call("sendMessage", **payload)["message_id"]
 
-    def edit_message_text(self, chat_id: int, message_id: int, text: str) -> None:
-        try:  # removes the inline buttons as well
-            self._call("editMessageText", chat_id=chat_id, message_id=message_id,
-                       text=text[:4096], parse_mode="HTML", disable_web_page_preview=True)
+    def edit_message_text(self, chat_id: int, message_id: int, text: str,
+                          buttons: list | None = None) -> None:
+        try:
+            payload = {"chat_id": chat_id, "message_id": message_id, "text": text[:4096],
+                       "parse_mode": "HTML", "disable_web_page_preview": True}
+            if buttons is not None:
+                payload["reply_markup"] = {"inline_keyboard": buttons}
+            self._call("editMessageText", **payload)
         except TelegramError as exc:  # e.g. message too old / not modified – not fatal
             log.warning("Could not edit message %s: %s", message_id, exc)
 

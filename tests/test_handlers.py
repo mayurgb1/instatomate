@@ -28,8 +28,8 @@ class FakeTelegram:
     def answer_callback(self, cid, text=""):
         self.answers.append(text)
 
-    def edit_message_text(self, chat_id, mid, text):
-        self.edits.append(text)
+    def edit_message_text(self, chat_id, mid, text, buttons=None):
+        self.edits.append((text, buttons) if buttons is not None else text)
 
 
 class FakeDrive:
@@ -124,7 +124,25 @@ def test_callback_roundtrip():
     kb = approval_keyboard("page1", "abc")
     assert parse_callback(kb[0][0]["callback_data"]) == ("post", "page1", "abc")
     assert parse_callback(kb[0][1]["callback_data"]) == ("skip", "page1", "abc")
+    assert parse_callback(kb[1][0]["callback_data"]) == ("rewrite", "page1", "abc")
     assert parse_callback("garbage") is None
+
+
+def test_rewrite_caption_updates_state_and_keeps_buttons(env, monkeypatch):
+    ctx, tg, drive, ig = env([cb(1, "rewrite:page1:f1")])
+    ctx.cfg.gemini_api_key = "fake-key"
+    seen_angles = []
+
+    def fake_gen(path, key, **kw):
+        seen_angles.append(kw.get("angle"))
+        return "New viral hook?\n\n#stickman #horrorstory"
+
+    monkeypatch.setattr("src.caption.generate_caption", fake_gen)
+    process_updates(ctx)
+    assert seen_angles == ["debate"]
+    assert ctx.state.get("f1")["caption"] == "New viral hook?\n\n#stickman #horrorstory"
+    assert ctx.state.get("f1")["rewrite_count"] == 1
+    assert tg.edits and isinstance(tg.edits[-1], tuple) and tg.edits[-1][1] is not None
 
 
 def test_unauthorized_user_ignored(env):

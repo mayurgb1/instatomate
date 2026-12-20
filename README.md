@@ -174,11 +174,18 @@ analysis only: it never downloads or reposts other creators' videos.
   30-unique-hashtags-per-7-days limit.
 * **Competitors (optional):** `business_discovery` on the usernames in `trends.competitors`. Scores are
   normalised by follower count.
-* **Ranking:** engagement velocity = (likes + 3×comments) / (age_hours + 2)^1.2.
+* **Ranking:** combines engagement velocity `(likes + 4×comments) / (age_hours + 2)^1.2`,
+  **comment-debate rate** (`comments / likes %`), and **breakout outlier multiplier** (`score / account median`),
+  so true viral hooks rise above baseline posts.
+* **AI Viral Playbook (free Gemini 2.5 Flash + Google Search):** extracts why #1 is winning, 3 fill-in-the-blank
+  hook formulas, Instagram Search SEO keywords, and the top 5 clean niche hashtags (generic spam tags like
+  `#fyp`, `#viral`, `#reels` are stripped automatically).
 * **Output:**
-  * A Telegram report: the top reels with links and hooks, trending hashtags, hot posting hours, and suggested hashtags.
+  * A Telegram report (also runnable on demand with `/trends`).
   * `trends.json`, committed to the repo.
-  * The suggested hashtags are fed into AI captions (`use_in_captions`).
+  * Winning hooks, SEO keywords, and clean hashtags are fed directly into AI captions (`use_in_captions`),
+    and every Telegram approval card has a **🔄 Rewrite Caption** button that cycles through 4 viral angles
+    (`debate`, `dm_share`, `curiosity`, `pov`).
 * **Permissions:**
   * Hashtag search needs the **Instagram Public Content Access** feature, which requires Meta **App Review**
     (Business Verification + screencast).

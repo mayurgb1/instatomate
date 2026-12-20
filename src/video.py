@@ -82,11 +82,13 @@ def validate(info: VideoInfo, rules: dict) -> list[str]:
 
 
 def transcode(src: str, dst: str) -> None:
-    """Re-encode to Instagram-safe H.264/AAC 1080x1920 MP4 (pads to 9:16, faststart)."""
-    vf = ("scale=1080:1920:force_original_aspect_ratio=decrease,"
-          "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30")
+    """Fast re-encode to Instagram-safe H.264/AAC 9:16 MP4 (never upscales 720p to 1080p)."""
+    vf = ("scale='min(1080,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease,"
+          "pad='max(iw,ih*9/16)':'max(ih,iw*16/9)':(ow-iw)/2:(oh-ih)/2:color=black,"
+          "scale='trunc(iw/2)*2':'trunc(ih/2)*2',setsar=1,fps=30")
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", vf,
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-profile:v", "high",
+           "-c:v", "libx264", "-preset", "superfast", "-crf", "24", "-maxrate", "2200k", "-bufsize", "4400k",
+           "-profile:v", "high", "-level", "4.0",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
            "-movflags", "+faststart", dst]
     try:

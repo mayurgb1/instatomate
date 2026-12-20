@@ -1,11 +1,15 @@
-"""Workflow "trends": Trend Radar.
+"""Workflow "trends": AI-Enhanced Trend Radar.
 
 Finds trending reels in your niche with the official Instagram Graph API
-(hashtag search + business discovery), ranks them, auto-discovers new hashtags,
-and sends a report to Telegram. Results are saved to trends.json and used to
-pick hashtags for your own captions.
+(business discovery + hashtag search), ranks them by engagement velocity,
+comment-debate ratio, and breakout outlier score, filters out spam tags,
+and (when GEMINI_API_KEY is set) generates a daily AI Viral Playbook +
+discovers fresh rising accounts via Google Search grounding.
 
-Analysis only: it never downloads or reposts other creators' videos.
+Results are saved to trends.json and automatically feed live winning hooks,
+SEO keywords, and clean niche hashtags into src/caption.py.
+
+Analysis only: never downloads or reposts other creators' videos.
 
 Usage: python -m src.trends
 """
@@ -15,6 +19,7 @@ import json
 import logging
 import os
 import re
+import statistics
 import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -29,18 +34,26 @@ HASHTAG_RE = re.compile(r"#(\w+)", re.UNICODE)
 MENTION_RE = re.compile(r"(?<![\w.])@([A-Za-z0-9._]{2,30})")
 TRENDS_FILE = "trends.json"
 
+# Generic mega-tags that dilute Instagram's 2025/2026 semantic categorization
+SPAM_TAGS = {
+    "reels", "reelsinstagram", "reelitfeelit", "reel", "viral", "viralreels", "viralvideos",
+    "fyp", "foryou", "foryoupage", "explore", "explorepage", "trending", "trendingreels",
+    "instagood", "instagram", "insta", "shorts", "youtubeshorts", "tiktok", "video",
+    "videos", "follow", "like", "share", "comment", "claudecode", "codedshorts",
+}
+
+
+# ------------------------------------------------------------------ pure logic
+def extract_hashtags(caption: str | None) -> list[str]:
+    return [h.lower() for h in HASHTAG_RE.findall(caption or "")
+            if not h.isdigit() and len(h) > 1 and h.lower() not in SPAM_TAGS]
+
 
 def extract_mentions(caption: str | None) -> list[str]:
     return [m.lower().rstrip(".") for m in MENTION_RE.findall(caption or "")]
 
 
-# ------------------------------------------------------------------ pure logic
-def extract_hashtags(caption: str | None) -> list[str]:
-    return [h.lower() for h in HASHTAG_RE.findall(caption or "") if not h.isdigit() and len(h) > 1]
-
-
 def parse_ts(ts: str) -> datetime:
-    # Graph API format: 2026-12-19T10:20:30+0000
     return datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S%z")
 
 
@@ -48,19 +61,42 @@ def is_reel(m: dict) -> bool:
     return m.get("media_product_type") == "REELS" or m.get("media_type") == "VIDEO"
 
 
+def debate_rate(m: dict) -> float:
+    """Comments per 100 likes – high debate rate signals A/B & controversy winners."""
+    likes = max(m.get("like_count") or 0, 1)
+    comments = m.get("comments_count") or 0
+    return round((comments / likes) * 100.0, 2)
+
+
 def score(m: dict, now: datetime, followers: int | None = None) -> float:
-    """Engagement velocity: weighted engagement per hour of age (newer + hotter = higher).
-    For competitor posts, normalised by follower count so small accounts can win."""
+    """Engagement velocity weighted heavily toward comments (debate/community signal)
+    and normalised by account size so breakout reels from smaller pages win."""
     likes = m.get("like_count") or 0
     comments = m.get("comments_count") or 0
     try:
         age_h = max((now - parse_ts(m["timestamp"])).total_seconds() / 3600, 0)
     except (KeyError, ValueError):
         age_h = 72
-    s = (likes + 3 * comments) / (age_h + 2) ** 1.2
+    s = (likes + 4 * comments) / (age_h + 2) ** 1.2
     if followers:
         s = s / max(followers, 1000) * 10_000
     return round(s, 3)
+
+
+def apply_breakout_multipliers(items: list[dict]) -> list[dict]:
+    """Tag each reel with its breakout_x = score / account's median score and debate_pct.
+    Breakout reels (2x-10x above a creator's baseline) reveal truly viral hooks."""
+    by_src: dict[str, list[float]] = {}
+    for it in items:
+        by_src.setdefault(it.get("source", ""), []).append(float(it.get("score", 0)))
+    medians = {src: max(statistics.median(vals), 0.01) for src, vals in by_src.items() if vals}
+    for it in items:
+        med = medians.get(it.get("source", ""), 1.0)
+        bx = round(float(it.get("score", 0)) / med, 2)
+        it["breakout_x"] = bx
+        it["debate_pct"] = debate_rate(it)
+        it["rank_score"] = round(float(it.get("score", 0)) * min(2.5, max(1.0, bx ** 0.35)), 3)
+    return items
 
 
 def hook(caption: str | None, n: int = 90) -> str:
@@ -71,15 +107,14 @@ def hook(caption: str | None, n: int = 90) -> str:
 
 def pick_hashtags(seeds: list[str], discovered: list[str], log_: dict[str, str],
                   now: datetime, per_run: int, budget: int) -> list[str]:
-    """Respect Instagram's limit of `budget` unique hashtags per rolling 7 days.
-    Re-querying a hashtag already used this week is free."""
+    """Respect Instagram's limit of `budget` unique hashtags per rolling 7 days."""
     week_ago = now - timedelta(days=7)
     used = {t for t, ts in log_.items() if datetime.fromisoformat(ts) >= week_ago}
     picked: list[str] = []
     seen: set[str] = set()
     remaining = budget - len(used)
     for t in [s.lower().lstrip("#") for s in seeds] + discovered:
-        if t in seen or len(picked) >= per_run:
+        if t in seen or t in SPAM_TAGS or len(picked) >= per_run:
             continue
         seen.add(t)
         if t in used:
@@ -91,12 +126,13 @@ def pick_hashtags(seeds: list[str], discovered: list[str], log_: dict[str, str],
 
 
 def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int) -> dict:
-    items = sorted(items, key=lambda x: x["score"], reverse=True)
+    apply_breakout_multipliers(items)
+    items = sorted(items, key=lambda x: x.get("rank_score", x["score"]), reverse=True)
     top = items[:top_n]
     tag_counts: Counter = Counter()
     tag_sources: dict[str, set] = {}
     hours: Counter = Counter()
-    for it in items[: max(top_n * 3, 30)]:
+    for it in items[: max(top_n * 4, 40)]:
         tags = set(extract_hashtags(it.get("caption")))
         tag_counts.update(tags)
         for t in tags:
@@ -105,14 +141,17 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int) -> dict:
             hours[parse_ts(it["timestamp"]).astimezone(ZoneInfo(tz)).hour] += 1
         except (KeyError, ValueError):
             pass
-    accounts = {s.lstrip("@").replace(".", "").replace("_", "") for s in {it.get("source", "") for it in items}}
+    accounts = {s.lstrip("@").replace(".", "").replace("_", "")
+                for s in {it.get("source", "") for it in items}}
     multi_source = len({it.get("source") for it in items}) > 1
     trending_tags = [t for t, _ in tag_counts.most_common(60)
                      if t not in accounts and (not multi_source or len(tag_sources.get(t, ())) >= 2)]
     discovered = [t for t in trending_tags if t not in exclude][:15]
     lengths = [len(it.get("caption") or "") for it in top]
+    top_hooks = [hook(it.get("caption"), 110) for it in top if hook(it.get("caption"))]
     return {
         "top": top,
+        "top_hooks": top_hooks[:10],
         "trending_hashtags": trending_tags[:20],
         "discovered_hashtags": discovered,
         "best_hours": [h for h, _ in hours.most_common(4)],
@@ -120,31 +159,125 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int) -> dict:
     }
 
 
-def suggested_hashtags(result: dict, seeds: list[str], n: int = 12) -> list[str]:
+def suggested_hashtags(result: dict, seeds: list[str], n: int = 8) -> list[str]:
     out: list[str] = []
     for t in result.get("trending_hashtags", []) + [s.lower().lstrip("#") for s in seeds]:
-        if t not in out:
+        if t not in out and t not in SPAM_TAGS:
             out.append(t)
     return out[:n]
 
 
-def format_report(result: dict, queried: list[str], suggested: list[str], now_local: datetime) -> str:
+def format_report(result: dict, queried: list[str], suggested: list[str], now_local: datetime,
+                  playbook: dict | None = None) -> str:
     lines = [f"🔥 <b>Trend Radar</b> – {now_local:%d %b %Y}",
-             f"Scanned: {', '.join(esc(t) if t.startswith('@') else '#' + esc(t) for t in queried) or '—'}", ""]
+             f"Scanned: {', '.join(esc(t) if t.startswith('@') else '#' + esc(t) for t in queried[:12]) or '—'}"
+             + (f" (+{len(queried) - 12} more)" if len(queried) > 12 else ""), ""]
     if not result["top"]:
         lines.append("No reels found this run.")
-    for i, it in enumerate(result["top"], 1):
+    for i, it in enumerate(result["top"][:8], 1):
         src = f"@{esc(it['source'][1:])}" if it["source"].startswith("@") else f"#{esc(it['source'])}"
-        lines.append(f"{i}. ⚡{it['score']:.1f}  ❤️{it.get('like_count') or '?'} 💬{it.get('comments_count') or 0}"
-                     f"  ({src})\n   {esc(hook(it.get('caption'))) or '<i>no caption</i>'}\n   {it.get('permalink', '')}")
-    if result["trending_hashtags"]:
-        lines += ["", "<b>Trending hashtags:</b> " + " ".join("#" + esc(t) for t in result["trending_hashtags"][:15])]
+        bx = it.get("breakout_x", 1.0)
+        bx_txt = f" 🚀{bx:.1f}x" if bx >= 2.0 else ""
+        deb = it.get("debate_pct", 0.0)
+        deb_txt = f" 🔥{deb:.1f}%cmt" if deb >= 3.0 else ""
+        lines.append(
+            f"{i}. ⚡{it['score']:.1f}{bx_txt}{deb_txt}  ❤️{it.get('like_count') or '?'} 💬{it.get('comments_count') or 0}"
+            f"  ({src})\n   {esc(hook(it.get('caption'))) or '<i>no caption</i>'}\n   {it.get('permalink', '')}"
+        )
+
+    if playbook:
+        lines.append("")
+        if playbook.get("why_trending"):
+            lines.append(f"🧠 <b>Why #1 is winning:</b> {esc(playbook['why_trending'])}")
+        if playbook.get("hook_templates"):
+            lines.append("<b>Hook formulas to use today:</b>")
+            for h in playbook["hook_templates"][:3]:
+                lines.append(f"  • {esc(h)}")
+        if playbook.get("seo_keywords"):
+            lines.append("<b>SEO keywords:</b> " + ", ".join(esc(k) for k in playbook["seo_keywords"][:8]))
+
     if result["best_hours"]:
-        lines.append("<b>Hot posting hours:</b> " + ", ".join(f"{h:02d}:00" for h in result["best_hours"]))
-    lines.append(f"<b>Avg caption length (top):</b> {result['avg_caption_len']} chars")
-    lines += ["", "<b>Suggested hashtags for your next reel:</b>", " ".join("#" + esc(t) for t in suggested)]
-    lines += ["", "<i>Use these as inspiration for ORIGINAL reels – reposting others' videos hurts reach.</i>"]
+        lines += ["", "<b>Hot posting hours (IST):</b> " + ", ".join(f"{h:02d}:00" for h in result["best_hours"])]
+    clean_tags = (playbook.get("best_hashtags") if playbook and playbook.get("best_hashtags") else suggested)[:5]
+    lines.append("<b>Top 5 clean hashtags (IG 2026 SEO):</b> " + " ".join("#" + esc(t.lstrip("#")) for t in clean_tags))
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ AI Intelligence (Gemini Free Tier)
+def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
+                                  model: str = "gemini-2.5-flash", session=None) -> list[str]:
+    """Ask Gemini (with free Google Search grounding) for trending Instagram animation
+    accounts. Returns candidate usernames; each is verified via business_discovery."""
+    import requests
+    s = session or requests.Session()
+    prompt = (
+        f"Search the web and list 25 currently viral, fast-growing Instagram Reels accounts in this niche: {niche}. "
+        "Focus on interactive story/what-would-you-do/horror/POV/stickman/3D short animation pages getting high engagement. "
+        f"Exclude these: {', '.join(sorted(known)[:80])}. "
+        "Reply ONLY with Instagram usernames, one per line, without @ or any other text."
+    )
+    r = s.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        params={"key": api_key},
+        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
+        timeout=120,
+    )
+    r.raise_for_status()
+    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    text = "\n".join(p.get("text", "") for p in parts)
+    out = []
+    for line in text.splitlines():
+        u = line.strip().lstrip("-*•0123456789. ").lstrip("@").strip().lower()
+        if re.fullmatch(r"[a-z0-9._]{2,30}", u) and u not in known and u not in out:
+            out.append(u)
+    return out[:25]
+
+
+def build_viral_playbook(api_key: str, top: list[dict], niche: str,
+                         model: str = "gemini-2.5-flash", session=None) -> dict:
+    """Use Gemini (+ Google Search grounding) to deconstruct today's top breakout reels
+    into actionable hook formulas, Instagram Search SEO keywords, and top 5 clean hashtags."""
+    import requests
+    if not api_key or not top:
+        return {}
+    s = session or requests.Session()
+    summary = "\n".join(
+        f"- {it.get('source')} | likes={it.get('like_count')} comments={it.get('comments_count')} "
+        f"breakout={it.get('breakout_x', 1)}x debate={it.get('debate_pct', 0)}% | "
+        f"caption: {(it.get('caption') or '')[:180].replace(chr(10), ' ')}"
+        for it in top[:10]
+    )
+    prompt = (
+        f"You are an Instagram Reels growth strategist for the niche: {niche}.\n"
+        "Analyze today's top-performing Reels below (and search the web for any rising formats in this niche):\n"
+        f"{summary}\n\n"
+        "Return ONLY valid JSON (no markdown fences) with these keys:\n"
+        '  "why_trending": one crisp sentence explaining the psychological hook driving #1,\n'
+        '  "hook_templates": array of 3 short fill-in-the-blank opening hook formulas (<90 chars each),\n'
+        '  "seo_keywords": array of 6-8 natural Instagram Search phrases people search in this niche,\n'
+        '  "best_hashtags": array of 5 laser-focused niche hashtags WITHOUT # (NEVER use fyp, viral, reels, explore, trending).\n'
+    )
+    r = s.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        params={"key": api_key},
+        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
+        timeout=90,
+    )
+    r.raise_for_status()
+    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    raw = "\n".join(p.get("text", "") for p in parts).strip()
+    m = re.search(r"\{.*\}", raw, re.DOTALL)
+    if not m:
+        return {}
+    parsed = json.loads(m.group(0))
+    if isinstance(parsed.get("best_hashtags"), list):
+        parsed["best_hashtags"] = [
+            re.sub(r"[^a-z0-9_]", "", str(t).lower().lstrip("#"))
+            for t in parsed["best_hashtags"]
+            if str(t).lower().lstrip("#") not in SPAM_TAGS
+        ][:5]
+        parsed["best_hashtags"] = [t for t in parsed["best_hashtags"] if t]
+    return parsed
 
 
 # ------------------------------------------------------------------ IO
@@ -163,34 +296,6 @@ def save_trends(data: dict, path: str = TRENDS_FILE) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
     os.replace(tmp, path)
-
-
-def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
-                                  model: str = "gemini-2.5-flash", session=None) -> list[str]:
-    """Ask Gemini (with free Google Search grounding) for trending Instagram animation
-    accounts. Returns candidate usernames; each is later verified via business_discovery."""
-    import requests
-    s = session or requests.Session()
-    prompt = (
-        f"Search the web and list 25 currently popular, active Instagram accounts that post "
-        f"short animated reels in this niche: {niche}. Prefer accounts whose reels have strong hooks "
-        f"and high engagement (story/what-would-you-do/horror/comedy animation, stickman, 2D/3D shorts). "
-        f"Exclude these: {', '.join(sorted(known)[:80])}. "
-        "Reply ONLY with Instagram usernames, one per line, without @ or any other text.")
-    r = s.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        params={"key": api_key},
-        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
-        timeout=120)
-    r.raise_for_status()
-    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
-    text = "\n".join(p.get("text", "") for p in parts)
-    out = []
-    for line in text.splitlines():
-        u = line.strip().lstrip("-*•0123456789. ").lstrip("@").strip().lower()
-        if re.fullmatch(r"[a-z0-9._]{2,30}", u) and u not in known and u not in out:
-            out.append(u)
-    return out[:25]
 
 
 def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
@@ -230,13 +335,12 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
             log.warning("hashtag #%s failed: %s", tag, exc)
             errors.append(f"#{tag}: {exc}")
 
-    # ---- competitor radar with automatic snowball discovery ----
+    # ---- competitor radar with automatic snowball + weekly AI web discovery ----
     bad = set(data.get("bad_competitors", []))
     stats: dict = data.setdefault("competitor_stats", {})
     configured = [u.lower().lstrip("@") for u in (tcfg.get("competitors") or [])]
     discovered = [u for u in data.get("discovered_competitors", []) if u not in bad]
 
-    # weekly AI web discovery of new accounts (free Gemini + Google Search grounding)
     last_ai = data.get("ai_discovery_at")
     if cfg.gemini_api_key and (not last_ai or now - datetime.fromisoformat(last_ai) > timedelta(days=7)):
         try:
@@ -249,7 +353,7 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
                 notes.append(f"🤖 AI web search suggested {len(found)} new accounts to verify.")
         except Exception as exc:  # noqa: BLE001
             log.warning("AI account discovery failed: %s", exc)
-    # best-performing known accounts first, then fresh discoveries (always explore a few new ones)
+
     ranked_known = sorted(stats, key=lambda u: stats[u].get("avg_score", 0), reverse=True)
     max_acc = int(tcfg.get("max_competitors_per_run", 12))
     explore = max(2, max_acc // 3)
@@ -259,6 +363,7 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     for u in configured + ranked_known[: max_acc - explore] + fresh[:explore] + ranked_known + fresh:
         if u not in order and u not in bad and u != own:
             order.append(u)
+
     mention_counts: Counter = Counter()
     scanned: list[str] = []
     for user in order[:max_acc]:
@@ -267,7 +372,7 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
         except Exception as exc:  # noqa: BLE001
             msg = str(exc)
             if "code=110" in msg or "Invalid user" in msg or "Cannot find" in msg or "code=100" in msg:
-                bad.add(user)  # personal account / doesn't exist – never retry
+                bad.add(user)
             else:
                 errors.append(f"@{user}: {msg[:120]}")
             continue
@@ -280,8 +385,11 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
                 s = score(m, now, followers)
                 scores.append(s)
                 items[m["id"]] = {**m, "source": f"@{user}", "followers": followers, "score": s}
-        stats[user] = {"followers": followers, "avg_score": round(sum(scores) / len(scores), 3) if scores else 0,
-                       "checked_at": now.isoformat(timespec="seconds")}
+        stats[user] = {
+            "followers": followers,
+            "avg_score": round(sum(scores) / len(scores), 3) if scores else 0,
+            "checked_at": now.isoformat(timespec="seconds"),
+        }
 
     known = set(order) | bad
     new_accounts = [u for u, _ in mention_counts.most_common() if u not in known]
@@ -293,21 +401,42 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     exclude = {s.lower().lstrip("#") for s in seeds} | set(queried)
     result = analyse(list(items.values()), cfg.timezone, exclude, int(tcfg.get("top_n", 10)))
     sugg = suggested_hashtags(result, seeds)
+
+    # AI Viral Playbook (optional — runs automatically when GEMINI_API_KEY is set)
+    playbook = data.get("ai_playbook") or {}
+    if cfg.gemini_api_key and result["top"]:
+        try:
+            pb = build_viral_playbook(cfg.gemini_api_key, result["top"],
+                                      tcfg.get("niche", "animation"), cfg.caption_model)
+            if pb:
+                playbook = pb
+                log.info("AI viral playbook generated (%d hook formulas, %d SEO keywords)",
+                         len(pb.get("hook_templates", [])), len(pb.get("seo_keywords", [])))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("AI viral playbook failed: %s", exc)
+
+    merged_tags = []
+    for t in (playbook.get("best_hashtags") or []) + sugg:
+        t = t.lower().lstrip("#")
+        if t and t not in SPAM_TAGS and t not in merged_tags:
+            merged_tags.append(t)
+
     data.update({
         "updated_at": now.isoformat(timespec="seconds"),
         "queried": queried,
         "top": result["top"],
+        "top_hooks": result["top_hooks"],
         "trending_hashtags": result["trending_hashtags"],
         "discovered_hashtags": result["discovered_hashtags"] or data.get("discovered_hashtags", []),
         "best_hours": result["best_hours"],
-        "suggested_hashtags": sugg,
+        "suggested_hashtags": merged_tags[:10],
+        "ai_playbook": playbook,
     })
-    # prune hashtag log older than 8 days
     cutoff = now - timedelta(days=8)
     data["hashtag_log"] = {t: ts for t, ts in log_.items() if datetime.fromisoformat(ts) >= cutoff}
 
-    report = format_report(result, queried + ["@" + u for u in scanned], sugg,
-                           now.astimezone(ZoneInfo(cfg.timezone)))
+    report = format_report(result, queried + ["@" + u for u in scanned], merged_tags,
+                           now.astimezone(ZoneInfo(cfg.timezone)), playbook=playbook)
     if notes:
         report += "\n\n" + "\n".join("ℹ️ " + n for n in notes)
     if errors:

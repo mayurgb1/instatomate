@@ -23,14 +23,33 @@ from .telegram import TelegramClient, approval_keyboard, esc
 log = logging.getLogger("queue")
 
 
-def _trending_hashtags(cfg: Config) -> list[str]:
+def trend_context(cfg: Config) -> dict:
+    """Pull live winning hashtags, opening hooks, and SEO keywords from trends.json."""
     if not cfg.trends.get("use_in_captions", True):
-        return []
+        return {}
     try:
         from .trends import load_trends
-        return load_trends().get("suggested_hashtags", [])
+        d = load_trends()
+        pb = d.get("ai_playbook") or {}
+        return {
+            "trending_hashtags": d.get("suggested_hashtags", []),
+            "top_hooks": (pb.get("hook_templates") or []) + (d.get("top_hooks") or []),
+            "seo_keywords": pb.get("seo_keywords") or [],
+        }
     except Exception:  # noqa: BLE001
-        return []
+        return {}
+
+
+def format_approval_text(cfg: Config, page: PageConfig, name: str, file_id: str,
+                         caption: str, size_mb: float = 0.0, ai_note: str = "") -> str:
+    prefix = "🧪 <b>DRY RUN</b>\n" if cfg.dry_run else ""
+    sz = f" ({size_mb:.1f} MB)" if size_mb > 0 else ""
+    return (
+        f"{prefix}🎬 <b>{esc(page.name)}</b> – reel ready for approval\n\n"
+        f"<b>File:</b> {esc(name)}{sz}\n"
+        f"<b>Drive:</b> {DriveClient.link(file_id)}\n\n"
+        f"<b>Caption{ai_note}:</b>\n{esc(caption) if caption else '<i>(no caption file)</i>'}"
+    )
 
 
 def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
@@ -46,6 +65,7 @@ def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
     ai_note = ""
     if not caption and cfg.gemini_api_key:
         try:
+            tc = trend_context(cfg)
             with tempfile.TemporaryDirectory() as tmp:
                 vpath = os.path.join(tmp, "reel.mp4")
                 drive.download(f["id"], vpath)
@@ -53,22 +73,18 @@ def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
                     vpath, cfg.gemini_api_key,
                     model=cfg.caption_model,
                     page_name=page.name,
-                    trending_hashtags=_trending_hashtags(cfg),
+                    trending_hashtags=tc.get("trending_hashtags"),
+                    top_hooks=tc.get("top_hooks"),
+                    seo_keywords=tc.get("seo_keywords"),
                     max_chars=cfg.video.get("max_caption_chars", 2200),
-                    max_hashtags=cfg.video.get("max_hashtags", 30),
+                    max_hashtags=cfg.video.get("ai_max_hashtags", 5),
                 )
             ai_note = " <i>(AI-generated)</i>"
             log.info("[%s] generated AI caption for %s (%d chars)", page.key, f["name"], len(caption))
         except Exception as exc:  # noqa: BLE001
             log.warning("[%s] AI caption failed for %s: %s", page.key, f["name"], exc)
     size_mb = int(f.get("size", 0)) / 1_048_576
-    prefix = "🧪 <b>DRY RUN</b>\n" if cfg.dry_run else ""
-    text = (
-        f"{prefix}🎬 <b>{esc(page.name)}</b> – reel ready for approval\n\n"
-        f"<b>File:</b> {esc(f['name'])} ({size_mb:.1f} MB)\n"
-        f"<b>Drive:</b> {DriveClient.link(f['id'])}\n\n"
-        f"<b>Caption{ai_note}:</b>\n{esc(caption) if caption else '<i>(no caption file)</i>'}"
-    )
+    text = format_approval_text(cfg, page, f["name"], f["id"], caption, size_mb, ai_note)
     msg_id = tg.send_message(cfg.telegram_user_id, text, approval_keyboard(page.key, f["id"]))
     state.add_awaiting(page.key, f["id"], f["name"], txt_id, msg_id,
                        caption=caption if (not txt_id and caption) else None)
