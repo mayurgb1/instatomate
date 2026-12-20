@@ -1,0 +1,353 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="1. System Overview" id="1._system_overview">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" background="#0b0e14">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="gd" value="Google Drive&#10;(StickMan Reels)&#10;Videos + .txt" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#0f172a;strokeColor=#38bdf8;fontColor=#e0f2fe;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="gem" value="Gemini 3.5 Flash-Lite&#10;(Free Tier AI)&#10;Captions + Playbook" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b0764;strokeColor=#a855f7;fontColor=#f3e8ff;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="270" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ig" value="Instagram Graph API&#10;graph.facebook.com&#10;+ rupload" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#0f172a;strokeColor=#38bdf8;fontColor=#e0f2fe;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="gha" value="GitHub Actions (Cloud 24/7, $0)&#10;• trends.yml (08:00 IST)&#10;• queue.yml (every 30m)&#10;• poll.yml (every 5m, listens 4m)&#10;Lock: instatomate-state" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1d4ed8;strokeColor=#60a5fa;fontColor=#ffffff;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="tg" value="Telegram Bot (@griffinstabot)&#10;Approval Cards: Post | Skip | Rewrite&#10;Commands: /status /pending /queue /trends" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#14532d;strokeColor=#22c55e;fontColor=#dcfce7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="120" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="repo" value="GitHub Repo Files&#10;config.yaml | state.json&#10;posted.txt | trends.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="280" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="dash" value="GitHub Pages Dashboard&#10;mayurgb1.github.io/instatomate&#10;Live Status + Schedule Editor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b0764;strokeColor=#a855f7;fontColor=#f3e8ff;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="430" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="Download / Move" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="gd" target="gha">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="AI Captions &amp; Playbook" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="gem" target="gha">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="Publish &amp; Trends" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="ig" target="gha">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="Cards &amp; Reports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="gha" target="tg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Your Button Taps" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="tg" target="gha">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="Auto-Commit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="gha" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="Live Read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="repo" target="dash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="Edit config (PAT)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="dash" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="2. Queue Flow (30m)" id="2._queue_flow_(30m)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" background="#0b0e14">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="q1" value="START: queue.yml&#10;Every 30m (or --force / /queue)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1d4ed8;strokeColor=#60a5fa;fontColor=#ffffff;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="420" y="30" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="q2" value="Slot due in config.yaml&#10;(within 90m grace) OR --force?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="130" width="280" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="q_no" value="Drop missed (&gt;90m) slots&#10;Save state &amp; Exit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="145" width="220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="q3" value="List .mp4 in Drive (oldest first)&#10;Filter out IDs/names in state.json &amp; posted.txt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="390" y="270" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="q4" value="Any unposted video left?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="435" y="380" width="230" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="q_emp" value="Send Telegram:&#10;No pending reels left" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#ef4444;fontColor=#fee2e2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="392" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="q5" value="Same-named .txt file&#10;in Drive?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="435" y="510" width="230" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="q_txt" value="Use .txt caption" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="110" y="522" width="180" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="q6" value="GEMINI_API_KEY set?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="510" width="210" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="q_ai" value="Gemini watches video +&#10;trends.json -&gt; 2026 SEO caption&#10;(Hook + SEO + 1 CTA + 5 tags)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b0764;strokeColor=#a855f7;fontColor=#f3e8ff;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="740" y="645" width="270" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="q_nocap" value="Caption = (no caption file)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="522" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="q7" value="Send Telegram Card&#10;[Post] [Skip] [Rewrite Caption]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#14532d;strokeColor=#22c55e;fontColor=#dcfce7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="770" width="280" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="q8" value="Save status = awaiting_approval&#10;Mark slot done -&gt; Commit state.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#14532d;strokeColor=#22c55e;fontColor=#dcfce7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="880" width="300" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q1" target="q2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q2" target="q_no">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q2" target="q3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q3" target="q4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q4" target="q_emp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q4" target="q5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q5" target="q_txt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q5" target="q6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q6" target="q_ai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q6" target="q_nocap">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q_txt" target="q7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q_ai" target="q7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q_nocap" target="q7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="q7" target="q8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="3. Poll &amp; Publish Flow (5m)" id="3._poll_&amp;_publish_flow_(5m)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" background="#0b0e14">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p1" value="START: poll.yml&#10;Every 5m (listens 240s -&gt; ~1s reply)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1d4ed8;strokeColor=#60a5fa;fontColor=#ffffff;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="480" y="20" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="getUpdates from offset&#10;Sender == TELEGRAM_USER_ID?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="485" y="115" width="290" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ign" value="Ignore stranger" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#ef4444;fontColor=#fee2e2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="130" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="Slash Command or Button Tap?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="505" y="240" width="250" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="p_cmd" value="Run /status, /pending,&#10;/queue, /trends, /help" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="100" y="252" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="Duplicate tap or already&#10;posted / skipped / invalid?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="495" y="360" width="270" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="p_dup" value="Toast: Already handled" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="130" y="375" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="Which Button?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="545" y="480" width="170" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="b_skip" value="SKIP:&#10;Try Drive delete -&gt; 403? Move to skipped/&#10;Log (skipped) in posted.txt&#10;Edit card: Skipped" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#ef4444;fontColor=#fee2e2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="300" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="b_rew" value="REWRITE CAPTION:&#10;Cycle angle: debate-&gt;dm_share-&gt;curiosity-&gt;pov&#10;Gemini rewrites caption -&gt; save state&#10;Edit Telegram card (keep buttons)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b0764;strokeColor=#a855f7;fontColor=#f3e8ff;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="920" y="600" width="320" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="b_post" value="POST: Mark publishing&#10;Crash check: already PUBLISHED or in posted/?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="455" y="600" width="350" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="v1" value="Download from Drive -&gt; ffprobe validate&#10;(MP4/MOV, H.264/HEVC, AAC, 9:16, &lt;=300MB)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="455" y="725" width="350" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Valid? (If No + auto_transcode:&#10;ffmpeg superfast H.264/AAC -&gt; re-check)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="825" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v_bad" value="Mark invalid&#10;Notify Telegram" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#ef4444;fontColor=#fee2e2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="840" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="dry_run == true?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="540" y="950" width="180" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="v_dry" value="Mark dry_run_ok&#10;Notify (not posted)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="960" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="Check IG Quota (content_publishing_limit)&#10;Used &lt; Total?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="475" y="1060" width="310" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="v_q" value="Reset awaiting_approval&#10;Notify: retry later" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#ef4444;fontColor=#fee2e2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="1075" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="Upload (3x retry + backoff):&#10;1) POST /media (resumable)&#10;2) Wait 5s -&gt; upload to rupload.facebook.com&#10;3) Poll FINISHED -&gt; media_publish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="1185" width="380" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="v_fail" value="Failed 3x -&gt; Mark failed&#10;Send error (tap Post to retry)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#ef4444;fontColor=#fee2e2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="920" y="1200" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="SUCCESS:&#10;Try Drive delete -&gt; 403? Move to posted/&#10;Log (posted) in posted.txt&#10;Send 'Posted + Permalink' -&gt; Commit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#14532d;strokeColor=#22c55e;fontColor=#dcfce7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="1320" width="380" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p1" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p2" target="p_ign">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p2" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="Command" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p3" target="p_cmd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Button" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p3" target="p4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p4" target="p_dup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p4" target="p5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="Skip" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p5" target="b_skip">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="Post" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p5" target="b_post">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="Rewrite" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="p5" target="b_rew">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="Yes (Resume)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="b_post" target="v6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="b_post" target="v1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v1" target="v2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="Invalid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v2" target="v_bad">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="Valid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v2" target="v3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v3" target="v_dry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v3" target="v4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="No (Full)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v4" target="v_q">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v4" target="v5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="Error" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v5" target="v_fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" value="Published" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="v5" target="v6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="4. Trend Radar (Daily 8AM)" id="4._trend_radar_(daily_8am)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" background="#0b0e14">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t1" value="START: trends.yml&#10;Daily 08:00 AM IST (or /trends)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1d4ed8;strokeColor=#60a5fa;fontColor=#ffffff;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="30" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="Hashtag search paused&#10;(Meta App Review)?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="435" y="130" width="230" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="t_h" value="Query up to 30 unique&#10;hashtags / 7 days" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="142" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="Weekly Gemini AI discovery&#10;due (&gt;7 days)?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="435" y="260" width="230" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="t_ai" value="Gemini suggests 25 rising&#10;animation accounts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b0764;strokeColor=#a855f7;fontColor=#f3e8ff;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="770" y="272" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="Scan up to 24 accounts via&#10;business_discovery (skip bad/personal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="390" y="390" width="320" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="Score Reels: velocity + 4x comments +&#10;breakout multiplier + debate %&#10;Strip spam tags (#fyp #viral #reels)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#475569;fontColor=#f8fafc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="500" width="340" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" value="GEMINI_API_KEY set?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#78350f;strokeColor=#f59e0b;fontColor=#fef3c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="455" y="620" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t_pb" value="Build AI Viral Playbook:&#10;Why #1 wins, 3 hook formulas,&#10;SEO keywords, top 5 clean tags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b0764;strokeColor=#a855f7;fontColor=#f3e8ff;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="620" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" value="Save trends.json + Commit&#10;Send Telegram Trend Radar Report&#10;(Feeds live hooks &amp; tags into Captions!)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#14532d;strokeColor=#22c55e;fontColor=#dcfce7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="385" y="750" width="330" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t1" target="t2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t2" target="t_h">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t2" target="t3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t_h" target="t3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t3" target="t_ai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t3" target="t4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t_ai" target="t4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t4" target="t5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t5" target="t6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t6" target="t_pb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t6" target="t7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;fontColor=#cbd5e1;fontSize=11;strokeWidth=2;" edge="1" parent="1" source="t_pb" target="t7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
