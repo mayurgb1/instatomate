@@ -75,3 +75,14 @@ def test_mark_slot_and_prune():
     s.mark_slot("page1", "2026-12-19 09:00")
     s.prune_slots(datetime(2026, 12, 19, tzinfo=IST))
     assert s.slots_done("page1") == ["2026-12-19 09:00"]
+
+
+def test_posted_txt_dedup_and_idempotency(tmp_path):
+    from src.state import append_posted_log, load_posted_log
+    p = str(tmp_path / "posted.txt")
+    append_posted_log(p, "page1", "fid1", "My_Reel.mp4", "posted", "https://ig/1")
+    append_posted_log(p, "page1", "fid1", "My_Reel.mp4", "posted", "https://ig/1")  # duplicate ignored
+    ids, names = load_posted_log(p)
+    assert ids == {"fid1"}
+    assert names == {"my_reel.mp4"}
+    assert len(open(p, encoding="utf-8").read().splitlines()) == 2  # header + 1 entry

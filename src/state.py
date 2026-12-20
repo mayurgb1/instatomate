@@ -138,3 +138,39 @@ def due_slots(times: list[str], now: datetime, done: list[str],
             continue
         (due if now - slot <= timedelta(minutes=grace_minutes) else expired).append(key)
     return due, expired
+
+
+# ---------- posted.txt deduplication log ----------
+def load_posted_log(path: str) -> tuple[set[str], set[str]]:
+    """Return (file_ids, file_names_lower) recorded in posted.txt."""
+    ids, names = set(), set()
+    if not path or not os.path.exists(path):
+        return ids, names
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) >= 4:
+                ids.add(parts[3])
+            if len(parts) >= 5 and parts[4]:
+                names.add(parts[4].lower())
+    return ids, names
+
+
+def append_posted_log(path: str, page: str, file_id: str, name: str,
+                      status: str, link: str = "") -> None:
+    """Append one human-readable line to posted.txt (idempotent by file_id)."""
+    if not path:
+        return
+    ids, _ = load_posted_log(path)
+    if file_id in ids:
+        return
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("# timestamp | status | page | drive_file_id | filename | permalink\n")
+    safe_name = name.replace("|", "_").replace("\n", " ").strip()
+    line = f"{_now()} | {status} | {page} | {file_id} | {safe_name} | {link}\n"
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line)

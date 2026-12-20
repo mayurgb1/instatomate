@@ -97,3 +97,19 @@ class DriveClient:
         self.svc.files().update(
             fileId=file_id, addParents=to_folder, removeParents=",".join(parents),
             fields="id,parents", supportsAllDrives=True).execute()
+
+    def delete(self, file_id: str) -> bool:
+        """Delete a file (or trash it). Returns False if the owner's sharing forbids deleting."""
+        try:
+            self.svc.files().delete(fileId=file_id, supportsAllDrives=True).execute()
+            return True
+        except Exception as exc:  # noqa: BLE001
+            log.info("Drive delete forbidden/failed (%s), trying trash...", exc)
+        try:
+            self.svc.files().update(
+                fileId=file_id, body={"trashed": True}, supportsAllDrives=True
+            ).execute()
+            return True
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Drive trash failed (%s); caller may move to subfolder instead", exc)
+            return False

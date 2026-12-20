@@ -19,7 +19,7 @@ from .instagram import ContainerError, InstagramClient
 from .log import setup_logging
 from .retry import PermanentError, with_retry
 from .state import (AWAITING, DRY_RUN_OK, FAILED, INVALID, POSTED, PUBLISHING, SKIPPED,
-                    TERMINAL, State)
+                    TERMINAL, State, append_posted_log)
 from .telegram import TelegramClient, approval_keyboard, esc, parse_callback
 
 log = logging.getLogger("poll")
@@ -190,9 +190,10 @@ def handle_skip(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: di
         _move_item(ctx, page, file_id, item, "skipped")
     except Exception as exc:  # noqa: BLE001
         log.exception("skip failed")
-        ctx.notify(f"❌ Could not move <b>{esc(item['name'])}</b> to skipped:\n<code>{esc(str(exc))}</code>")
+        ctx.notify(f"❌ Could not clean up <b>{esc(item['name'])}</b>:\n<code>{esc(str(exc))}</code>")
         return "error"
     ctx.state.mark(file_id, SKIPPED)
+    append_posted_log(ctx.cfg.posted_log, page.key, file_id, item["name"], SKIPPED)
     ctx.edit(item, f"⏭ <b>{esc(page.name)}</b>: skipped {esc(item['name'])}")
     log.info("[%s] skipped %s", page.key, item["name"])
     return "skipped"
@@ -320,8 +321,9 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
     try:
         _move_item(ctx, page, file_id, item, "posted")
     except Exception as exc:  # noqa: BLE001
-        ctx.notify(f"⚠️ Posted, but moving {esc(item['name'])} to posted/ failed: "
-                   f"<code>{esc(str(exc))}</code> – move it manually.")
+        ctx.notify(f"⚠️ Posted, but cleaning up {esc(item['name'])} in Drive failed: "
+                   f"<code>{esc(str(exc))}</code> – remove it manually.")
+    append_posted_log(ctx.cfg.posted_log, page.key, file_id, item["name"], POSTED, link)
     ctx.edit(item, f"✅ <b>{esc(page.name)}</b>: posted {esc(item['name'])}")
     ctx.notify(f"Posted ✅ <b>{esc(page.name)}</b>: {esc(item['name'])}\n{esc(link) if link else ''}")
     log.info("[%s] posted %s media_id=%s %s", page.key, item["name"], media_id, link)
@@ -329,6 +331,14 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
 
 
 def _move_item(ctx: Context, page: PageConfig, file_id: str, item: dict, sub: str) -> None:
+    if ctx.cfg.drive_cleanup == "delete" and hasattr(ctx.drive, "delete"):
+        ok = ctx.drive.delete(file_id)
+        if item.get("txt_id"):
+            ctx.drive.delete(item["txt_id"])
+        if ok:
+            log.info("[%s] deleted %s from Drive (tracked in %s)", page.key, item["name"], ctx.cfg.posted_log)
+            return
+        log.info("[%s] delete not permitted on %s – falling back to moving into %s/", page.key, item["name"], sub)
     dest = ctx.retry(lambda: ctx.drive.ensure_subfolder(page.folder_id, sub), f"find {sub} folder")
     ctx.retry(lambda: ctx.drive.move(file_id, dest), f"move video to {sub}")
     if item.get("txt_id"):

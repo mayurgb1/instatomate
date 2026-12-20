@@ -17,7 +17,7 @@ from .caption import generate_caption
 from .config import Config, PageConfig, load_config
 from .drive import DriveClient
 from .log import setup_logging
-from .state import State, due_slots
+from .state import State, due_slots, load_posted_log
 from .telegram import TelegramClient, approval_keyboard, esc
 
 log = logging.getLogger("queue")
@@ -54,7 +54,13 @@ def format_approval_text(cfg: Config, page: PageConfig, name: str, file_id: str,
 
 def queue_one(cfg: Config, state: State, tg, drive, page: PageConfig) -> bool:
     known = state.known_ids(page.key)
-    pending = [f for f in drive.list_videos(page.folder_id) if f["id"] not in known]
+    logged_ids, logged_names = load_posted_log(cfg.posted_log)
+    pending = [
+        f for f in drive.list_videos(page.folder_id)
+        if f["id"] not in known
+        and f["id"] not in logged_ids
+        and f["name"].strip().lower() not in logged_names
+    ]
     if not pending:
         log.info("[%s] no pending reels in Drive folder", page.key)
         tg.send_message(cfg.telegram_user_id,

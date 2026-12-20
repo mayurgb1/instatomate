@@ -40,6 +40,8 @@ class Config:
     timezone: str = "Asia/Kolkata"
     dry_run: bool = False
     state_file: str = "state.json"
+    posted_log: str = "posted.txt"
+    drive_cleanup: str = "delete"   # "delete" (free Drive space) or "move" (keep in posted/ folder)
     graph_host: str = "https://graph.facebook.com"
     graph_version: str = "v21.0"
     slot_grace_minutes: int = 90
@@ -111,6 +113,8 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         timezone=raw.get("timezone", "Asia/Kolkata"),
         dry_run=dry,
         state_file=raw.get("state_file", "state.json"),
+        posted_log=raw.get("posted_log", "posted.txt"),
+        drive_cleanup=str(raw.get("drive_cleanup", "delete")).strip().lower(),
         graph_host=raw.get("graph_api_host", "https://graph.facebook.com").rstrip("/"),
         graph_version=raw.get("graph_api_version", "v21.0"),
         slot_grace_minutes=int(raw.get("slot_grace_minutes", 90)),

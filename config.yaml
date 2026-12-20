@@ -4,6 +4,8 @@
 timezone: Asia/Kolkata       # all posting times below are in this timezone
 dry_run: false               # true = send Telegram approvals, never publish (env DRY_RUN overrides)
 state_file: state.json
+posted_log: posted.txt
+drive_cleanup: delete        # "delete" removes posted/skipped videos from Drive; "move" keeps them in subfolders
 caption_model: gemini-3.5-flash-lite
 graph_api_host: https://graph.facebook.com   # Unified Login / System User token (use https://graph.instagram.com for legacy Instagram Login)
 graph_api_version: v21.0

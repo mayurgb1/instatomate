@@ -47,4 +47,6 @@ jobs:
         run: python -m src.poll_job
       - name: Commit state
         if: always()
+        env:
+          FILES: "state.json posted.txt"
         run: bash scripts/commit_state.sh poll

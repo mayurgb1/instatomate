@@ -101,7 +101,8 @@ GOOD = VideoInfo(size=1000, duration=10, width=1080, height=1920, codec="h264",
 def make_cfg(dry=False):
     page = PageConfig(key="page1", name="P1", times=["09:00"], ig_id="ig", token="tok",
                       folder_id="root1")
-    return Config(pages={"page1": page}, dry_run=dry, telegram_user_id=USER, retry_base_delay=0)
+    return Config(pages={"page1": page}, dry_run=dry, telegram_user_id=USER,
+                  retry_base_delay=0, posted_log="", drive_cleanup="move")
 
 
 def cb(uid, data, user=USER):
