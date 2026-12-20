@@ -5,7 +5,7 @@ $ErrorActionPreference = "Stop"
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "Install GitHub CLI first: winget install GitHub.cli" }
 $vals = @{}
 Get-Content $EnvFile | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
-    $k, $v = $_ -split '=', 2; $vals[$k.Trim()] = $v.Trim().Trim('"')
+    $k, $v = $_ -split '=', 2; $vals[$k.Trim().TrimStart([char]0xFEFF)] = $v.Trim().Trim('"')
 }
 if ($vals['GOOGLE_SERVICE_ACCOUNT_FILE']) {
     $vals['GOOGLE_SERVICE_ACCOUNT_JSON'] = Get-Content $vals['GOOGLE_SERVICE_ACCOUNT_FILE'] -Raw
