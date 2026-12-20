@@ -38,9 +38,9 @@
       "name": "2026-12-20_1242.mp4",
       "page": "page1",
       "queued_at": "2026-12-20T07:20:15+00:00",
-      "status": "awaiting_approval",
+      "status": "skipped",
       "txt_id": null,
-      "updated_at": "2026-12-20T07:20:15+00:00"
+      "updated_at": "2026-12-20T07:27:45+00:00"
     },
     "1cprMY3UpUU3d9aK4afzIJLiq37niMTJ-": {
       "attempts": 4,
@@ -62,5 +62,5 @@
     }
   },
   "slots_done": {},
-  "telegram_offset": 131109046
+  "telegram_offset": 131109047
 }
