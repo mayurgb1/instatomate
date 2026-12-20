@@ -152,16 +152,23 @@ def load_posted_log(path: str) -> tuple[set[str], set[str]]:
             if not line or line.startswith("#"):
                 continue
             parts = [p.strip() for p in line.split("|")]
-            if len(parts) >= 4:
-                ids.add(parts[3])
-            if len(parts) >= 5 and parts[4]:
-                names.add(parts[4].lower())
+            if len(parts) >= 5:
+                # legacy: ts | status | page | id | name | link
+                if parts[1] in (POSTED, SKIPPED):
+                    ids.add(parts[3])
+                    if parts[4]:
+                        names.add(parts[4].lower())
+                else:
+                    # current: ts | page | id | name | [link] (status)
+                    ids.add(parts[2])
+                    if parts[3]:
+                        names.add(parts[3].lower())
     return ids, names
 
 
 def append_posted_log(path: str, page: str, file_id: str, name: str,
                       status: str, link: str = "") -> None:
-    """Append one human-readable line to posted.txt (idempotent by file_id)."""
+    """Append one human-readable line to posted.txt with (posted) or (skipped) at the end."""
     if not path:
         return
     ids, _ = load_posted_log(path)
@@ -169,8 +176,9 @@ def append_posted_log(path: str, page: str, file_id: str, name: str,
         return
     if not os.path.exists(path):
         with open(path, "w", encoding="utf-8") as f:
-            f.write("# timestamp | status | page | drive_file_id | filename | permalink\n")
+            f.write("# timestamp | page | drive_file_id | filename | link (status)\n")
     safe_name = name.replace("|", "_").replace("\n", " ").strip()
-    line = f"{_now()} | {status} | {page} | {file_id} | {safe_name} | {link}\n"
+    tail = f"{link} ({status})" if link else f"({status})"
+    line = f"{_now()} | {page} | {file_id} | {safe_name} | {tail}\n"
     with open(path, "a", encoding="utf-8") as f:
         f.write(line)

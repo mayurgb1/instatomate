@@ -82,7 +82,11 @@ def test_posted_txt_dedup_and_idempotency(tmp_path):
     p = str(tmp_path / "posted.txt")
     append_posted_log(p, "page1", "fid1", "My_Reel.mp4", "posted", "https://ig/1")
     append_posted_log(p, "page1", "fid1", "My_Reel.mp4", "posted", "https://ig/1")  # duplicate ignored
+    append_posted_log(p, "page1", "fid2", "Skip_Reel.mp4", "skipped")
     ids, names = load_posted_log(p)
-    assert ids == {"fid1"}
-    assert names == {"my_reel.mp4"}
-    assert len(open(p, encoding="utf-8").read().splitlines()) == 2  # header + 1 entry
+    assert ids == {"fid1", "fid2"}
+    assert names == {"my_reel.mp4", "skip_reel.mp4"}
+    lines = open(p, encoding="utf-8").read().splitlines()
+    assert len(lines) == 3  # header + 2 entries
+    assert lines[1].endswith("(posted)")
+    assert lines[2].endswith("(skipped)")
