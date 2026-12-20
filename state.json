@@ -3,7 +3,7 @@
     "page1": {
       "2026-12-20": {
         "empty_alerted": false,
-        "posts": 2,
+        "posts": 3,
         "prompts": 4
       }
     }
@@ -101,16 +101,19 @@
       "updated_at": "2026-12-19T18:37:00+00:00"
     },
     "1kgDYzYvCuFG-PkqTgMHq5g8xyA6s-SH3": {
-      "attempts": 0,
+      "attempts": 1,
       "caption": "When the grid floods and your math drowns, would you survive the climb? 🌧️\nSurviving endless rain and brutal math in this tense animation story.\nSend this to a friend who wouldn't make it to the top.\n\n#stickmanhorror #rulesanimation #whatifscenario #survivalstory #endlessrain #interactivepov #scaryrules #storyanimation #animation #storytelling #viralreels #storytime",
+      "container_id": "18123488678098148",
+      "media_id": "18234459352328733",
       "message_id": 54,
       "name": "2026-12-20_2141.mp4",
       "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhLUW3bsu1G/",
       "queued_at": "2026-12-20T16:19:18+00:00",
       "queued_day": "2026-12-20",
-      "status": "awaiting_approval",
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-20T16:19:18+00:00"
+      "updated_at": "2026-12-20T16:21:44+00:00"
     },
     "1ue8xcxTIk26lY7pCRIC5vuONC2FOJch7": {
       "attempts": 3,
@@ -130,7 +133,9 @@
     }
   },
   "ready_h264": [
-    "1JV-_WzCUqJJq_t4ePed4C5BHrW79bAcd"
+    "1JV-_WzCUqJJq_t4ePed4C5BHrW79bAcd",
+    "1Gdm0aUtBUQq3PqK0prt6WKRO_eV7Co0e",
+    "1seBWvnAZZoP84NYKWGYMhDEEWylbZq1V"
   ],
   "slots_done": {
     "page1": [
@@ -139,5 +144,5 @@
       "2026-12-20 19:15"
     ]
   },
-  "telegram_offset": 131109061
+  "telegram_offset": 131109062
 }
