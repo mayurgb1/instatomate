@@ -9,7 +9,7 @@
       "2026-12-21": {
         "empty_alerted": true,
         "posts": 2,
-        "prompts": 3
+        "prompts": 4
       }
     }
   },
@@ -101,6 +101,18 @@
       "status": "skipped",
       "txt_id": null,
       "updated_at": "2026-12-20T07:27:45+00:00"
+    },
+    "1ay4o_nCGpOh8hVWrduogD8i3xa9UAvIE": {
+      "attempts": 0,
+      "caption": "Part 3 | The power grid just died and your boiler needs a car battery. Would you survive this?\n\nInteractive survival horror animation following strict apartment rules.\n\nSend this to someone who wouldn't last a single day in the dark.\n\n#stickmananimation #horrorrules #whatwouldyoudo #survivalstories #scarystorytime #povhorror #animation #storytime #viralanimation #animationart #creepyanimation #digitalart",
+      "message_id": 69,
+      "name": "2026-12-21_1834.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-21T13:31:00+00:00",
+      "queued_day": "2026-12-21",
+      "status": "awaiting_approval",
+      "txt_id": null,
+      "updated_at": "2026-12-21T13:31:00+00:00"
     },
     "1cprMY3UpUU3d9aK4afzIJLiq37niMTJ-": {
       "attempts": 4,
@@ -199,7 +211,8 @@
       "2026-12-21 12:00",
       "2026-12-21 17:30",
       "2026-12-21 17:40",
-      "2026-12-21 17:45"
+      "2026-12-21 17:45",
+      "2026-12-21 19:00"
     ]
   },
   "telegram_offset": 131109067
