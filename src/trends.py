@@ -351,6 +351,29 @@ def append_links_file(path: str, reels: list[dict]) -> int:
     return len(new)
 
 
+def merge_today_favourites(data: dict, reels: list[dict], now_local: datetime) -> list[str]:
+    """Keep only today's reel links (local day), merged across runs, ranked best-first.
+
+    State lives in data["favourites"] = {"day": "YYYY-MM-DD", "scores": {url: rank_score}}.
+    A new day starts a fresh list.
+    """
+    day = now_local.date().isoformat()
+    fav = data.get("favourites") or {}
+    if fav.get("day") != day:
+        fav = {"day": day, "scores": {}}
+    scores: dict[str, float] = fav.setdefault("scores", {})
+    for it in reels:
+        url = (it.get("permalink") or "").strip()
+        if "instagram.com/" not in url:
+            continue
+        key = url.split("?")[0].rstrip("/") + "/"
+        s = float(it.get("rank_score", it.get("score", 0)) or 0)
+        if s > scores.get(key, -1.0):
+            scores[key] = round(s, 3)
+    data["favourites"] = fav
+    return [u for u, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)]
+
+
 def load_trends(path: str = TRENDS_FILE) -> dict:
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -497,15 +520,16 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     try:
         drive_name = (tcfg.get("drive_links_file") or "").strip()
         file_id = os.environ.get("LINKS_FILE_ID", "").strip()
-        links = [it["permalink"] for it in result["top"] if "instagram.com/" in (it.get("permalink") or "")]
-        if (drive_name or file_id) and links and cfg.google_sa_info:
+        ranked_links = merge_today_favourites(data, result["top"], now.astimezone(ZoneInfo(cfg.timezone)))
+        if (drive_name or file_id) and ranked_links and cfg.google_sa_info:
             from .drive import DriveClient
             drive = DriveClient(cfg.google_sa_info)
             if not file_id:
                 file_id = drive.find_file(drive_name)
             if file_id:
-                n = drive.append_lines(file_id, links)
-                log.info("appended %d link(s) to Drive file '%s'", n, drive_name or file_id)
+                drive.write_text(file_id, "\n".join(ranked_links) + "\n")
+                log.info("wrote %d ranked link(s) for today to Drive file '%s'",
+                         len(ranked_links), drive_name or file_id)
             else:
                 notes.append(f"Could not find Drive file '{esc(drive_name)}' – share it with the bot's "
                              "service account (or put it inside the reels folder).")

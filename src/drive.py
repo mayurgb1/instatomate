@@ -112,6 +112,12 @@ class DriveClient:
         files = self._list(q)
         return files[0]["id"] if files else None
 
+    def write_text(self, file_id: str, text: str) -> None:
+        """Overwrite a Drive text file's content."""
+        from googleapiclient.http import MediaIoBaseUpload
+        media = MediaIoBaseUpload(io.BytesIO(text.encode("utf-8")), mimetype="text/plain")
+        self.svc.files().update(fileId=file_id, media_body=media, supportsAllDrives=True).execute()
+
     def append_lines(self, file_id: str, lines: list[str]) -> int:
         """Append lines to a Drive text file, skipping ones already in it. Returns count added."""
         from googleapiclient.http import MediaIoBaseUpload

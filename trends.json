@@ -609,5 +609,30 @@
     "17990663375891894": "2026-12-21T11:27:39+00:00",
     "18491874352118434": "2026-12-21T11:27:39+00:00"
   },
-  "unseen_remaining": 1110
+  "unseen_remaining": 1110,
+  "favourites": {
+    "day": "2026-12-21",
+    "scores": {
+      "https://www.instagram.com/reel/DhLu11Hh7XS/": 1702.725,
+      "https://www.instagram.com/reel/DhLt4zku_Tv/": 302.168,
+      "https://www.instagram.com/reel/DhLYbN9IcoP/": 204.475,
+      "https://www.instagram.com/reel/DhLZFW9Bo_y/": 115.752,
+      "https://www.instagram.com/reel/DhL2ItpR1oC/": 63.885,
+      "https://www.instagram.com/reel/DhEH0v3iK2N/": 11.493,
+      "https://www.instagram.com/reel/DgsHHCWiosU/": 9.183,
+      "https://www.instagram.com/reel/DhLmw9_BkhT/": 7.722,
+      "https://www.instagram.com/reel/DhDnmmltK-J/": 7.264,
+      "https://www.instagram.com/reel/DhL0gLRhawc/": 6.781,
+      "https://www.instagram.com/reel/DhLvLTIho8o/": 156.585,
+      "https://www.instagram.com/reel/DhLuF3QupIA/": 51.756,
+      "https://www.instagram.com/reel/DhNSd_eBMwf/": 39.675,
+      "https://www.instagram.com/reel/Dg8QO70h_Yz/": 6.388,
+      "https://www.instagram.com/reel/DhLi-DDhh5V/": 6.242,
+      "https://www.instagram.com/reel/Dg3UDrrtw3e/": 6.154,
+      "https://www.instagram.com/reel/DgyUqi1iQaw/": 5.636,
+      "https://www.instagram.com/reel/DgwzmK2RRCL/": 5.118,
+      "https://www.instagram.com/reel/DhF61s_pAuJ/": 4.661,
+      "https://www.instagram.com/reel/DhLj_lyhPem/": 3.885
+    }
+  }
 }

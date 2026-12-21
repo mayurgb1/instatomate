@@ -169,16 +169,8 @@ def test_links_appended_to_drive_favourites(tmp_path, monkeypatch):
             searched.append(name)
             return "fav123"
 
-        def read_text(self, file_id):
-            return remote["text"].strip()
-
-        def append_lines(self, file_id, lines):
-            n = 0
-            for ln in lines:
-                if ln not in remote["text"]:
-                    remote["text"] += ln + "\n"
-                    n += 1
-            return n
+        def write_text(self, file_id, text):
+            remote["text"] = text
 
     monkeypatch.setattr(drive_mod, "DriveClient", FakeDrive)
     monkeypatch.delenv("LINKS_FILE_ID", raising=False)
@@ -197,10 +189,27 @@ def test_links_appended_to_drive_favourites(tmp_path, monkeypatch):
                  trends={"seed_hashtags": [], "competitors": ["rival"], "top_n": 5,
                          "links_file": str(tmp_path / "links.txt"),
                          "drive_links_file": "favourite reels.txt"})
-    run_trends(cfg, ReelIG(), FakeTG(), NOW, {})
+    # Yesterday's leftovers in state are dropped; file is overwritten with today's links only
+    data = {"favourites": {"day": "2000-01-01", "scores": {"https://www.instagram.com/reel/OLD/": 99}}}
+    run_trends(cfg, ReelIG(), FakeTG(), NOW, data)
     assert searched == ["favourite reels.txt"]
-    assert remote["text"].splitlines() == ["https://www.instagram.com/reel/MINE/",
-                                           "https://www.instagram.com/reel/NEW/"]
+    assert remote["text"].splitlines() == ["https://www.instagram.com/reel/NEW/"]
+
+
+def test_merge_today_favourites_ranked_and_merged():
+    from src.trends import merge_today_favourites
+    now = datetime(2026, 12, 21, 17, 0)
+    data = {}
+    merge_today_favourites(data, [{"permalink": "https://www.instagram.com/reel/A/", "rank_score": 5}], now)
+    out = merge_today_favourites(data, [
+        {"permalink": "https://www.instagram.com/reel/B/?igsh=x", "rank_score": 9},
+        {"permalink": "https://www.instagram.com/reel/A/", "rank_score": 3},
+    ], now)
+    assert out == ["https://www.instagram.com/reel/B/", "https://www.instagram.com/reel/A/"]
+    # Next day starts fresh
+    out2 = merge_today_favourites(data, [{"permalink": "https://www.instagram.com/reel/C/", "rank_score": 1}],
+                                  datetime(2026, 12, 22, 8, 0))
+    assert out2 == ["https://www.instagram.com/reel/C/"]
 
 
 def test_drive_append_lines_dedupes():
