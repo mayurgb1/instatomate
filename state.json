@@ -9,7 +9,7 @@
       "2026-12-21": {
         "empty_alerted": true,
         "posts": 3,
-        "prompts": 4
+        "prompts": 5
       }
     }
   },
@@ -118,6 +118,18 @@
       "txt_id": null,
       "updated_at": "2026-12-21T13:43:00+00:00"
     },
+    "1c31avWFwOLD8f5z7kV2ccH--fx3HLKxt": {
+      "attempts": 0,
+      "caption": "Part 3\n| The entity found the security cameras... what are you doing next? 😨\nAn interactive scary POV story where every survival choice matters.\nVote A or B in the comments: Are you blinding the TV or pulling Zoe away?\n\n#stickmananimation #horrorrules #whatwouldyoudo #scarystorytime #interactivestory #creepyanimation #survivalstories #animatedstories #animation #storytime #viralanimation #explorepage",
+      "message_id": 73,
+      "name": "2026-12-21_1838.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-21T14:46:07+00:00",
+      "queued_day": "2026-12-21",
+      "status": "awaiting_approval",
+      "txt_id": null,
+      "updated_at": "2026-12-21T14:46:07+00:00"
+    },
     "1cprMY3UpUU3d9aK4afzIJLiq37niMTJ-": {
       "attempts": 4,
       "caption": "It's 2 A.M. Mom calls… but her location says she's been HOME since 9:04 PM. 📍\nSo who's standing in the rain next to the BRIDGE OUT sign? 🌧️🚧\n\nWhat would you do? 👇\nA) Keep driving\nB) Stop the car\n\n🎥 Credit: @stickmotion.anim\n\n#interactivestory #youdecide #whatwouldyoudo #animation #storytime #horrorstory #pov #mystery #scarystories #creepy #3danimation #reels",
@@ -219,7 +231,8 @@
       "2026-12-21 17:30",
       "2026-12-21 17:40",
       "2026-12-21 17:45",
-      "2026-12-21 19:00"
+      "2026-12-21 19:00",
+      "2026-12-21 20:15"
     ]
   },
   "telegram_offset": 131109068
