@@ -8,7 +8,7 @@
       },
       "2026-12-21": {
         "empty_alerted": true,
-        "posts": 1,
+        "posts": 2,
         "prompts": 3
       }
     }
@@ -136,16 +136,20 @@
       "updated_at": "2026-12-20T16:21:44+00:00"
     },
     "1lxFwZlWQeAnzXoHYCnpEaVFOIdk4kg4p": {
-      "attempts": 0,
-      "caption": "How does a simple wooden frame and four propellers turn into a flying machine? 🚁\n\nStep-by-step breakdown of how a drone's brain, motors, and gyroscope actually work.\n\nSend this to someone who loves building things!\n\n#droneengineering #howdroneswork #stemanimation #techbreakdown #quadcopter #engineeringexplained #educationalanimation #sciencetok #animation #viralreels #reels #explorepage",
+      "attempts": 1,
+      "caption": "Could you actually build your own drone from scratch, or would it just crash and burn instantly?\nBuilding a 4-propeller quadcopter drone using motors, an ESC speed controller, a gyroscope brain, and GPS tracking.\nDrop a comment: Would you trust your own homemade drone on its first flight?\n\n#stickmananimation #horrorrules #whatwouldyoudo #scarystorytime #animatedstories #animationart #creepyanimation #survivalstories #animation #reels #viralreels #explorepage",
+      "container_id": "18123607121098148",
+      "media_id": "18098335847498400",
       "message_id": 66,
       "name": "Drone.mp4",
       "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhNdgPnpw_-/",
       "queued_at": "2026-12-21T12:16:15+00:00",
       "queued_day": "2026-12-21",
-      "status": "awaiting_approval",
+      "rewrite_count": 1,
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-21T12:16:15+00:00"
+      "updated_at": "2026-12-21T12:19:19+00:00"
     },
     "1slUYonRnun-XQnxAAQMOI1D9AqHlxtLq": {
       "attempts": 1,
@@ -198,5 +202,5 @@
       "2026-12-21 17:45"
     ]
   },
-  "telegram_offset": 131109065
+  "telegram_offset": 131109067
 }
