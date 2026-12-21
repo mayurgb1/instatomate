@@ -7,7 +7,7 @@
         "prompts": 4
       },
       "2026-12-21": {
-        "empty_alerted": false,
+        "empty_alerted": true,
         "posts": 1,
         "prompts": 2
       }
@@ -50,14 +50,15 @@
     "1FLeYkOy5GTkZ-qiG5DW-Snzhspust3H5": {
       "attempts": 0,
       "caption": "How does a simple spinning board actually become a flying drone?\n\nStep-by-step 3D breakdown of how quadcopters work, use gyroscopes, and stay stable in mid-air.\n\nSend this to someone who loves how things work!\n\n#droneengineering #howdroneswork #quadcopterbuild #dronephysics #3danimation #techexplained #scienceanimation #engineering #drone #animation #viralreels #explorepage",
+      "last_reminder_at": "2026-12-21T11:52:26+00:00",
       "message_id": 61,
       "name": "AQPQY-Q9TwlpfX3iwpNeWuhdM4PhXbhbiMl3dXl4jshzeER5XHlmA2VFDp0P5FGC0LsnRyKtMec02Q6Dp4tb4UdICp0JWs7FgOQQizI.mp4",
       "page": "page1",
       "queued_at": "2026-12-21T11:45:49+00:00",
       "queued_day": "2026-12-21",
-      "status": "awaiting_approval",
+      "status": "skipped",
       "txt_id": null,
-      "updated_at": "2026-12-21T11:45:49+00:00"
+      "updated_at": "2026-12-21T11:54:16+00:00"
     },
     "1JV-_WzCUqJJq_t4ePed4C5BHrW79bAcd": {
       "attempts": 1,
@@ -178,5 +179,5 @@
       "2026-12-21 17:00"
     ]
   },
-  "telegram_offset": 131109063
+  "telegram_offset": 131109065
 }
