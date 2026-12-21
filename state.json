@@ -13,7 +13,9 @@
       }
     }
   },
-  "flagged_duplicates": [],
+  "flagged_duplicates": [
+    "1wOv7v8EbCtFiz1dtWX9EEy80T956awan"
+  ],
   "items": {
     "1CYQU2xCYiIEpNQbEF6J6LPgK2cMCNnly": {
       "attempts": 1,
@@ -179,7 +181,8 @@
       "2026-12-21 17:00",
       "2026-12-21 02:00",
       "2026-12-21 12:00",
-      "2026-12-21 17:30"
+      "2026-12-21 17:30",
+      "2026-12-21 17:40"
     ]
   },
   "telegram_offset": 131109065
