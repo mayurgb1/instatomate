@@ -238,14 +238,32 @@ def test_drive_append_lines_dedupes():
     assert sent["body"] == "https://www.instagram.com/reel/A/\nhttps://www.instagram.com/reel/B/\n"
 
 
-def test_trends_main_skips_when_favourites_has_links(monkeypatch):
+def test_trends_main_skips_when_ran_today_and_favourites_has_links(monkeypatch):
     import src.trends as tr
+    from zoneinfo import ZoneInfo
+    today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
     cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
                  telegram_token="x", google_sa_info={"type": "service_account"},
                  trends={"drive_links_file": "Favourite Reels.txt"})
     monkeypatch.setattr(tr, "load_config", lambda: cfg)
+    monkeypatch.setattr(tr, "load_trends", lambda: {"favourites": {"day": today, "scores": {}}})
     monkeypatch.setattr(tr, "favourites_link_count", lambda c: 7)
     ran = []
     monkeypatch.setattr(tr, "run_trends", lambda *a, **k: ran.append(1) or {})
     monkeypatch.delenv("TRENDS_FORCE", raising=False)
     assert tr.main() == 0 and ran == []
+
+
+def test_trends_main_runs_on_new_day_even_if_favourites_has_links(monkeypatch):
+    import src.trends as tr
+    cfg = Config(pages={"page1": PageConfig("page1", "P", [], ig_id="1", token="t")}, telegram_user_id=1,
+                 telegram_token="x", google_sa_info={"type": "service_account"},
+                 trends={"drive_links_file": "Favourite Reels.txt"})
+    monkeypatch.setattr(tr, "load_config", lambda: cfg)
+    monkeypatch.setattr(tr, "load_trends", lambda: {"favourites": {"day": "2000-01-01", "scores": {}}})
+    monkeypatch.setattr(tr, "favourites_link_count", lambda c: 20)
+    monkeypatch.setattr(tr, "save_trends", lambda d: None)
+    ran = []
+    monkeypatch.setattr(tr, "run_trends", lambda *a, **k: ran.append(1) or {})
+    monkeypatch.delenv("TRENDS_FORCE", raising=False)
+    assert tr.main() == 0 and ran == [1]

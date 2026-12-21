@@ -1,8 +1,8 @@
 name: trends
 
 on:
-  # Started daily at 06:00 IST by cron-job.org: runs ONLY if Favourite Reels.txt is empty.
-  # Dashboard "Scan Now" sends force=true to always run.
+  # Started daily at 06:00 IST by cron-job.org: always runs once on a new day,
+  # or anytime Favourite Reels.txt is empty. Dashboard "Scan Now" sends force=true.
   workflow_dispatch:
     inputs:
       force:

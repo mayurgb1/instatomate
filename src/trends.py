@@ -615,20 +615,24 @@ def main() -> int:
     if not cfg.trends.get("enabled", True):
         log.info("trends disabled in config.yaml")
         return 0
-    # Scheduled runs only fire when Favourite Reels.txt is empty; dashboard/manual runs pass TRENDS_FORCE.
+    data = load_trends()
+    now_utc = datetime.now(timezone.utc)
+    today_local = now_utc.astimezone(ZoneInfo(cfg.timezone)).date().isoformat()
+    last_fav_day = (data.get("favourites") or {}).get("day")
+    # Run when: forced (dashboard/manual), OR first run of a new day (daily 6 AM), OR file is empty.
     force = os.environ.get("TRENDS_FORCE", "").lower() in ("1", "true", "yes")
-    if not force:
+    if not force and last_fav_day == today_local:
         n = favourites_link_count(cfg)
         if n:
-            log.info("Favourite Reels file still has %d link(s) – skipping Trend Radar (use dashboard to force)", n)
+            log.info("Already ran today (%s) and Favourite Reels file still has %d link(s) – skipping Trend Radar",
+                     today_local, n)
             return 0
     from .instagram import InstagramClient
     page = cfg.pages[cfg.trends.get("page", next(iter(cfg.pages)))]
     page.require("ig_id", "token")
     ig = InstagramClient(page.ig_id, page.token, cfg.graph_version, host=cfg.graph_host)
     tg = TelegramClient(cfg.telegram_token)
-    data = load_trends()
-    data = run_trends(cfg, ig, tg, datetime.now(timezone.utc), data)
+    data = run_trends(cfg, ig, tg, now_utc, data)
     save_trends(data)
     return 0
 
