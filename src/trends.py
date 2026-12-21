@@ -520,12 +520,17 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     try:
         drive_name = (tcfg.get("drive_links_file") or "").strip()
         file_id = os.environ.get("LINKS_FILE_ID", "").strip()
-        ranked_links = merge_today_favourites(data, result["top"], now.astimezone(ZoneInfo(cfg.timezone)))
-        if (drive_name or file_id) and ranked_links and cfg.google_sa_info:
+        drive = None
+        if (drive_name or file_id) and cfg.google_sa_info:
             from .drive import DriveClient
             drive = DriveClient(cfg.google_sa_info)
             if not file_id:
                 file_id = drive.find_file(drive_name)
+            # File emptied (links used up) -> start a fresh ranked list, don't re-add old ones
+            if file_id and not drive.read_text(file_id).strip():
+                data.pop("favourites", None)
+        ranked_links = merge_today_favourites(data, result["top"], now.astimezone(ZoneInfo(cfg.timezone)))
+        if drive and ranked_links:
             if file_id:
                 drive.write_text(file_id, "\n".join(ranked_links) + "\n")
                 log.info("wrote %d ranked link(s) for today to Drive file '%s'",
@@ -585,6 +590,24 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     return data
 
 
+def favourites_link_count(cfg: Config) -> int | None:
+    """Number of reel links currently in the Drive favourites file (None if it can't be read)."""
+    name = (cfg.trends.get("drive_links_file") or "").strip()
+    file_id = os.environ.get("LINKS_FILE_ID", "").strip()
+    if not (name or file_id) or not cfg.google_sa_info:
+        return None
+    try:
+        from .drive import DriveClient
+        drive = DriveClient(cfg.google_sa_info)
+        file_id = file_id or drive.find_file(name)
+        if not file_id:
+            return None
+        return sum(1 for ln in drive.read_text(file_id).splitlines() if "instagram.com/" in ln)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("could not read favourites file: %s", exc)
+        return None
+
+
 def main() -> int:
     setup_logging()
     cfg = load_config()
@@ -592,6 +615,13 @@ def main() -> int:
     if not cfg.trends.get("enabled", True):
         log.info("trends disabled in config.yaml")
         return 0
+    # Scheduled runs only fire when Favourite Reels.txt is empty; dashboard/manual runs pass TRENDS_FORCE.
+    force = os.environ.get("TRENDS_FORCE", "").lower() in ("1", "true", "yes")
+    if not force:
+        n = favourites_link_count(cfg)
+        if n:
+            log.info("Favourite Reels file still has %d link(s) – skipping Trend Radar (use dashboard to force)", n)
+            return 0
     from .instagram import InstagramClient
     page = cfg.pages[cfg.trends.get("page", next(iter(cfg.pages)))]
     page.require("ig_id", "token")

@@ -76,17 +76,17 @@ def test_today_first_then_older_reel_then_once_a_day_empty_and_radar():
     assert state.get("old1")["status"] == AWAITING
     assert "(older reel)" in tg.sent[-1][0]
 
-    # Mark old1 skipped -> queue empty: alerts ONCE + auto-fires Trend Radar ONCE
+    # Mark old1 skipped -> queue empty: simple alert ONCE, Trend Radar is NOT fired
     state.mark("old1", SKIPPED)
     assert not queue_one(cfg, state, tg, drive, cfg.pages["page1"], now=now_ist,
                          on_empty_trends=lambda: radar_calls.append(1))
-    assert len(radar_calls) == 1 and "queue empty" in tg.sent[-1][0]
+    assert len(radar_calls) == 0 and "no reels left in Drive" in tg.sent[-1][0]
 
     # Second empty check same day -> silent (no duplicate empty alert or radar spam)
     sent_before = len(tg.sent)
     assert not queue_one(cfg, state, tg, drive, cfg.pages["page1"], now=now_ist,
                          on_empty_trends=lambda: radar_calls.append(1))
-    assert len(tg.sent) == sent_before and len(radar_calls) == 1
+    assert len(tg.sent) == sent_before and len(radar_calls) == 0
 
 
 def test_duplicate_skipped_filename_flagged_not_asked_again():

@@ -146,6 +146,14 @@ def test_rewrite_caption_updates_state_and_keeps_buttons(env, monkeypatch):
     assert tg.edits and isinstance(tg.edits[-1], tuple) and tg.edits[-1][1] is not None
 
 
+def test_two_rewrite_taps_in_one_batch_both_count(env, monkeypatch):
+    ctx, tg, drive, ig = env([cb(1, "rewrite:page1:f1"), cb(2, "rewrite:page1:f1")])
+    ctx.cfg.gemini_api_key = "fake-key"
+    monkeypatch.setattr("src.caption.generate_caption", lambda p, k, **kw: f"Hook {kw.get('angle')}\n\n#stickman")
+    process_updates(ctx)
+    assert ctx.state.get("f1")["rewrite_count"] == 2
+
+
 def test_unauthorized_user_ignored(env):
     ctx, tg, drive, ig = env([cb(1, "post:page1:f1", user=999)])
     process_updates(ctx)

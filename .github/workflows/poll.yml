@@ -20,7 +20,7 @@ concurrency:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,10 +31,20 @@ jobs:
       - name: Check if any reel is pending approval or in alert window
         id: pending
         run: |
-          python -c "import json,os; items=json.load(open('state.json')).get('items',{}) if os.path.exists('state.json') else {}; active=any(v.get('status') in ('awaiting_approval','failed','publishing','uncertain') or (v.get('status')=='posted' and v.get('auto_posted_at') and not v.get('autopost_alerts_done')) for v in items.values()); print('has_pending=' + str(active).lower())" >> "$GITHUB_OUTPUT"
+          python -c "from src.state import State; from src.poll_job import has_active; print('has_pending=' + str(has_active(State.load('state.json'))).lower())" >> "$GITHUB_OUTPUT"
       - name: Install ffprobe (only when a reel is pending)
         if: steps.pending.outputs.has_pending == 'true'
-        run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+        run: |
+          if ! command -v ffprobe >/dev/null; then
+            # Static build downloads in seconds (apt-get update once took 6 min and made the bot deaf)
+            if curl -fsSL --max-time 90 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz; then
+              mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
+              sudo install -m 755 /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/
+            else
+              sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+            fi
+          fi
+          ffprobe -version | head -n1
       - name: Process Telegram taps
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -50,7 +60,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
-          LISTEN_SECONDS: "240"   # stay online ~4 min per run -> taps answered in ~1s
+          LISTEN_SECONDS: "2820"  # stay online ~47 min: whole 30-min approval window + 15-min alerts -> taps answered in ~1s
         run: python -m src.poll_job
       - name: Commit state
         if: always()

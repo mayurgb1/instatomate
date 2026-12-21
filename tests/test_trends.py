@@ -169,6 +169,9 @@ def test_links_appended_to_drive_favourites(tmp_path, monkeypatch):
             searched.append(name)
             return "fav123"
 
+        def read_text(self, file_id):
+            return remote["text"]
+
         def write_text(self, file_id, text):
             remote["text"] = text
 
@@ -233,3 +236,16 @@ def test_drive_append_lines_dedupes():
     n = d.append_lines("x", ["https://www.instagram.com/reel/A/?igsh=1", "https://www.instagram.com/reel/B/"])
     assert n == 1
     assert sent["body"] == "https://www.instagram.com/reel/A/\nhttps://www.instagram.com/reel/B/\n"
+
+
+def test_trends_main_skips_when_favourites_has_links(monkeypatch):
+    import src.trends as tr
+    cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
+                 telegram_token="x", google_sa_info={"type": "service_account"},
+                 trends={"drive_links_file": "Favourite Reels.txt"})
+    monkeypatch.setattr(tr, "load_config", lambda: cfg)
+    monkeypatch.setattr(tr, "favourites_link_count", lambda c: 7)
+    ran = []
+    monkeypatch.setattr(tr, "run_trends", lambda *a, **k: ran.append(1) or {})
+    monkeypatch.delenv("TRENDS_FORCE", raising=False)
+    assert tr.main() == 0 and ran == []

@@ -1,8 +1,14 @@
 name: trends
 
 on:
-  # Started daily at 06:00 IST by cron-job.org (GitHub's own timer was hours late and caused duplicate runs)
+  # Started daily at 06:00 IST by cron-job.org: runs ONLY if Favourite Reels.txt is empty.
+  # Dashboard "Scan Now" sends force=true to always run.
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even if Favourite Reels.txt still has links"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +39,7 @@ jobs:
           IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
           IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRENDS_FORCE: ${{ inputs.force && 'true' || '' }}
         run: python -m src.trends
       - name: Commit trends
         if: always()

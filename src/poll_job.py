@@ -223,10 +223,12 @@ def handle_update(upd: dict, ctx: Context) -> str:
         return "bad_callback"
     action, page_key, file_id = parsed
 
-    if (action, file_id) in ctx.seen:
+    # Post/Skip: one tap per reel. Rewrite: every tap counts (up to max_rewrites).
+    seen_key = ("rewrite", cb.get("id")) if action == "rewrite" else (action, file_id)
+    if seen_key in ctx.seen:
         ctx.telegram.answer_callback(cb["id"], "Already handled")
         return "duplicate"
-    ctx.seen.add((action, file_id))
+    ctx.seen.add(seen_key)
 
     item = ctx.state.get(file_id)
     page = ctx.cfg.pages.get(page_key)
@@ -244,10 +246,14 @@ def handle_update(upd: dict, ctx: Context) -> str:
 def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: dict) -> str:
     if item["status"] in TERMINAL:
         ctx.telegram.answer_callback(cb["id"], f"Already {item['status']}")
+        ctx.notify(f"ℹ️ Can't rewrite caption: <code>{esc(item['name'])}</code> is already "
+                   f"<b>{esc(item['status'])}</b>.")
         return "duplicate"
     count = int(item.get("rewrite_count", 0))
     if count >= ctx.cfg.max_rewrites:
         ctx.telegram.answer_callback(cb["id"], f"Max {ctx.cfg.max_rewrites} rewrites reached")
+        ctx.notify(f"ℹ️ Max {ctx.cfg.max_rewrites} caption rewrites reached for "
+                   f"<code>{esc(item['name'])}</code>. Tap ✅ Post or ❌ Skip.")
         return "max_rewrites"
     if not ctx.cfg.gemini_api_key:
         ctx.telegram.answer_callback(cb["id"], "Add GEMINI_API_KEY first")
@@ -258,6 +264,8 @@ def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item:
 
     angle = ANGLE_ORDER[count % len(ANGLE_ORDER)]
     ctx.telegram.answer_callback(cb["id"], f"Rewriting ({angle}, {count + 1}/{ctx.cfg.max_rewrites})…")
+    ctx.notify(f"✍️ Rewriting caption for <code>{esc(item['name'])}</code> "
+               f"({count + 1}/{ctx.cfg.max_rewrites})… the card will update in ~30s.")
     credit = (item.get("permission") or {}).get("creator", "")
     try:
         tc = trend_context(ctx.cfg)
@@ -712,6 +720,23 @@ def queue_now(ctx: Context) -> str:
     return "queued"
 
 
+def has_active(state: State, now: datetime | None = None) -> bool:
+    """True while a reel is awaiting a tap, in its post-alert window, or failed in the last 30 min
+    (failure cards carry Retry/Skip buttons). Old stuck items don't keep the listener alive."""
+    now = now or datetime.now(timezone.utc)
+    for it in state.items.values():
+        st = it.get("status")
+        if st == AWAITING:
+            return True
+        if st == POSTED and it.get("auto_posted_at") and not it.get("autopost_alerts_done"):
+            return True
+        if st in (FAILED, UNCERTAIN):
+            upd = _parse_iso(it.get("updated_at"))
+            if upd and (now - upd) <= timedelta(minutes=30):
+                return True
+    return False
+
+
 def has_pending(state: State) -> bool:
     """True if any reel is awaiting a tap OR in its 15-min post-approval alert window."""
     for it in state.items.values():
@@ -733,17 +758,18 @@ def main() -> int:
         ig_factory=lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host),
         save=lambda: state.save(cfg.state_file),
     )
-    pending_start = has_pending(state)
-    log.info("poll run (dry_run=%s, offset=%d, pending=%s)", cfg.dry_run, state.offset, pending_start)
+    pending_start = has_active(state)
+    log.info("poll run (dry_run=%s, offset=%d, active=%s)", cfg.dry_run, state.offset, pending_start)
+    # Stay online for the whole approval window (30 min + auto-post alerts) so taps answer in ~1s
     listen = int(os.environ.get("LISTEN_SECONDS", "0") or 0)
     deadline = time.monotonic() + listen
     try:
         process_updates(ctx)
         tick_timers(ctx)
-        if not pending_start or not has_pending(state):
+        if not pending_start or not has_active(state):
             log.info("no active pending reels or alerts – exiting immediately")
             return 0
-        while time.monotonic() < deadline and has_pending(state):
+        while time.monotonic() < deadline and has_active(state):
             ctx.seen.clear()
             try:
                 process_updates(ctx, long_poll=min(25, max(1, int(deadline - time.monotonic()))))
@@ -751,7 +777,7 @@ def main() -> int:
                 log.warning("long poll error: %s", exc)
                 time.sleep(3)
             tick_timers(ctx)
-        if not has_pending(state):
+        if not has_active(state):
             log.info("all pending reels & alerts handled – exiting immediately")
     finally:
         state.save(cfg.state_file)

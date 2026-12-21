@@ -148,14 +148,10 @@ def queue_one(
         if force or not state.empty_alerted_today(page.key, day_str):
             tg.send_message(
                 cfg.telegram_user_id,
-                f"📭 <b>{esc(page.name)}</b>: queue empty – no pending reels left in Drive.\n"
-                "Firing Trend Radar to find fresh trending reels…",
+                f"📭 <b>{esc(page.name)}</b>: no reels left in Drive to post.\n"
+                "Add more reels to the Drive folder and the next slot will pick them up.",
             )
             state.mark_empty_alerted(page.key, day_str)
-            if on_empty_trends is not None:
-                on_empty_trends()
-            else:
-                _fire_trends_on_empty(cfg, tg)
         return False
 
     # Prefer today's new uploads first; fall back to earlier leftovers marked "(older reel)"

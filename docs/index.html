@@ -343,7 +343,7 @@
         <div class="row">
           <span class="badge b-info" id="pbDate">–</span>
           <button class="sm" onclick="copyHashtags()">📋 Copy Hashtags</button>
-          <button class="sm primary" onclick="triggerWorkflow('trends.yml')">🔥 Scan Now</button>
+          <button class="sm primary" onclick="triggerWorkflow('trends.yml', {force: true})">🔥 Scan Now</button>
         </div>
       </h2>
       <div id="playbookBox" class="muted">Loading trends…</div>
@@ -408,7 +408,7 @@ const API = `https://api.github.com/repos/${REPO}`;
 const BOT_DEFS = [
   { key: "queue",  file: "queue.yml",  title: "🎬 Reel Picker",            short: "Reel Picker",     desc: "Picks next reel from Drive & sends to Telegram", runInputs: { force: true } },
   { key: "poll",   file: "poll.yml",   title: "📲 Telegram & Auto-Poster", short: "Auto-Poster",     desc: "Listens for your tap & publishes to Instagram",  runInputs: {} },
-  { key: "trends", file: "trends.yml", title: "🔥 Viral Trend Finder",     short: "Trend Finder",    desc: "Scans creators & saves links to Favourite Reels", runInputs: {} },
+  { key: "trends", file: "trends.yml", title: "🔥 Viral Trend Finder",     short: "Trend Finder",    desc: "Runs when Favourite Reels is empty (Run Now = always)", runInputs: { force: true } },
 ];
 
 const WORKFLOW_NAMES = {
