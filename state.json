@@ -13,7 +13,7 @@
       },
       "2026-12-22": {
         "empty_alerted": false,
-        "posts": 0,
+        "posts": 1,
         "prompts": 1
       }
     }
@@ -68,16 +68,23 @@
       "updated_at": "2026-12-21T11:54:16+00:00"
     },
     "1GFkCQgdHYVcbiSPZE2xOz21xXC0goo-k": {
-      "attempts": 0,
+      "attempts": 1,
+      "auto_posted_at": "2026-12-21T21:53:44+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
       "caption": "Looks like a normal sandbox, until you lift the lid and find... 🕳️\nHow to survive a drone thermal scan using a secret sandbox bunker POV.\nSend this to a friend who would survive the apocalypse.\n\n#secretsandboxbunker #sandboxsecretbase #whatwouldyoudo #survivalstories #scarystorytime #povhorror #scaryshorts #animatedstories #animation #storytime #viralanimation #explorepage",
+      "container_id": "18123683117098148",
+      "last_autopost_alert_at": "2026-12-21T22:06:22+00:00",
+      "media_id": "17901825480412426",
       "message_id": 76,
       "name": "2026-12-21_1839.mp4",
       "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhOfQFbh5HD/",
       "queued_at": "2026-12-21T20:31:03+00:00",
       "queued_day": "2026-12-22",
-      "status": "awaiting_approval",
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-21T20:31:03+00:00"
+      "updated_at": "2026-12-21T22:08:53+00:00"
     },
     "1JV-_WzCUqJJq_t4ePed4C5BHrW79bAcd": {
       "attempts": 1,
