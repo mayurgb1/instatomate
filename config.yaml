@@ -15,7 +15,7 @@ graph_api_version: v21.0
 slot_grace_minutes: 90
 
 # Per-page daily limits (reset at midnight in `timezone`, e.g. Asia/Kolkata)
-daily_post_quota: 3             # stop sending new reels on skip once 3 posts succeeded today
+daily_post_quota: 4             # stop sending new reels on skip once 4 posts succeeded today
 max_prompts_per_day: 10         # safety cap on approval prompts per page per day
 max_rewrites: 3                 # max Rewrite Caption taps per reel
 
@@ -36,7 +36,7 @@ pages:
     folder_env: DRIVE_PAGE1_FOLDER_ID
     # ALWAYS quote times (unquoted 09:00 is parsed by YAML as a number).
     # The queue workflow runs every 30 min (:15 and :45).
-    times: ["18:15", "18:45", "19:15"]
+    times: ["12:30", "17:00", "19:00", "21:30"]
   # Uncomment page2 once you add DRIVE_PAGE2_FOLDER_ID, IG_PAGE2_ID, IG_PAGE2_TOKEN
   # page2:
   #   name: "Page 2"
