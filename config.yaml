@@ -36,7 +36,7 @@ pages:
     folder_env: DRIVE_PAGE1_FOLDER_ID
     # ALWAYS quote times (unquoted 09:00 is parsed by YAML as a number).
     # The queue workflow runs every 30 min (:15 and :45).
-    times: ["12:30", "17:00", "19:00", "21:30"]
+    times: ["02:00", "12:00", "17:30", "20:15"]
   # Uncomment page2 once you add DRIVE_PAGE2_FOLDER_ID, IG_PAGE2_ID, IG_PAGE2_TOKEN
   # page2:
   #   name: "Page 2"
