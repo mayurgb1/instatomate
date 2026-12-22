@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import logging
 import os
+import threading
 import time
 import uuid
 from typing import Callable, Iterator
@@ -37,16 +38,28 @@ class InstagramClient:
                  host: str = GRAPH, session: requests.Session | None = None):
         self.ig_id, self.token, self.version = ig_id, token, version
         self.host = host.rstrip("/")
+        self._injected_session = session
+        self._local = threading.local()
         self.s = session or requests.Session()
+
+    def _session(self) -> requests.Session:
+        if self._injected_session is not None:
+            return self._injected_session
+        s = getattr(self._local, "session", None)
+        if s is None:
+            s = requests.Session()
+            self._local.session = s
+        return s
 
     def _req(self, method: str, path: str, **params) -> dict:
         params["access_token"] = self.token
         url = f"{self.host}/{self.version}/{path}"
         try:
+            sess = self._session()
             if method == "GET":
-                r = self.s.get(url, params=params, timeout=60)
+                r = sess.get(url, params=params, timeout=60)
             else:
-                r = self.s.post(url, data=params, timeout=60)
+                r = sess.post(url, data=params, timeout=60)
             data = r.json()
         except (requests.RequestException, ValueError) as exc:
             raise IGError(f"{method} {path}: network/parse error: {exc}") from exc
@@ -152,7 +165,7 @@ class InstagramClient:
                       fields=self.MEDIA_FIELDS, limit=limit)
         return d.get("data") or []
 
-    def business_discovery(self, username: str, limit: int = 45) -> dict:
+    def business_discovery(self, username: str, limit: int = 18) -> dict:
         f = (f"business_discovery.username({username}){{username,followers_count,"
              f"media.limit({limit}){{{self.MEDIA_FIELDS}}}}}")
         return self._req("GET", self.ig_id, fields=f).get("business_discovery", {})

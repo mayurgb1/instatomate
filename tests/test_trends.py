@@ -267,3 +267,100 @@ def test_trends_main_runs_on_new_day_even_if_favourites_has_links(monkeypatch):
     monkeypatch.setattr(tr, "run_trends", lambda *a, **k: ran.append(1) or {})
     monkeypatch.delenv("TRENDS_FORCE", raising=False)
     assert tr.main() == 0 and ran == [1]
+
+
+
+def test_hard_freshness_cutoff_never_falls_back_to_year_old_reels():
+    items = [
+        {"id": "fresh1", "source": "@a", "score": 50.0, "like_count": 8000, "comments_count": 90,
+         "caption": "Part 1 horror #stickman", "timestamp": ts(10)},
+        {"id": "ancient1", "source": "@a", "score": 999.0, "like_count": 500_000, "comments_count": 4000,
+         "caption": "1 year ago hit #stickman", "timestamp": ts(24 * 365)},
+        {"id": "stale30d", "source": "@b", "score": 500.0, "like_count": 100_000, "comments_count": 900,
+         "caption": "25 days old #stickman", "timestamp": ts(24 * 25)},
+    ]
+    r = analyse(items, "Asia/Kolkata", set(), top_n=10, now=NOW, max_age_days=14)
+    assert [x["id"] for x in r["top"]] == ["fresh1"]
+
+
+def test_true_breakout_blocks_fake_700x_boost_on_recent_flop():
+    from src.trends import apply_breakout_multipliers
+    # Simulate an account with 5 old 50K-like posts (low age-decayed score) and 1 brand-new 1,200-like flop
+    old_posts = [
+        {"id": f"old{i}", "source": "@big", "like_count": 50_000, "comments_count": 400,
+         "timestamp": ts(24 * 300), "score": score({"like_count": 50_000, "comments_count": 400, "timestamp": ts(24 * 300)}, NOW, 180_000)}
+        for i in range(5)
+    ]
+    flop = {
+        "id": "flop_new", "source": "@big", "like_count": 1200, "comments_count": 12,
+        "timestamp": ts(10), "score": score({"like_count": 1200, "comments_count": 12, "timestamp": ts(10)}, NOW, 180_000),
+    }
+    real_hit = {
+        "id": "hit_new", "source": "@big", "like_count": 90_000, "comments_count": 800,
+        "timestamp": ts(10), "score": score({"like_count": 90_000, "comments_count": 800, "timestamp": ts(10)}, NOW, 180_000),
+    }
+    apply_breakout_multipliers(old_posts + [flop, real_hit], now=NOW)
+    assert flop["breakout_x"] < 0.5            # exposed as a flop, NOT 700x!
+    assert real_hit["breakout_x"] > 2.0        # genuine viral breakout
+
+
+def test_quality_floor_rejects_trailers_and_big_account_flops():
+    from src.trends import passes_quality_floor
+    trailer = {"like_count": 40_000, "comments_count": 200, "followers": 300_000,
+               "caption": "Watch the official trailer in theaters Friday!", "timestamp": ts(6)}
+    big_flop = {"like_count": 1266, "comments_count": 19, "followers": 471_000,
+                "caption": "Why germs are good", "timestamp": ts(12)}
+    small_rocket = {"like_count": 1600, "comments_count": 45, "followers": 22_000,
+                    "caption": "Rule 1: Never open door 3 at 3:15 AM", "timestamp": ts(8)}
+    viral_banger = {"like_count": 65_000, "comments_count": 630, "followers": 11_000_000,
+                    "caption": "What happens if you fall into liquid nitrogen?", "timestamp": ts(7)}
+    assert not passes_quality_floor(trailer, NOW, min_likes=2500)
+    assert not passes_quality_floor(big_flop, NOW, min_likes=2500)
+    assert passes_quality_floor(small_rocket, NOW, min_likes=2500)
+    assert passes_quality_floor(viral_banger, NOW, min_likes=2500)
+
+
+def test_ai_curate_and_rerank_drops_boring_and_boosts_hooks(monkeypatch):
+    import src.trends as tr
+    cands = [
+        {"id": "pony", "source": "@a", "like_count": 5000, "comments_count": 40, "score": 80.0,
+         "rank_score": 80.0, "caption": "Making my friends into cute ponies!", "timestamp": ts(5)},
+        {"id": "hook1", "source": "@b", "like_count": 18000, "comments_count": 310, "score": 75.0,
+         "rank_score": 75.0, "caption": "Rule 1: If your reflection blinks late, run.", "timestamp": ts(6)},
+    ]
+    fake_json = """{
+      "judgments": [
+        {"idx": 0, "keep": false, "viral_score": 12},
+        {"idx": 1, "keep": true, "viral_score": 96}
+      ],
+      "why_trending": "Second-person uncanny horror rule triggers instant curiosity.",
+      "hook_templates": ["Rule 1: If [X] happens at [TIME], never [ACTION]."],
+      "seo_keywords": ["night shift horror rules", "creepy animated story"],
+      "best_hashtags": ["nightshiftrules", "stickmanhorror", "whatwouldyoudo", "f4f"]
+    }"""
+    monkeypatch.setattr(tr, "_gemini_text", lambda *a, **k: fake_json)
+    top, pb = tr.ai_curate_and_rerank("key", cands, top_n=5, niche="horror animation", now=NOW)
+    assert [x["id"] for x in top] == ["hook1"]
+    assert top[0]["ai_viral_score"] == 96.0
+    assert "nightshiftrules" in pb["best_hashtags"] and "f4f" not in pb["best_hashtags"]
+
+
+
+def test_rate_limit_stops_early_and_preserves_existing_top():
+    calls = []
+
+    class RateLimitedIG(FakeIG):
+        def hashtag_id(self, name):
+            return None
+
+        def business_discovery(self, username, limit=18):
+            calls.append(username)
+            raise RuntimeError("HTTP 403 code=4 subcode=None: (#4) Application request limit reached")
+
+    cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
+                 trends={"seed_hashtags": [], "competitors": [f"u{i}" for i in range(10)]})
+    existing = {"top": [{"id": "keep1", "permalink": "https://www.instagram.com/reel/KEEP1/"}]}
+    tg = FakeTG()
+    out = run_trends(cfg, RateLimitedIG(), tg, NOW, existing)
+    assert len(calls) <= 2                     # stopped on first batch instead of hammering all 10!
+    assert out["top"][0]["id"] == "keep1"      # existing top reels preserved intact!

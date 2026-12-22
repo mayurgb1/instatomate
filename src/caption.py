@@ -21,7 +21,8 @@ import requests
 
 log = logging.getLogger(__name__)
 API = "https://generativelanguage.googleapis.com"
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-3-flash-preview"
+FALLBACK_MODELS = ["gemini-3-flash-preview", "gemini-3.5-flash-lite"]
 INLINE_LIMIT_BYTES = 18 * 1024 * 1024  # Gemini inlineData cap is ~20 MB
 
 SPAM_TAGS = {
@@ -63,11 +64,11 @@ Watch AND listen to this video carefully. Write a high-reach Instagram Reel capt
    Add 1 concise, scannable line describing the scenario using natural searchable keywords (Instagram indexes captions as search queries and reading holds watch-time replays).
 3. LINE 3 (ONE HIGH-INTENT CTA):
    Pick ONE strong engagement driver: either a comment debate / A-vs-B vote OR a specific DM-share trigger ("Send this to..."). Never ask for multiple actions.
-4. FINAL LINE (10–12 HIGH-REACH TIERED HASHTAGS):
-   Include 10 to 12 trending, high-reach hashtags on one line after a blank line:
-   - 4 hyper-specific video/niche tags (e.g. #stickmananimation #horrorrules #whatwouldyoudo)
-   - 4 mid-volume trending topic tags (e.g. #interactivestory #scarystories #3danimation #storytime)
-   - 4 broad discovery tags (e.g. #animation #reels #viralreels #explorepage)
+4. FINAL LINE (12–15 HIGH-REACH TIERED HASHTAGS):
+   Include 12 to 15 trending, high-reach hashtags on one line after a blank line:
+   - 5 hyper-specific video/niche tags (e.g. #stickmananimation #horrorrules #whatwouldyoudo #survivalpov #whatifscenario)
+   - 5 mid-volume trending topic tags (e.g. #interactivestory #scarystories #3danimation #storytime #darkanimation)
+   - 5 broad discovery tags (e.g. #animation #reels #viralreels #explorepage #trendingreels)
    No duplicate hashtags and no follow/like spam (#f4f #l4l).
 
 Output ONLY the final ready-to-post caption (no quotes, no labels like "Hook:", no explanations)."""
@@ -94,9 +95,9 @@ def build_prompt(
         parts.append("High-intent Instagram Search keywords to weave naturally into Line 1–2 if relevant: "
                      + ", ".join(seo_keywords[:8]))
     if trending_hashtags:
-        clean = [t.lstrip("#").lower() for t in trending_hashtags if t.lstrip("#").lower() not in SPAM_TAGS][:18]
+        clean = [t.lstrip("#").lower() for t in trending_hashtags if t.lstrip("#").lower() not in SPAM_TAGS][:25]
         if clean:
-            parts.append("Verified high-velocity trending hashtags (use the 6–8 most relevant, plus 4 video-specific/discovery tags): "
+            parts.append("Verified high-velocity trending hashtags (use the 8–10 most relevant, plus 4–5 video-specific/discovery tags): "
                          + " ".join("#" + t for t in clean))
     if credit_handle:
         h = credit_handle.lstrip("@")
@@ -185,15 +186,25 @@ def generate_caption(
         uri = _upload_file(path, api_key, s)
         video_part = {"file_data": {"mime_type": "video/mp4", "file_uri": uri}}
 
-    r = s.post(
-        f"{API}/v1beta/models/{model}:generateContent",
-        headers={"x-goog-api-key": api_key},
-        json={"contents": [{"parts": [video_part, {"text": prompt}]}]},
-        timeout=120,
-    )
-    if r.status_code >= 400:
-        raise CaptionError(f"Gemini generateContent failed: HTTP {r.status_code}: {r.text[:300]}")
-    data = r.json()
+    models_to_try = [model] + [m for m in FALLBACK_MODELS if m != model]
+    data = None
+    last_err = ""
+    for m_name in models_to_try:
+        gen_cfg: dict = {"maxOutputTokens": 4096}
+        if "gemini-3-flash" in m_name or "gemini-4" in m_name:
+            gen_cfg["thinkingConfig"] = {"thinkingBudget": 1024}
+        r = s.post(
+            f"{API}/v1beta/models/{m_name}:generateContent",
+            headers={"x-goog-api-key": api_key},
+            json={"contents": [{"parts": [video_part, {"text": prompt}]}], "generationConfig": gen_cfg},
+            timeout=120,
+        )
+        if r.status_code < 400:
+            data = r.json()
+            break
+        last_err = f"{m_name} HTTP {r.status_code}: {r.text[:240]}"
+    if data is None:
+        raise CaptionError(f"Gemini generateContent failed: {last_err}")
     try:
         parts = data["candidates"][0]["content"]["parts"]
         text = "\n".join(p["text"] for p in parts if "text" in p and not p.get("thought")).strip()
