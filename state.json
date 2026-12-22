@@ -14,7 +14,7 @@
       "2026-12-22": {
         "empty_alerted": false,
         "posts": 1,
-        "prompts": 1
+        "prompts": 2
       }
     }
   },
@@ -22,6 +22,18 @@
     "1wOv7v8EbCtFiz1dtWX9EEy80T956awan"
   ],
   "items": {
+    "10j790FjNtKl44vMi8mw6dRyFW2lN__L0": {
+      "attempts": 0,
+      "caption": "Can you turn this iconic cartoon character into an unforgettable pony? 🍎✨\nWatch as I transform this character into a custom MLP pony step-by-step using digital animation.\nDrop a comment with which character I should pony-fy next!\n\n#custompony #mlpedit #ponyart #characterdesign #digitalart #animation #storytime #cartoonstory #animationart #viralanimation #explorepage #digitalanimation",
+      "message_id": 82,
+      "name": "2026-12-22_0637.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-22T06:30:50+00:00",
+      "queued_day": "2026-12-22",
+      "status": "awaiting_approval",
+      "txt_id": null,
+      "updated_at": "2026-12-22T06:30:50+00:00"
+    },
     "1CYQU2xCYiIEpNQbEF6J6LPgK2cMCNnly": {
       "attempts": 1,
       "caption": "Never open the front door when your twin brother with your face brings a cake... 🎂\n\nWhen your family lies about a fatal crash for 9 years, how would you react?\n\nSend this to someone who loves a dark mystery plot twist.\n\n#twinmystery #birthdaycakehorror #familysecrets #animatedstory #animationstorytime #horrorrules #whatifscenario #interactivepov #scarystories #animation #storytime #viralreels",
@@ -262,7 +274,8 @@
       "2026-12-21 17:45",
       "2026-12-21 19:00",
       "2026-12-21 20:15",
-      "2026-12-22 02:00"
+      "2026-12-22 02:00",
+      "2026-12-22 12:00"
     ]
   },
   "telegram_offset": 131109070
