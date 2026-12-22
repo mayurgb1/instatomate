@@ -63,32 +63,37 @@ BAD_IG_PATHS = {
 
 # Rotating live YouTube Shorts search queries (This Week + This Month viral Shorts -> IG handles)
 WEB_DISCOVERY_QUERIES = [
+    "would you press the button stickman animation",
+    "10 million dollars or save stickman choice animation",
+    "deadly choice stickman story what would you do",
+    "stickman moral dilemma animation shorts",
     "stickman horror storytime what would you do",
     "stickman survival choice animation shorts",
+    "choose a or b survival horror animation",
     "stickman rules horror animated story",
-    "3d animation what if pov survival disaster",
-    "what happens if 3d animation explainer shorts",
-    "disaster simulation 3d pov shorts",
+    "3d animation what if pov survival dilemma",
+    "would you survive 3d animation pov",
     "night shift rules horror animated story",
     "scary animated stories plot twist shorts",
     "dark horror animation shorts viral",
-    "interactive horror story choose a or b animation",
-    "3d medical what if animation shorts",
-    "creepy animated urban legends shorts",
-    "dystopian dark 3d animation shorts",
-    "would you survive 3d animation pov",
-    "part 1 horror animated storytime shorts",
-    "last person on earth animation shorts",
+    "interactive story your choice has consequences animation",
+    "dystopian dark choice animation shorts",
+    "last person on earth stickman story shorts",
     "uncanny analog horror animation shorts",
-    "hypothetical scenario 3d animation shorts",
+    "betrayal plot twist stickman animation shorts",
 ]
 
-# Obvious promo / trailer / off-niche keywords rejected before even calling AI
+# Obvious promo / trailer / DIY-build / off-niche keywords rejected before even calling AI
 JUNK_CAPTION_RE = re.compile(
     r"\b(official trailer|in theaters|in cinemas|tickets now|pre-?order now|"
-    r"merch drop|shop link in bio|discount code|use code|giveaway alert)\b",
+    r"merch drop|shop link in bio|link is in my (profile|bio)|want to make videos like (these|this)|"
+    r"discount code|use code|giveaway alert)\b",
     re.IGNORECASE,
 )
+
+# Mid-series sequels: penalize Part 3, hard-reject Part 4+ when quality floor is active
+MID_SERIES_RE = re.compile(r"\bpart\s*([3-9]|\d{2,})\b", re.IGNORECASE)
+LATE_SERIES_RE = re.compile(r"\bpart\s*([4-9]|\d{2,})\b", re.IGNORECASE)
 
 
 # ------------------------------------------------------------------ pure logic
@@ -144,6 +149,9 @@ def score(m: dict, now: datetime, followers: int | None = None) -> float:
         s *= 1.15
     elif age_h > 336:
         s *= 0.45
+    # Standalone & Part 1/2 hooks convert cold Explore viewers; Part 3+ loses viewers without backstory
+    if MID_SERIES_RE.search(m.get("caption") or ""):
+        s *= 0.55
     if followers:
         # Sub-linear damping (power 0.42): rewards small breakouts without crushing 10M-follower mega-hits
         s = s / ((max(followers, 2_000) / 10_000.0) ** 0.42)
@@ -214,6 +222,8 @@ def passes_quality_floor(it: dict, now: datetime | None, min_likes: int, min_com
         return False
     if min_likes <= 0 and min_comments <= 0:
         return True
+    if LATE_SERIES_RE.search(cap):
+        return False
     likes = it.get("like_count") or 0
     comments = it.get("comments_count") or 0
     followers = it.get("followers") or 0
@@ -314,7 +324,7 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int,
     cand_cap_per_src = max(max_per_account + 1, 3) if max_per_account > 0 else 999
     candidates: list[dict] = []
     cand_src: Counter = Counter()
-    cand_target = max(top_n * 3, 30)
+    cand_target = max(top_n * 2 + 4, 26)
     for it in unseen:
         src = it.get("source", "")
         if cand_src[src] >= cand_cap_per_src:
@@ -590,9 +600,52 @@ def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
     return out[:45]
 
 
+def summarise_own_winners(ig, now: datetime, top_k: int = 4) -> list[dict]:
+    """Pull our own page's live Reel Insights (views, reach, replay_x, likes, saves, shares)
+    so Trend Radar learns directly from what actually explodes on OUR account."""
+    if not hasattr(ig, "own_reel_insights"):
+        return []
+    try:
+        own = ig.own_reel_insights(limit=10)
+    except Exception as exc:  # noqa: BLE001
+        log.info("own_reel_insights unavailable: %s", exc)
+        return []
+
+    scored: list[dict] = []
+    for m in own:
+        views = int(m.get("views") or 0)
+        reach = int(m.get("reach") or 0)
+        likes = int(m.get("like_count") or 0)
+        cmts = int(m.get("comments_count") or 0)
+        saves = int(m.get("saved") or 0)
+        shares = int(m.get("shares") or 0)
+        replay_x = float(m.get("replay_x") or (round(views / reach, 2) if views and reach else 0.0))
+        ah = age_hours(m, now) or 24.0
+        perf = (views + 25 * likes + 60 * (cmts + saves + shares)) / ((ah + 2.0) ** 0.75)
+        if replay_x >= 1.35:
+            perf *= min(1.6, replay_x)
+        if views >= 300 or likes >= 10:
+            scored.append({
+                "id": m.get("id"),
+                "permalink": m.get("permalink", ""),
+                "hook": hook(m.get("caption"), 115),
+                "views": views,
+                "reach": reach,
+                "replay_x": replay_x,
+                "likes": likes,
+                "comments": cmts,
+                "saves": saves,
+                "shares": shares,
+                "perf_score": round(perf, 2),
+            })
+    scored.sort(key=lambda x: (x["perf_score"], x["views"], x["likes"]), reverse=True)
+    return scored[:top_k]
+
+
 def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche: str,
                          max_per_account: int = 2, model: str | list[str] = DEFAULT_AI_MODELS,
-                         now: datetime | None = None, session=None) -> tuple[list[dict], dict]:
+                         now: datetime | None = None, own_winners: list[dict] | None = None,
+                         session=None) -> tuple[list[dict], dict]:
     """Use high-intelligence Gemini as a ruthless Viral Acquisitions Director + Playbook strategist
     in ONE high-token (8192) call:
       - Rejects boring, off-niche, promo, movie-trailer, or cute non-hook videos
@@ -603,7 +656,7 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
     if not api_key or not candidates:
         return candidates[:top_n], {}
 
-    shortlist = candidates[: min(len(candidates), max(top_n * 3, 28))]
+    shortlist = candidates[: min(len(candidates), 26)]
     lines = []
     for idx, it in enumerate(shortlist):
         ah = age_hours(it, now) if now is not None else None
@@ -616,18 +669,35 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
             f"| caption: {cap}"
         )
 
+    own_block = ""
+    if own_winners:
+        w_lines = [
+            f"  * {w['views']:,} views ({w['replay_x']}x replay, {w['likes']} likes): \"{w['hook']}\""
+            for w in own_winners[:3]
+        ]
+        own_block = (
+            "\nPROVEN WINNING CONTENT DNA ON OUR OWN ACCOUNT (match this exact high-performing archetype!):\n"
+            + "\n".join(w_lines)
+            + "\nNotice what explodes for our audience: SELF-CONTAINED high-stakes moral/money/life-or-death choice dilemmas "
+              "('$10,000,000 or save...', Option A vs B deadly consequences), standalone dark plot-twist stickman/animated stories, "
+              "and instant 1-second danger/horror hooks. Give +15 to +25 bonus points to candidates matching this exact DNA!\n"
+        )
+
     prompt = (
         "You are an elite Instagram Reels Viral Acquisitions Director & Growth Strategist.\n"
-        f"Target page niche: {niche}\n\n"
+        f"Target page niche: {niche}\n"
+        + own_block + "\n"
         "Review these fresh, math-qualified Instagram Reels candidates:\n"
         + "\n".join(lines) + "\n\n"
         "TASK 1 — RUTHLESS QUALITY FILTER & VIRAL SCORING:\n"
         "For each candidate [idx], set `keep: false` if it is ANY of:\n"
         "  - Corporate movie/game/TV trailer or studio promo\n"
         "  - Cute/wholesome pet, pony, merch ad, giveaway, channel update, or boring art timelapse with no story/what-if/suspense hook\n"
-        "  - Mundane everyday food/restaurant/shopping hacks or generic trivia lacking danger, survival, horror, mystery, sci-fi, or dramatic story stakes\n"
+        "  - DIY/engineering/drone/boiler/umbrella builds, mundane food/restaurant/shopping hacks, or dry science/history lectures with no human stakes or dilemma\n"
+        "  - Confusing late-series sequels ('Part 4', 'Part 5', 'Part 6+') that cold viewers on Explore won't understand without Part 1\n"
+        "  - Live-action movie reviews / talking-head commentary (we ONLY want animated 2D/3D/stickman visual stories & survival simulations)\n"
         "  - Weak, generic, low-curiosity post unlikely to hook cold viewers on Explore.\n"
-        "For worthy viral reels (`keep: true`), assign `viral_score` (0-100) judging:\n"
+        "Aim to keep the 8 to 12 strongest animated dilemma, stickman suspense, dark plot-twist, uncanny horror, or high-stakes 3D survival/disaster reels (`keep: true`), and assign `viral_score` (0-100) judging:\n"
         "  - First-2-second curiosity gap / shock / high-stakes dilemma / 'What happens if...' hook (45 pts)\n"
         "  - Watch-time retention / twist / episodic cliffhanger potential (35 pts)\n"
         "  - Comment debate / A-vs-B / DM-share trigger (20 pts).\n\n"
@@ -645,11 +715,12 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
     )
 
     raw = _gemini_text(api_key, prompt, model=model, use_search=False, session=session,
-                       timeout=40, max_output_tokens=8192, json_mode=True)
+                       timeout=45, max_output_tokens=8192, json_mode=True)
     m = re.search(r"\{.*\}", raw, re.DOTALL)
     if not m:
         return candidates[:top_n], {}
-    parsed = json.loads(m.group(0), strict=False)
+    cleaned_json = re.sub(r",\s*([\]}])", r"\1", m.group(0))
+    parsed = json.loads(cleaned_json, strict=False)
 
     jmap: dict[int, dict] = {}
     for j in parsed.get("judgments") or []:
@@ -792,7 +863,7 @@ def _select_accounts_to_scan(configured: list[str], discovered: list[str], stats
     exclude = bad | blocked | ({own} if own else set())
     all_pool = [u for u in dict.fromkeys(configured + discovered + list(stats)) if u not in exclude]
 
-    fresh = [u for u in dict.fromkeys(discovered + configured) if u not in stats and u not in exclude]
+    fresh = [u for u in dict.fromkeys(configured + discovered) if u not in stats and u not in exclude]
     known = [u for u in all_pool if u in stats]
 
     # Rank known accounts by recent_score (<14d active velocity), NOT lifetime average!
@@ -1011,6 +1082,17 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
         min_comments=min_comments,
     )
 
+    # ---- Live Own-Account Performance Feedback Loop (learns from our 1.8K+ view winners!) ----
+    own_winners = summarise_own_winners(ig, now) or (data.get("own_winners") or [])
+    if own_winners:
+        data["own_winners"] = own_winners
+        best_w = own_winners[0]
+        if best_w.get("views"):
+            notes.append(
+                f"📈 Learned from your top reel (<b>{best_w['views']:,} views</b>, {best_w.get('replay_x', 0)}x replay): "
+                f"<i>{esc(best_w.get('hook', '')[:65])}</i>"
+            )
+
     # ---- High-Intelligence AI Viral Judge & Re-Ranker + Playbook ----
     playbook = data.get("ai_playbook") or {}
     if cfg.gemini_api_key and result.get("candidates"):
@@ -1018,7 +1100,7 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
             curated_top, pb = ai_curate_and_rerank(
                 cfg.gemini_api_key, result["candidates"], top_n,
                 tcfg.get("niche", "animation"), max_per_account=max_per_acc,
-                model=ai_models, now=now,
+                model=ai_models, now=now, own_winners=own_winners,
             )
             if curated_top:
                 result["top"] = curated_top

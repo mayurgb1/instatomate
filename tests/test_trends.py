@@ -364,3 +364,26 @@ def test_rate_limit_stops_early_and_preserves_existing_top():
     out = run_trends(cfg, RateLimitedIG(), tg, NOW, existing)
     assert len(calls) <= 2                     # stopped on first batch instead of hammering all 10!
     assert out["top"][0]["id"] == "keep1"      # existing top reels preserved intact!
+
+
+
+def test_own_insights_feedback_loop_and_mid_series_penalty():
+    from src.trends import summarise_own_winners
+    standalone = {"like_count": 5000, "comments_count": 60, "caption": "$10,000,000 or save the cleaner?", "timestamp": ts(4)}
+    part4 = {"like_count": 5000, "comments_count": 60, "caption": "Part 4 | Boiler battery grid died", "timestamp": ts(4)}
+    assert score(standalone, NOW) > score(part4, NOW) * 1.5
+
+    class InsightsIG:
+        def own_reel_insights(self, limit=10):
+            return [
+                {"id": "flop1", "caption": "Part 3 | Boiler battery", "views": 40, "reach": 38, "replay_x": 1.05,
+                 "like_count": 0, "comments_count": 0, "saved": 0, "shares": 0, "timestamp": ts(20)},
+                {"id": "win1", "caption": "$10,000,000 or save the cleaner? Your choice has deadly consequences",
+                 "views": 1781, "reach": 1034, "replay_x": 1.72, "like_count": 35, "comments_count": 0,
+                 "saved": 2, "shares": 0, "permalink": "https://www.instagram.com/reel/DhQDQXYhw5-/", "timestamp": ts(2)},
+            ]
+
+    winners = summarise_own_winners(InsightsIG(), NOW)
+    assert len(winners) == 1
+    assert winners[0]["id"] == "win1"
+    assert winners[0]["views"] == 1781 and winners[0]["replay_x"] == 1.72

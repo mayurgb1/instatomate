@@ -38,9 +38,10 @@ def trend_context(cfg: Config) -> dict:
         from .trends import load_trends
         d = load_trends()
         pb = d.get("ai_playbook") or {}
+        own_hooks = [w["hook"] for w in (d.get("own_winners") or [])[:3] if w.get("hook")]
         return {
             "trending_hashtags": d.get("suggested_hashtags", []),
-            "top_hooks": (pb.get("hook_templates") or []) + (d.get("top_hooks") or []),
+            "top_hooks": own_hooks + (pb.get("hook_templates") or []) + (d.get("top_hooks") or []),
             "seo_keywords": pb.get("seo_keywords") or [],
         }
     except Exception:  # noqa: BLE001

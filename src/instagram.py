@@ -151,6 +151,27 @@ class InstagramClient:
                       fields="id,caption,permalink,timestamp,media_type", limit=limit)
         return d.get("data") or []
 
+    def own_reel_insights(self, limit: int = 10) -> list[dict]:
+        """Fetch our own published Reels with real Instagram Views, Reach, Saves, Shares & Replay ratio."""
+        d = self._req("GET", f"{self.ig_id}/media",
+                      fields="id,caption,like_count,comments_count,permalink,timestamp,media_product_type,media_type",
+                      limit=limit)
+        out: list[dict] = []
+        for m in d.get("data") or []:
+            item = dict(m)
+            try:
+                ins = self._req("GET", f"{m['id']}/insights", metric="views,reach,saved,shares")
+                for metric in ins.get("data") or []:
+                    vals = metric.get("values") or [{}]
+                    item[metric.get("name", "")] = int(vals[0].get("value") or 0)
+            except Exception:  # noqa: BLE001
+                pass
+            views = int(item.get("views") or 0)
+            reach = int(item.get("reach") or 0)
+            item["replay_x"] = round(views / reach, 2) if views and reach else 0.0
+            out.append(item)
+        return out
+
     # ---------- Trend Radar (read-only, official endpoints) ----------
     MEDIA_FIELDS = ("id,caption,media_type,media_product_type,like_count,comments_count,"
                     "permalink,timestamp")
