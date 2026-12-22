@@ -13,8 +13,8 @@
       },
       "2026-12-22": {
         "empty_alerted": false,
-        "posts": 2,
-        "prompts": 3
+        "posts": 3,
+        "prompts": 4
       }
     }
   },
@@ -121,6 +121,21 @@
       "txt_id": null,
       "updated_at": "2026-12-20T14:48:04+00:00"
     },
+    "1LFpnIBQOoZMwLPFc8PVpmyUYBTX1sVJs": {
+      "attempts": 1,
+      "caption": "$10,000,000 or save the cleaner? Your choice has deadly consequences 😳\n\nInteractive stickman animation story where you choose the outcome.\n\nWould you take the deal or go back for them? Comment down below!\n\n#stickmananimation #whatifscenario #interactiveanimation #storytimerels #animatedseries #povstory #animation #storytime #viralanimation #whatif #pov #explorepage",
+      "container_id": "18123783323098148",
+      "media_id": "17952823011072507",
+      "message_id": 89,
+      "name": "2026-12-22_0642.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhQDQXYhw5-/",
+      "queued_at": "2026-12-22T12:26:12+00:00",
+      "queued_day": "2026-12-22",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-22T12:28:36+00:00"
+    },
     "1Wq8RihJYQp_bRcsJdCKQOUrvBvjt6W94": {
       "attempts": 1,
       "caption": "Day 2. 12:08 AM. An unknown number says “Turn off your light… they can see you.” 📱\nThen someone knocks — and it sounds just like Mom. 🚪\n\nWhat do you do? A) Trust your mom or B) Trust the stranger 👇 Comment A or B\n\n#stickman #stickmananimation #horrorstory #scarystories #creepy #horrortok #whatwouldyoudo #choosewisely #storytime #animation #reels #reelsinstagram",
@@ -148,14 +163,15 @@
     "1_qz_Rgxef17Mg2c2DRHExxgq7qo0TR51": {
       "attempts": 0,
       "caption": "What if every single germ on your body vanished instantly?\nWhat happens when your body loses all bacteria in this 3D animation what if scenario.\nSend this to a friend who would instantly blow up like a balloon!\n\n#germfreeworld #whatifscenario #3danimation #bodyfacts #animatedstorytime #whatwouldyoudo #scienceanimation #humanbody #animation #reels #viralreels #explorepage",
+      "last_reminder_at": "2026-12-22T12:20:59+00:00",
       "message_id": 87,
       "name": "2026-12-22_0639.mp4",
       "page": "page1",
       "queued_at": "2026-12-22T12:15:56+00:00",
       "queued_day": "2026-12-22",
-      "status": "awaiting_approval",
+      "status": "skipped",
       "txt_id": null,
-      "updated_at": "2026-12-22T12:15:56+00:00"
+      "updated_at": "2026-12-22T12:25:35+00:00"
     },
     "1ay4o_nCGpOh8hVWrduogD8i3xa9UAvIE": {
       "attempts": 1,
@@ -299,5 +315,5 @@
       "2026-12-22 17:30"
     ]
   },
-  "telegram_offset": 131109070
+  "telegram_offset": 131109074
 }
