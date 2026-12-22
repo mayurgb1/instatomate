@@ -34,17 +34,20 @@ jobs:
           python -c "from src.state import State; from src.poll_job import has_active; print('has_pending=' + str(has_active(State.load('state.json'))).lower())" >> "$GITHUB_OUTPUT"
       - name: Install ffprobe (only when a reel is pending)
         if: steps.pending.outputs.has_pending == 'true'
+        continue-on-error: true
         run: |
           if ! command -v ffprobe >/dev/null; then
-            # Static build downloads in seconds (apt-get update once took 6 min and made the bot deaf)
-            if curl -fsSL --max-time 90 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz; then
-              mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
+            # Download static build only if BOTH curl and tar succeed; otherwise fall back to apt-get
+            if curl -fsSL --max-time 60 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz \
+               && mkdir -p /tmp/ff \
+               && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1; then
               sudo install -m 755 /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/
             else
+              echo "Static ffmpeg download failed, falling back to apt-get..."
               sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
             fi
           fi
-          ffprobe -version | head -n1
+          ffprobe -version | head -n1 || true
       - name: Process Telegram taps
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
