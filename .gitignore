@@ -7,3 +7,4 @@ service_account*.json
 .state.*.tmp
 reel_downloader/
 .prepared/
+cron curls
