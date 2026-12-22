@@ -13,7 +13,7 @@
       },
       "2026-12-22": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 2
       }
     }
@@ -23,16 +23,23 @@
   ],
   "items": {
     "10j790FjNtKl44vMi8mw6dRyFW2lN__L0": {
-      "attempts": 0,
+      "attempts": 1,
+      "auto_posted_at": "2026-12-22T07:57:58+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
       "caption": "Can you turn this iconic cartoon character into an unforgettable pony? 🍎✨\nWatch as I transform this character into a custom MLP pony step-by-step using digital animation.\nDrop a comment with which character I should pony-fy next!\n\n#custompony #mlpedit #ponyart #characterdesign #digitalart #animation #storytime #cartoonstory #animationart #viralanimation #explorepage #digitalanimation",
+      "container_id": "18123750980098148",
+      "last_autopost_alert_at": "2026-12-22T08:10:41+00:00",
+      "media_id": "18662643772007908",
       "message_id": 82,
       "name": "2026-12-22_0637.mp4",
       "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhPkZdkJDoR/",
       "queued_at": "2026-12-22T06:30:50+00:00",
       "queued_day": "2026-12-22",
-      "status": "awaiting_approval",
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-22T06:30:50+00:00"
+      "updated_at": "2026-12-22T08:13:12+00:00"
     },
     "1CYQU2xCYiIEpNQbEF6J6LPgK2cMCNnly": {
       "attempts": 1,
@@ -258,7 +265,8 @@
     "1c31avWFwOLD8f5z7kV2ccH--fx3HLKxt",
     "1GFkCQgdHYVcbiSPZE2xOz21xXC0goo-k",
     "1JAmRDKvEXrFmjBkQL3otU_mUa43RZT0Q",
-    "1An6f6xgpvNH7jACTbwy3Qo34ktftSR73"
+    "1An6f6xgpvNH7jACTbwy3Qo34ktftSR73",
+    "1_qz_Rgxef17Mg2c2DRHExxgq7qo0TR51"
   ],
   "slots_done": {
     "page1": [
