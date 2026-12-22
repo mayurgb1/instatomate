@@ -1,14 +1,13 @@
 name: queue
 
+# ONE clock: cron-job.org starts this run at each posting time. The trigger itself is the slot,
+# so config.yaml times are only for the dashboard. GitHub's own timer is NOT used (it was hours late).
+# This single run: prepares the video -> sends the Telegram card -> keeps listening for your tap.
 on:
-  schedule:
-    # GitHub cron is UTC. Runs every 30 min; the script decides (using the
-    # Asia/Kolkata times in config.yaml) whether a slot is due.
-    - cron: "15,45 * * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "Queue one reel per page now (ignore schedule)"
+        description: "Queue one reel per page now (ignore daily goal / open card)"
         type: boolean
         default: false
       dry_run:
@@ -17,8 +16,7 @@ on:
         default: false
 
 permissions:
-  contents: write
-  actions: write
+  contents: write   # commit state + temporary release asset for Instagram upload
 
 # Same group as poll: runs never overlap and state.json is never written concurrently.
 concurrency:
@@ -28,7 +26,21 @@ concurrency:
 jobs:
   queue:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      LINKS_FILE_ID: ${{ secrets.LINKS_FILE_ID }}
+      DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
+      DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
+      IG_PAGE1_ID: ${{ secrets.IG_PAGE1_ID }}
+      IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}
+      IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
+      IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,31 +48,45 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Queue due reels
+
+      # ffmpeg/ffprobe from GitHub's free cache (downloaded once, restored in ~1s)
+      - name: Restore cached ffmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ~/ffbin
+          key: ffmpeg-static-v1
+      - name: Download ffmpeg (only first time / cache miss)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          if curl -fsSL --max-time 60 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz \
+             && mkdir -p /tmp/ff \
+             && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1; then
+            mkdir -p ~/ffbin && install -m 755 /tmp/ff/ffmpeg /tmp/ff/ffprobe ~/ffbin/
+          else
+            echo "Static download failed, falling back to apt-get..."
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg \
+              && mkdir -p ~/ffbin && cp "$(command -v ffmpeg)" "$(command -v ffprobe)" ~/ffbin/
+          fi
+      - name: Add ffmpeg to PATH
+        continue-on-error: true
+        run: |
+          echo "$HOME/ffbin" >> "$GITHUB_PATH"
+          "$HOME/ffbin/ffprobe" -version | head -n1 || echo "ffprobe not available"
+
+      - name: Prepare video & send reel card
+        run: python -m src.queue_job ${{ inputs.force && '--force' || '--now' }}
+
+      # Same run, same second: start listening for Post / Skip / Rewrite (no second cold-started run)
+      - name: Listen for Telegram taps
+        if: always()
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          LINKS_FILE_ID: ${{ secrets.LINKS_FILE_ID }}
-          DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
-          DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
-          IG_PAGE1_ID: ${{ secrets.IG_PAGE1_ID }}
-          IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}
-          IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
-          IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
-        run: python -m src.queue_job ${{ inputs.force && '--force' || '' }}
+          LISTEN_SECONDS: "2820"  # up to ~47 min: 30-min approval window + 15-min alerts; exits as soon as handled
+        run: python -m src.poll_job
+
       - name: Commit state
         if: always()
         env:
-          FILES: "state.json trends.json links.txt"
+          FILES: "state.json posted.txt trends.json links.txt"
         run: bash scripts/commit_state.sh queue
-      - name: Start poll immediately if a reel is awaiting approval
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if python -c "import json,sys; items=json.load(open('state.json')).get('items',{}); sys.exit(0 if any(v.get('status')=='awaiting_approval' for v in items.values()) else 1)"; then
-            gh workflow run poll.yml --repo "$GITHUB_REPOSITORY" || true
-          fi

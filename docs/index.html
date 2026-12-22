@@ -875,7 +875,7 @@ function renderSpotlightAndKPIs() {
 
     const doneKey = `${ist.day} ${s.time}`;
     const qr = latestRunFor("queue");
-    if (slotsDone.has(doneKey)) {
+    if (slotsDone.has(doneKey) || [...slotsDone].some(k => { const [d, t] = k.split(" "); if (d !== ist.day || !t) return false; const [h2, m2] = t.split(":").map(Number); return Math.abs((h2 * 60 + m2) - (hh * 60 + mm)) <= 20; })) {
       doneCount++;
       return `<span class="slot-pill slot-done">✅ ${s.time} ${s.label} · Done</span>`;
     }

@@ -153,31 +153,60 @@ def test_30min_reminders_autopost_and_15min_post_alerts():
                   ig_factory=lambda p: ig, sleep=lambda s: None, probe=lambda p: GOOD,
                   transcode=None, now_fn=lambda: now_box[0])
 
-    # +5 min -> reminder #1
-    now_box[0] = T0 + timedelta(minutes=5)
-    assert tick_timers(ctx) == ["remind:f1"]
-    assert "Reminder" in tg.sent[-1][0]
-
-    # +7 min -> too soon for next 5-min reminder
-    now_box[0] = T0 + timedelta(minutes=7)
-    assert tick_timers(ctx) == []
-
-    # +30 min -> auto-posts without approval!
-    now_box[0] = T0 + timedelta(minutes=30)
-    res = tick_timers(ctx)
-    assert res == ["autopost:f1:posted"]
-    assert state.get("f1")["status"] == POSTED
-    assert "Posted without your approval" in tg.sent[-1][0]
-    assert has_pending(state)  # stays active during 15-min alert window!
-
-    # +34 min (+4m after auto-post) -> alert #2
-    now_box[0] = T0 + timedelta(minutes=34)
-    assert tick_timers(ctx) == ["autopost_alert:f1:2"]
-
-    # +46 min (>15m after auto-post) -> alerts done, poll can exit!
-    now_box[0] = T0 + timedelta(minutes=46)
-    assert tick_timers(ctx) == ["autopost_alerts_done:f1"]
+    # Listener alive the whole time: tick every minute (heartbeat)
+    events = {}
+    for m in range(0, 47):
+        now_box[0] = T0 + timedelta(minutes=m)
+        for a in tick_timers(ctx):
+            events.setdefault(m, []).append(a)
+        if m == 30:
+            assert state.get("f1")["status"] == POSTED
+            assert "Posted without your approval" in tg.sent[-1][0]
+            assert has_pending(state)  # stays active during 15-min alert window
+    assert events[5] == ["remind:f1"] and events[10] == ["remind:f1"]
+    assert 7 not in events
+    assert events[30] == ["autopost:f1:posted"]
+    assert events[34] == ["autopost_alert:f1:2"]
+    assert events[46] == ["autopost_alerts_done:f1"]
+    assert not any(a.startswith("offline_restart") for v in events.values() for a in v)
     assert not has_pending(state)
+
+
+def test_no_autopost_when_listener_was_offline():
+    """22 Dec incident: listener crashed, came back 85 min later -> must NOT auto-post."""
+    cfg = make_cfg_2pages()
+    state = State()
+    now_box = [T0]
+    state.add_awaiting("page1", "f1", "a.mp4", "t1", 5, queued_day="2026-12-20")
+    state.items["f1"]["queued_at"] = T0.isoformat(timespec="seconds")
+    tg, drive, ig = FakeTelegram(), FakeDrive(), FakeIG()
+    ctx = Context(cfg=cfg, state=state, telegram=tg, drive=drive,
+                  ig_factory=lambda p: ig, sleep=lambda s: None, probe=lambda p: GOOD,
+                  transcode=None, now_fn=lambda: now_box[0])
+
+    now_box[0] = T0 + timedelta(minutes=85)   # first tick ever, long after the card was sent
+    assert tick_timers(ctx) == [f"offline_restart:f1"]
+    assert state.get("f1")["status"] == AWAITING
+    assert "I was offline" in tg.sent[-1][0] and "Nothing was posted" in tg.sent[-1][0]
+
+    # Listener alive again: auto-post only after 30 more minutes of listening
+    for m in range(86, 115):
+        now_box[0] = T0 + timedelta(minutes=m)
+        assert not any(a.startswith("autopost") for a in tick_timers(ctx))
+    now_box[0] = T0 + timedelta(minutes=115)
+    assert tick_timers(ctx) == ["autopost:f1:posted"]
+
+    # A gap mid-window (crash) restarts the window again
+    state2 = State()
+    state2.add_awaiting("page1", "f2", "b.mp4", "t2", 6, queued_day="2026-12-20")
+    state2.items["f2"]["queued_at"] = T0.isoformat(timespec="seconds")
+    ctx.state = state2
+    for m in range(0, 20):
+        now_box[0] = T0 + timedelta(minutes=m)
+        tick_timers(ctx)
+    now_box[0] = T0 + timedelta(minutes=40)   # 20-min silence
+    assert tick_timers(ctx) == ["offline_restart:f2"]
+    assert state2.get("f2")["status"] == AWAITING
 
 
 def test_uncertain_publish_and_recent_post_dedup():

@@ -1,8 +1,9 @@
 name: poll
 
+# Manual / backup listener only (dashboard "Run Now"). Normal listening happens inside the
+# queue run right after the card is sent. No GitHub timer: queued timer runs could cancel a
+# waiting cron-job.org slot run (GitHub keeps only one waiting run per concurrency group).
 on:
-  schedule:
-    - cron: "*/5 * * * *"   # GitHub's minimum; real runs are often delayed a few minutes
   workflow_dispatch:
     inputs:
       dry_run:

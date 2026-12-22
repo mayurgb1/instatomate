@@ -34,6 +34,8 @@ from .state import (AWAITING, DRY_RUN_OK, FAILED, INVALID, POSTED, PUBLISHING, S
 from .telegram import TelegramClient, approval_keyboard, esc, parse_callback
 
 log = logging.getLogger("poll")
+# Max silence between listener ticks before we consider the bot to have been offline
+HEARTBEAT_GAP_MINUTES = 5
 
 
 class QuotaExceeded(PermanentError):
@@ -62,6 +64,7 @@ class Context:
     save: Callable[[], None] = lambda: None
     now_fn: Callable[[], datetime] = lambda: datetime.now(timezone.utc)
     seen: set = field(default_factory=set)
+    prepare_videos: bool = False
 
     def retry(self, fn, what):
         return with_retry(fn, attempts=self.cfg.retry_attempts,
@@ -134,14 +137,39 @@ def tick_timers(ctx: Context) -> list[str]:
         if not page:
             continue
 
-        # 1. Awaiting approval -> remind every 5 min, auto-post at 30 min
+        # 1. Awaiting approval -> remind every 5 min, auto-post at 30 min.
+        # FAIL-SAFE: the 30-min clock only counts time the bot was actually listening
+        # (heartbeat every tick). If it was offline (crash / no runner), the window restarts
+        # instead of auto-posting a reel you may have tried to skip.
         if item.get("status") == AWAITING and timeout_m > 0:
             q_at = _parse_iso(item.get("queued_at"))
             if not q_at:
                 continue
-            elapsed_m = (now - q_at).total_seconds() / 60.0
+            gap = timedelta(minutes=HEARTBEAT_GAP_MINUTES)
+            last_hb = _parse_iso(item.get("last_heartbeat"))
+            since = _parse_iso(item.get("listen_since"))
+            hb_fields = {"last_heartbeat": _iso(now)}
+            if since is None or last_hb is None or (now - last_hb) > gap:
+                offline_from = last_hb or q_at
+                if (now - offline_from) > gap:
+                    tz = ZoneInfo(ctx.cfg.timezone)
+                    ctx.notify(
+                        f"⚠️ <b>{esc(page.name)}</b>: I was offline from "
+                        f"{offline_from.astimezone(tz):%I:%M %p} to {now.astimezone(tz):%I:%M %p} "
+                        f"and may have missed your taps on <code>{esc(item['name'])}</code>.\n"
+                        f"Nothing was posted. Tap ✅ Post or ❌ Skip again — the {timeout_m}-min "
+                        "auto-post timer restarted now."
+                    )
+                    actions.append(f"offline_restart:{file_id}")
+                since = now
+                hb_fields["listen_since"] = _iso(now)
+            ctx.state.mark(file_id, AWAITING, **hb_fields)
+            ctx.save()
+            start = max(q_at, since)
+            elapsed_m = (now - start).total_seconds() / 60.0
             if elapsed_m >= timeout_m:
-                log.info("[%s] %s waited %.1fm (>= %dm) – auto-posting!", page.key, item["name"], elapsed_m, timeout_m)
+                log.info("[%s] %s: listened %.1fm with no tap (>= %dm) – auto-posting!",
+                         page.key, item["name"], elapsed_m, timeout_m)
                 if ctx.state.begin_publish(file_id):
                     ctx.save()
                     res = _run_publish_guarded(ctx, page, file_id, item, auto_posted=True)
@@ -149,7 +177,8 @@ def tick_timers(ctx: Context) -> list[str]:
                     ctx.save()
                 continue
             if rem_m > 0 and elapsed_m >= rem_m:
-                last_r = _parse_iso(item.get("last_reminder_at")) or q_at
+                last_r = _parse_iso(item.get("last_reminder_at"))
+                last_r = max(last_r, start) if last_r else start
                 if (now - last_r).total_seconds() / 60.0 >= rem_m:
                     left = max(1, int(round(timeout_m - elapsed_m)))
                     ctx.notify(
@@ -269,9 +298,11 @@ def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item:
     credit = (item.get("permission") or {}).get("creator", "")
     try:
         tc = trend_context(ctx.cfg)
+        from . import prepare as prep
         with tempfile.TemporaryDirectory() as tmp:
-            vpath = os.path.join(tmp, "reel.mp4")
-            ctx.retry(lambda: ctx.drive.download(file_id, vpath), "download for caption rewrite")
+            vpath = prep.get_prepared(file_id) or os.path.join(tmp, "reel.mp4")
+            if not os.path.exists(vpath):
+                ctx.retry(lambda: ctx.drive.download(file_id, vpath), "download for caption rewrite")
             new_cap = generate_caption(
                 vpath, ctx.cfg.gemini_api_key,
                 model=ctx.cfg.caption_model,
@@ -314,6 +345,7 @@ def _queue_next_for_page(ctx: Context, page: PageConfig) -> bool:
             ctx.cfg, ctx.state, ctx.telegram, ctx.drive, page,
             now=ctx.local_now(), force=False,
             on_empty_trends=lambda: _run_trends_safe(ctx, page),
+            prepare_video=ctx.prepare_videos,
         )
     except Exception as exc:  # noqa: BLE001
         log.warning("[%s] could not queue next reel: %s", page.key, exc)
@@ -347,6 +379,8 @@ def handle_skip(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: di
         ctx.notify(f"❌ Could not move <b>{esc(item['name'])}</b> to skipped:\n<code>{esc(str(exc))}</code>")
         return "error"
     ctx.state.mark(file_id, SKIPPED)
+    from . import prepare as prep
+    prep.discard(file_id)
     append_posted_log(ctx.cfg.posted_log, page.key, file_id, item["name"], SKIPPED)
     ctx.edit(item, f"⏭ <b>{esc(page.name)}</b>: skipped {esc(item['name'])}")
     ctx.save()
@@ -461,9 +495,16 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
 
     errs = video.validate_caption(caption, ctx.cfg.video)
 
+    from . import prepare as prep
+    ready = prep.get_prepared(file_id)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "reel.mp4")
-        ctx.retry(lambda: drive.download(file_id, path), "download from Drive")
+        if ready:
+            # Prepared before the card was sent: skip download & conversion, go straight to Instagram
+            log.info("[%s] using pre-prepared video for %s", page.key, item["name"])
+            path = ready
+        else:
+            ctx.retry(lambda: drive.download(file_id, path), "download from Drive")
         try:
             info = ctx.probe(path)
         except ValueError as exc:
@@ -581,6 +622,8 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
         })
     ctx.state.mark(file_id, POSTED, **extra)
     ctx.save()
+    from . import prepare as prep
+    prep.discard(file_id)
 
     # 2. PUSH TELEGRAM MESSAGE FIRST!
     if auto_posted:
@@ -758,6 +801,8 @@ def main() -> int:
         ig_factory=lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host),
         save=lambda: state.save(cfg.state_file),
     )
+    from . import prepare as prep
+    ctx.prepare_videos = prep.tools_available()
     pending_start = has_active(state)
     log.info("poll run (dry_run=%s, offset=%d, active=%s)", cfg.dry_run, state.offset, pending_start)
     # Stay online for the whole approval window (30 min + auto-post alerts) so taps answer in ~1s

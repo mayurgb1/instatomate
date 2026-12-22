@@ -101,6 +101,7 @@ def queue_one(
     now: datetime | None = None,
     force: bool = False,
     on_empty_trends=None,
+    prepare_video: bool = False,
 ) -> bool:
     tz = ZoneInfo(cfg.timezone)
     now = now or datetime.now(tz)
@@ -170,29 +171,47 @@ def queue_one(
 
     txt_id, caption = drive.find_caption(page.folder_id, f["name"])
     ai_note = ""
-    if not caption and cfg.gemini_api_key:
-        try:
-            tc = trend_context(cfg)
-            with tempfile.TemporaryDirectory() as tmp:
-                vpath = os.path.join(tmp, "reel.mp4")
+    need_ai = not caption and bool(cfg.gemini_api_key)
+    ready_note = ""
+    prepared = False
+    if need_ai or prepare_video:
+        from . import prepare as prep
+        with tempfile.TemporaryDirectory() as tmp:
+            vpath = os.path.join(tmp, "reel.mp4")
+            try:
                 drive.download(f["id"], vpath)
-                caption = generate_caption(
-                    vpath, cfg.gemini_api_key,
-                    model=cfg.caption_model,
-                    page_name=page.name,
-                    trending_hashtags=tc.get("trending_hashtags"),
-                    top_hooks=tc.get("top_hooks"),
-                    seo_keywords=tc.get("seo_keywords"),
-                    max_chars=cfg.video.get("max_caption_chars", 2200),
-                    max_hashtags=cfg.video.get("ai_max_hashtags", 12),
-                )
-            ai_note = " <i>(AI-generated)</i>"
-            log.info("[%s] generated AI caption for %s (%d chars)", page.key, f["name"], len(caption))
-        except Exception as exc:  # noqa: BLE001
-            log.warning("[%s] AI caption failed for %s: %s", page.key, f["name"], exc)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("[%s] download failed for %s: %s", page.key, f["name"], exc)
+                vpath = ""
+            if vpath and need_ai:
+                try:
+                    tc = trend_context(cfg)
+                    caption = generate_caption(
+                        vpath, cfg.gemini_api_key,
+                        model=cfg.caption_model,
+                        page_name=page.name,
+                        trending_hashtags=tc.get("trending_hashtags"),
+                        top_hooks=tc.get("top_hooks"),
+                        seo_keywords=tc.get("seo_keywords"),
+                        max_chars=cfg.video.get("max_caption_chars", 2200),
+                        max_hashtags=cfg.video.get("ai_max_hashtags", 12),
+                    )
+                    ai_note = " <i>(AI-generated)</i>"
+                    log.info("[%s] generated AI caption for %s (%d chars)", page.key, f["name"], len(caption))
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("[%s] AI caption failed for %s: %s", page.key, f["name"], exc)
+            if vpath and prepare_video:
+                ready, summary = prep.prepare(
+                    vpath, f["id"], cfg.video,
+                    auto_transcode=cfg.video.get("auto_transcode", True))
+                prepared = ready is not None
+                ready_note = (f"\n🎞 <b>Video ready:</b> {esc(summary)}" if prepared
+                              else f"\n⚠️ <b>Video check:</b> {esc(summary)}")
+                log.info("[%s] prepared %s: %s (%s)", page.key, f["name"], prepared, summary)
 
     size_mb = int(f.get("size", 0)) / 1_048_576
     text = format_approval_text(cfg, page, f["name"], f["id"], caption, size_mb, ai_note, older=is_older)
+    text += ready_note
     msg_id = tg.send_message(cfg.telegram_user_id, text, approval_keyboard(page.key, f["id"]))
     state.add_awaiting(
         page.key, f["id"], f["name"], txt_id, msg_id,
@@ -206,14 +225,35 @@ def queue_one(
 
 
 def run_queue(cfg: Config, state: State, tg, drive, now: datetime, force: bool = False,
-              save=lambda: None, on_empty_trends=None) -> int:
+              save=lambda: None, on_empty_trends=None, now_mode: bool = False,
+              prepare_video: bool = False) -> int:
+    """force: always offer a reel. now_mode: the trigger itself IS the slot (cron-job.org is the
+    only clock) – offer a reel now, still respecting daily quota and one-open-card."""
     queued, errors = 0, 0
     for page in cfg.pages.values():
         try:
             page.require("folder_id")
             if force:
                 queued += queue_one(cfg, state, tg, drive, page, now=now, force=True,
-                                    on_empty_trends=on_empty_trends)
+                                    on_empty_trends=on_empty_trends, prepare_video=prepare_video)
+                save()
+                continue
+            if now_mode:
+                day_str = now.date().isoformat()
+                key = f"{day_str} {now:%H:%M}"
+                log.info("[%s] slot %s triggered by scheduler", page.key, key)
+                if state.posts_today(page.key, day_str) >= cfg.daily_post_quota:
+                    tg.send_message(cfg.telegram_user_id,
+                                    f"✅ <b>{esc(page.name)}</b>: daily goal reached "
+                                    f"({cfg.daily_post_quota}/{cfg.daily_post_quota}) – skipping the {now:%H:%M} slot.")
+                elif state.has_open_prompt(page.key):
+                    tg.send_message(cfg.telegram_user_id,
+                                    f"⏳ <b>{esc(page.name)}</b>: {now:%H:%M} slot skipped – a reel is "
+                                    "still waiting for your tap (✅ Post / ❌ Skip).")
+                else:
+                    queued += queue_one(cfg, state, tg, drive, page, now=now, force=False,
+                                        on_empty_trends=on_empty_trends, prepare_video=prepare_video)
+                state.mark_slot(page.key, key)
                 save()
                 continue
             due, expired = due_slots(page.times, now, state.slots_done(page.key),
@@ -244,6 +284,7 @@ def main(argv=None) -> int:
     setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--now", action="store_true", help="this trigger is the slot (cron-job.org clock)")
     args = ap.parse_args(argv)
     cfg = load_config()
     cfg.require("telegram_token", "telegram_user_id", "google_sa_info")
@@ -253,8 +294,13 @@ def main(argv=None) -> int:
     now = datetime.now(ZoneInfo(cfg.timezone))
     log.info("queue run at %s (dry_run=%s)", now.isoformat(timespec="minutes"), cfg.dry_run)
     try:
+        from . import prepare as prep
+        do_prepare = prep.tools_available()
+        if not do_prepare:
+            log.info("ffprobe not available – video will be prepared at Post time instead")
         errors = run_queue(cfg, state, tg, drive, now, args.force,
-                           save=lambda: state.save(cfg.state_file))
+                           save=lambda: state.save(cfg.state_file),
+                           now_mode=args.now, prepare_video=do_prepare)
     finally:
         state.save(cfg.state_file)
     return 1 if errors else 0
