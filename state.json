@@ -18,8 +18,8 @@
       },
       "2026-12-23": {
         "empty_alerted": true,
-        "posts": 2,
-        "prompts": 4
+        "posts": 3,
+        "prompts": 5
       }
     }
   },
@@ -224,6 +224,24 @@
       "txt_id": null,
       "updated_at": "2026-12-23T06:33:56+00:00"
     },
+    "1O6c-ntvKLdqezn4xCYR9woPzZ1ibpl68": {
+      "attempts": 1,
+      "caption": "Mom is calling you, but the lifeguard says she’s dead. Who do you trust? 💀\nSurvival depends on your choice in this dark stickman horror story and uncanny interactive scenario.\nComment A or B—the most votes decide what happens next! 👇\n\n#stickmananimation #horrorrules #whatwouldyoudo #survivalpov #deadlychoice #interactivestory #scarystories #darkanimation #survivalsimulation #plottwist #animation #reels #viralreels #explorepage #trendingreels",
+      "container_id": "18123975980098148",
+      "last_heartbeat": "2026-12-23T13:38:50+00:00",
+      "last_reminder_at": "2026-12-23T13:36:44+00:00",
+      "listen_since": "2026-12-23T13:31:42+00:00",
+      "media_id": "18237318394331257",
+      "message_id": 120,
+      "name": "2026-12-23_0644.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhSwZXXsdpj/",
+      "queued_at": "2026-12-23T13:31:41+00:00",
+      "queued_day": "2026-12-23",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-23T13:41:10+00:00"
+    },
     "1Wq8RihJYQp_bRcsJdCKQOUrvBvjt6W94": {
       "attempts": 1,
       "caption": "Day 2. 12:08 AM. An unknown number says “Turn off your light… they can see you.” 📱\nThen someone knocks — and it sounds just like Mom. 🚪\n\nWhat do you do? A) Trust your mom or B) Trust the stranger 👇 Comment A or B\n\n#stickman #stickmananimation #horrorstory #scarystories #creepy #horrortok #whatwouldyoudo #choosewisely #storytime #animation #reels #reelsinstagram",
@@ -403,7 +421,8 @@
     "1C8e2TV1jxKgxpg26cCp_DYLWNZKXlL2R",
     "1O6c-ntvKLdqezn4xCYR9woPzZ1ibpl68",
     "1X3oT69Tpwps_3fBWTH8FJobNHmf6M1Nk",
-    "11LTIGUejwGbGbbRS99hi-abD76Jb3mwq"
+    "11LTIGUejwGbGbbRS99hi-abD76Jb3mwq",
+    "1gU5Kd9AFhjEc36OI7BB9lr1fqtjl75BD"
   ],
   "slots_done": {
     "page1": [
@@ -426,8 +445,9 @@
       "2026-12-22 20:15",
       "2026-12-23 02:00",
       "2026-12-23 12:01",
-      "2026-12-23 17:45"
+      "2026-12-23 17:45",
+      "2026-12-23 19:00"
     ]
   },
-  "telegram_offset": 131109080
+  "telegram_offset": 131109081
 }
