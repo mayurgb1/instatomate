@@ -1,11 +1,6 @@
 {
   "daily": {
     "page1": {
-      "2026-12-20": {
-        "empty_alerted": false,
-        "posts": 3,
-        "prompts": 4
-      },
       "2026-12-21": {
         "empty_alerted": true,
         "posts": 4,
@@ -20,6 +15,11 @@
         "empty_alerted": true,
         "posts": 4,
         "prompts": 6
+      },
+      "2026-12-24": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 1
       }
     }
   },
@@ -45,6 +45,28 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-22T08:13:12+00:00"
+    },
+    "11LTIGUejwGbGbbRS99hi-abD76Jb3mwq": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-23T21:02:28+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "Green slime vs. mirror wings—only one of these pilots is making it home. ✈️\n\nPlane de-icing facts: how thick green slime (antifreeze) outsmarts freezing snow and ice.\n\nWhich pilot would you trust with your life: Captain Slime or Captain Shiny?\n\n#stickmanstory #aviationfacts #survivalsimulation #3danimation #whatwouldyoudo #deicing #plottwist #winterweather #animation #storytime #reelsviral #explorepage #trendingreels #mystery #suspense",
+      "container_id": "18124043285098148",
+      "last_autopost_alert_at": "2026-12-23T21:15:07+00:00",
+      "last_heartbeat": "2026-12-23T21:01:22+00:00",
+      "last_reminder_at": "2026-12-23T20:56:20+00:00",
+      "listen_since": "2026-12-23T20:31:11+00:00",
+      "media_id": "18103323767106711",
+      "message_id": 126,
+      "name": "2026-12-23_1224.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhTi8RTAGIb/",
+      "queued_at": "2026-12-23T20:31:10+00:00",
+      "queued_day": "2026-12-24",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-23T21:17:38+00:00"
     },
     "155QjIInxH-OsJK5LAHiows4msZzxbe3z": {
       "attempts": 0,
@@ -444,9 +466,6 @@
   ],
   "slots_done": {
     "page1": [
-      "2026-12-20 18:15",
-      "2026-12-20 18:45",
-      "2026-12-20 19:15",
       "2026-12-21 12:30",
       "2026-12-21 17:00",
       "2026-12-21 02:00",
@@ -465,7 +484,8 @@
       "2026-12-23 12:01",
       "2026-12-23 17:45",
       "2026-12-23 19:00",
-      "2026-12-23 20:15"
+      "2026-12-23 20:15",
+      "2026-12-24 02:00"
     ]
   },
   "telegram_offset": 131109083
