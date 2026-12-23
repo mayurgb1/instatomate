@@ -18,8 +18,8 @@
       },
       "2026-12-23": {
         "empty_alerted": true,
-        "posts": 0,
-        "prompts": 0
+        "posts": 1,
+        "prompts": 3
       }
     }
   },
@@ -45,6 +45,21 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-22T08:13:12+00:00"
+    },
+    "155QjIInxH-OsJK5LAHiows4msZzxbe3z": {
+      "attempts": 0,
+      "caption": "We’ve given up on the children… is AI really the future of San Francisco? 🤖💀\n\nA dark comedy animation about the tech industry's obsession with AI over the next generation.\n\nDrop a ‘🤖’ if you think AI is taking over or a ‘👶’ if kids are still the future!\n\n#aiart #darkhumor #techsatire #3danimation #stickmanstory #whatwouldyoudo #sanfrancisco #futuretech #plottwist #socialcommentary #reelsviral #trendingreels #explorepage #animation #storytime",
+      "last_heartbeat": "2026-12-23T06:39:06+00:00",
+      "last_reminder_at": "2026-12-23T06:39:06+00:00",
+      "listen_since": "2026-12-23T06:34:04+00:00",
+      "message_id": 111,
+      "name": "2026-12-23_0637.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-23T06:34:04+00:00",
+      "queued_day": "2026-12-23",
+      "status": "skipped",
+      "txt_id": null,
+      "updated_at": "2026-12-23T06:39:22+00:00"
     },
     "1An6f6xgpvNH7jACTbwy3Qo34ktftSR73": {
       "attempts": 1,
@@ -177,6 +192,20 @@
       "txt_id": null,
       "updated_at": "2026-12-22T12:28:36+00:00"
     },
+    "1N1yPiGPi7Coo0v8Z0blk3cym2iHP6LF-": {
+      "attempts": 0,
+      "caption": null,
+      "last_heartbeat": "2026-12-23T06:33:34+00:00",
+      "listen_since": "2026-12-23T06:33:09+00:00",
+      "message_id": 110,
+      "name": "2026-12-23_0636.mp4",
+      "page": "page1",
+      "queued_at": "2026-12-23T06:33:08+00:00",
+      "queued_day": "2026-12-23",
+      "status": "skipped",
+      "txt_id": null,
+      "updated_at": "2026-12-23T06:33:56+00:00"
+    },
     "1Wq8RihJYQp_bRcsJdCKQOUrvBvjt6W94": {
       "attempts": 1,
       "caption": "Day 2. 12:08 AM. An unknown number says “Turn off your light… they can see you.” 📱\nThen someone knocks — and it sounds just like Mom. 🚪\n\nWhat do you do? A) Trust your mom or B) Trust the stranger 👇 Comment A or B\n\n#stickman #stickmananimation #horrorstory #scarystories #creepy #horrortok #whatwouldyoudo #choosewisely #storytime #animation #reels #reelsinstagram",
@@ -189,6 +218,23 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-19T17:54:23+00:00"
+    },
+    "1YXBDyBoJJeauaOXd7uMCjfyJlYzwVLDL": {
+      "attempts": 1,
+      "caption": "He thought he caught a killer… until the victim asked for her wallet back 💀\n\nA dark 3D survival simulation about a subway wallet find that leads to a deadly moral dilemma.\n\nWho was the real monster here? Drop your theory in the comments ⬇️\n\n#subwaymystery #darkanimation #plottwist #moralchoice #scarystories #survivalpov #3danimation #storytime #horrortale #uncanny #animation #reels #viralreels #explorepage #trendingreels",
+      "container_id": "18123923522098148",
+      "last_heartbeat": "2026-12-23T06:40:10+00:00",
+      "listen_since": "2026-12-23T06:40:10+00:00",
+      "media_id": "18153935809562115",
+      "message_id": 113,
+      "name": "2026-12-23_0639.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhSAaciqf4w/",
+      "queued_at": "2026-12-23T06:40:10+00:00",
+      "queued_day": "2026-12-23",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-23T06:41:36+00:00"
     },
     "1Z1fduWAC8SdVWXlVsD2ZcszSW6BELoWm": {
       "attempts": 0,
@@ -335,7 +381,9 @@
     "1GFkCQgdHYVcbiSPZE2xOz21xXC0goo-k",
     "1JAmRDKvEXrFmjBkQL3otU_mUa43RZT0Q",
     "1An6f6xgpvNH7jACTbwy3Qo34ktftSR73",
-    "1_qz_Rgxef17Mg2c2DRHExxgq7qo0TR51"
+    "1_qz_Rgxef17Mg2c2DRHExxgq7qo0TR51",
+    "1C8e2TV1jxKgxpg26cCp_DYLWNZKXlL2R",
+    "1O6c-ntvKLdqezn4xCYR9woPzZ1ibpl68"
   ],
   "slots_done": {
     "page1": [
@@ -356,8 +404,9 @@
       "2026-12-22 17:30",
       "2026-12-22 19:00",
       "2026-12-22 20:15",
-      "2026-12-23 02:00"
+      "2026-12-23 02:00",
+      "2026-12-23 12:01"
     ]
   },
-  "telegram_offset": 131109076
+  "telegram_offset": 131109079
 }
