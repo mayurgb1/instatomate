@@ -98,7 +98,9 @@ trends:
                      medicalanimationmedia, kurzgesagt, scishow, itsheidiwong,
                      circletoonsig, agbap_s, alanbecker, swordspeed, simpsonsjam101,
                      mugrekuin, naturalhabitatshorts, glitch_prod, meatcanyon,
-                     sheddianime, brknsergio, steve_cutts_official, chief.movie, saveo.house]
+                     sheddianime, brknsergio, steve_cutts_official, chief.movie, saveo.house,
+                     agastyam.in, omkar_sanatanii, guru_se_gyan873, stories_untold_podcast_,
+                     themumtapodcast, rudranath1, picsart]
   niche: "viral narrated horror & suspense animation Reels: Pisachini / Indian supernatural folklore animated stories, self-contained moral/money/life-or-death choice dilemmas ('$10,000,000 or save...', Option A vs B), standalone stickman dark plot-twist stories, night-shift horror rules, and cinema-grade 3D dark/survival explainers"
   own_username: stickman.dimension
   max_competitors_per_run: 48   # gentle 2-worker scan (limit=18 recent reels) -> safe under Meta hourly quota

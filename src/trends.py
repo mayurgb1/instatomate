@@ -105,7 +105,8 @@ JUNK_CAPTION_RE = re.compile(
     r"discount code|use code|giveaway alert|"
     r"lowest to highest iq|every iq level|noob vs pro|level 1 vs level|"
     r"made using (kling|runway|sora|pika|hailuo|luma)|kling\s*\d|klingai|"
-    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|animeedit|amv|memes|shitpost)\b)",
+    r"\b(hindu goddess|tantric|sanatan|sanatani|devotional|bhajan|aarti|mantra|astrology|kundali|podcast)\b|"
+    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|animeedit|amv|memes|shitpost|sanatandharma|hinduism|devotional|spirituality|astrology|podcast)\b)",
     re.IGNORECASE,
 )
 
@@ -928,6 +929,8 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
         "  - Crude MS-Paint / white-background doodle comedy or gaming skits (GTA, Minecraft, Sonic, RPG, D&D, funny voice rants)\n"
         "  - Brainrot 'Lowest to Highest IQ' / ragdoll racing / mobile-game meme animations\n"
         "  - Silent stick-fight action clips or AI-generator (Kling/Runway/Sora) anime/cyberpunk visual edits with no narrated story\n"
+        "  - Religious, spiritual, devotional, Hindu deity/goddess/tantra/mantra/astrology lectures, or live-action talking-head podcasts (we ONLY want fictional animated stories & 3D explainers!)\n"
+        "  - Feel-good cute wildlife/pet trivia (e.g. animals adopting each other) with zero suspense, danger, horror, mystery, or dilemma stakes\n"
         "  - Corporate movie/game/TV trailer, studio promo, merch/course ad, or giveaway\n"
         "  - DIY/engineering/hamster builds, mundane food/shopping hacks, or confusing late-series sequels ('Part 4+').\n"
         "Aim to keep ONLY genuine Type (A), (B), or (C) bangers (`keep: true` — even if only 5-10 qualify, NEVER keep cheap filler!), and assign `viral_score` (0-100) judging:\n"
