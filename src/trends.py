@@ -375,8 +375,12 @@ def annotate_series(all_items: list[dict]) -> dict[str, list[dict]]:
                             break
 
             # Pass 2: Chronological sequential match (handles Hindi series with distinct hooks per part)
+            # Scores eligible clusters so exact predecessor (Part N-1) & shared story keywords ALWAYS win
+            # even when a creator interleaves another story's Part 1 between Part 3 and Part 4!
             if matched is None and p > 1:
                 has_non_ascii = any(ord(ch) > 127 for ch in (it.get("caption") or ""))
+                best_cl = None
+                best_score = -1.0
                 for cl in reversed(clusters):
                     if p in cl["parts"]:
                         continue
@@ -384,16 +388,24 @@ def annotate_series(all_items: list[dict]) -> dict[str, list[dict]]:
                     max_existing = max(existing_nums) if existing_nums else 0
                     if p != 99 and p <= max_existing:
                         continue
+                    delta_days = 0.0
                     if it_ts is not None and cl["last_ts"] is not None:
                         delta_days = (it_ts - cl["last_ts"]).total_seconds() / 86400.0
                         if delta_days < -0.5 or delta_days > 8.0:
                             continue
-                    # Don't accidentally merge two completely unrelated long-titled English series
+                    shared = len(cap_words & cl["cap_words"])
+                    # Don't merge two unrelated long-titled English series
                     if not has_non_ascii and not cl["has_non_ascii"]:
-                        if len(t_words) >= 3 and len(cl["title_words"]) >= 3 and not (cap_words & cl["cap_words"]):
+                        if len(t_words) >= 3 and len(cl["title_words"]) >= 3 and shared == 0:
                             continue
-                    matched = cl
-                    break
+                    # Don't jump across missing parts (e.g. Part 1 -> Part 4) unless keywords actually match
+                    if p != 99 and max_existing < p - 1 and shared == 0:
+                        continue
+                    cand_score = (100.0 if (p != 99 and max_existing == p - 1) else 20.0) + (shared * 25.0) - (delta_days * 0.5)
+                    if cand_score > best_score:
+                        best_score = cand_score
+                        best_cl = cl
+                matched = best_cl
 
             if matched is None:
                 matched = {

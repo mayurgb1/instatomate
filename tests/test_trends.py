@@ -563,15 +563,20 @@ def test_order_series_parts_and_favourites_preserve_part_1_to_4():
     p3 = {"id": "k3", "source": "@katha.lok.hindi", "score": 400, "rank_score": 400,
           "permalink": "https://www.instagram.com/reel/P3/", "timestamp": ts(48),
           "caption": "गाँव का कुआँ… पिशाच\nभाग 4 के लिए FOLLOW करो #hindihorror"}
+    # Interleaved unrelated Part 1 posted between Part 3 and Part 4 (real @katha.lok.hindi pattern!)
+    other_p1 = {"id": "other1", "source": "@katha.lok.hindi", "score": 250, "rank_score": 250,
+                "permalink": "https://www.instagram.com/reel/O1/", "timestamp": ts(36),
+                "caption": "मेरी बीवी की लाश 7 साल पुरानी थी\nभाग 2 के लिए FOLLOW करो #hindihorror"}
     p4 = {"id": "k4", "source": "@katha.lok.hindi", "score": 300, "rank_score": 300,
           "permalink": "https://www.instagram.com/reel/P4/", "timestamp": ts(24),
-          "caption": "पिशाचों का सच… अम्मा\nभाग 5 के लिए FOLLOW करो #hindihorror"}
+          "caption": "अम्मा राख बन गई… पर उसी रात किसी ने फिर से रोटी बनाई\nभाग 5 के लिए FOLLOW करो #hindihorror"}
     standalone = {"id": "z1", "source": "@zackdfilms", "score": 600, "rank_score": 600,
                   "permalink": "https://www.instagram.com/reel/Z1/", "timestamp": ts(10),
                   "caption": "What happens if you hold your breath?"}
 
-    # Even if only Part 2 and standalone made `top`, Part 1, 2, 3, 4 are assembled strictly in 1->2->3->4 order!
-    ordered = order_series_parts([p2, standalone], [p1, p2, p3, p4, standalone], seen_ids=set(), max_total=12, now=NOW)
+    # Even if only Part 2 and standalone made `top`, Part 1, 2, 3, 4 are assembled strictly in 1->2->3->4 order
+    # without getting hijacked by the interleaved unrelated Part 1!
+    ordered = order_series_parts([p2, standalone], [p1, p2, p3, other_p1, p4, standalone], seen_ids=set(), max_total=12, now=NOW)
     assert [x["id"] for x in ordered] == ["k1", "k2", "k3", "k4", "z1"]
     assert [x.get("series_part") for x in ordered[:4]] == [1, 2, 3, 4]
 
