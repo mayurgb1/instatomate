@@ -538,14 +538,15 @@ def search_google_for_ig(
                     log.warning("Tavily HTTP %d for query %d: %s", r.status_code, idx, r.text[:120])
             except Exception as exc:  # noqa: BLE001
                 log.warning("Tavily query failed: %s", exc)
-        # 2. Serper.dev Google Search (strip `site:` which Serper free tier blocks; query "instagram reel ...")
+        # 2. Serper.dev Google Search (strip site:/OR/quotes which Serper free tier blocks)
         if serper_key and (not results or idx < 2):
             try:
-                gl = "in" if any(k in clean_q.lower() for k in ("pisachini", "pishachini", "chudail", "indian", "kahani")) else "us"
+                serper_q = re.sub(r'\s+', ' ', re.sub(r'["()]|\bOR\b', ' ', clean_q)).strip()
+                gl = "in" if any(k in serper_q.lower() for k in ("pisachini", "pishachini", "chudail", "indian", "kahani")) else "us"
                 r = s.post(
                     "https://google.serper.dev/search",
                     headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
-                    json={"q": f"instagram reel {clean_q}", "num": 20, "tbs": "qdr:w", "gl": gl},
+                    json={"q": f"instagram reel {serper_q}", "num": 20, "tbs": "qdr:w", "gl": gl},
                     timeout=15,
                 )
                 if r.status_code < 400:
