@@ -491,3 +491,17 @@ def test_refresh_dynamic_seeds_cleans_tags_and_queries(monkeypatch):
     assert "f4f" not in tags and "a" not in tags
     assert len(queries) == 2
     assert "site:" not in queries[0] and "OR" not in queries[0]
+
+
+
+def test_hidden_like_count_viral_reel_passes_quality_floor():
+    from src.trends import effective_likes, passes_quality_floor
+    # Mirrors @katha.lok.hindi viral Reels where creator hides like count (like_count=None, comments=328)
+    hidden_hit = {
+        "like_count": None, "comments_count": 328, "followers": 145_405,
+        "caption": "अम्मा राख बन गई… पर उसी रात किसी ने फिर से रोटी बनाई 😨 #hindihorror #bhootkikahani",
+        "timestamp": ts(16),
+    }
+    assert effective_likes(hidden_hit) == 328 * 75
+    assert score(hidden_hit, NOW, 145_405) > 100
+    assert passes_quality_floor(hidden_hit, NOW, min_likes=2500, min_comments=18)

@@ -65,16 +65,16 @@ BAD_IG_PATHS = {
 # Live Google Search queries (via free Serper.dev or Tavily API, Past 7 Days filter)
 # Searches ALL of Instagram openly by niche — zero dependency on a fixed channel list!
 GOOGLE_SEARCH_QUERIES = [
+    'site:instagram.com/reel "पिशाचिनी" OR "पिशाच" कहानी horror animation',
+    'site:instagram.com/reel "लाश" OR "भूत" कहानी hindi horror story',
+    'site:instagram.com/reel "bhootkikahani" OR "darawnikahani" OR "hindihorror" 3d animation',
     'site:instagram.com/reel "pisachini" OR "pishachini" OR "chudail" animation OR story',
-    'site:instagram.com/reel "pisachini" OR "pishachini" part 1 horror',
-    'site:instagram.com/reel "indian horror" OR "horror kahani" OR "bhootiya kahani" 3d animation',
+    'site:instagram.com/reel "indian horror" OR "hindikahani" 3d animated horror',
     'site:instagram.com/reel "what would you do" animation storytime',
     'site:instagram.com/reel "stickman" horror OR survival OR mystery',
     'site:instagram.com/reel "night shift" OR "scary rules" horror animation',
     'site:instagram.com/reel "plot twist" horror OR thriller animation "part 1"',
     'site:instagram.com/reel "3d animation" horror OR survival OR "what if"',
-    'site:instagram.com "pisachini" OR "pishachini" OR "chudail" horror reels',
-    'site:instagram.com "what would you do" OR "your choice" animated reels',
 ]
 # Legacy optional YouTube Shorts queries (disabled when web_scrape: false)
 WEB_DISCOVERY_QUERIES = [
@@ -105,8 +105,8 @@ JUNK_CAPTION_RE = re.compile(
     r"discount code|use code|giveaway alert|"
     r"lowest to highest iq|every iq level|noob vs pro|level 1 vs level|"
     r"made using (kling|runway|sora|pika|hailuo|luma)|kling\s*\d|klingai|"
-    r"\b(hindu goddess|tantric|sanatan|sanatani|devotional|bhajan|aarti|mantra|astrology|kundali|podcast)\b|"
-    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|animeedit|amv|memes|shitpost|sanatandharma|hinduism|devotional|spirituality|astrology|podcast)\b)",
+    r"\b(hindu goddess|tantric|devotional|bhajan|aarti|mantra|astrology|kundali|podcast)\b|"
+    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|animeedit|amv|memes|shitpost|devotional|spirituality|astrology|podcast)\b)",
     re.IGNORECASE,
 )
 
@@ -140,8 +140,18 @@ def debate_rate(m: dict) -> float:
     return round((comments / likes) * 100.0, 2)
 
 
+def effective_likes(m: dict) -> int:
+    """Return like_count, or estimate from comments when a creator hides likes (`like_count=None`).
+    Viral Hindi/global story pages frequently hide likes on Reels getting 100-1,500+ comments."""
+    lc = m.get("like_count")
+    if lc is not None:
+        return int(lc)
+    cmts = int(m.get("comments_count") or 0)
+    return cmts * 75 if cmts >= 25 else 0
+
+
 def raw_engagement(m: dict) -> float:
-    return float((m.get("like_count") or 0) + 5 * (m.get("comments_count") or 0))
+    return float(effective_likes(m) + 5 * (m.get("comments_count") or 0))
 
 
 def age_hours(m: dict, now: datetime) -> float | None:
@@ -155,7 +165,7 @@ def score(m: dict, now: datetime, followers: int | None = None) -> float:
     """Engagement velocity weighted toward comments (debate/share signal), with soft
     sub-linear follower scaling so BOTH rising small-account breakouts AND mega-viral
     100K-like hits rank at the top, while low-engagement flops sink."""
-    likes = m.get("like_count") or 0
+    likes = effective_likes(m)
     comments = m.get("comments_count") or 0
     ah = age_hours(m, now)
     age_h = 72.0 if ah is None else ah
@@ -243,7 +253,7 @@ def passes_quality_floor(it: dict, now: datetime | None, min_likes: int, min_com
         return True
     if LATE_SERIES_RE.search(cap):
         return False
-    likes = it.get("like_count") or 0
+    likes = effective_likes(it)
     comments = it.get("comments_count") or 0
     followers = it.get("followers") or 0
     ah = age_hours(it, now) if now is not None else None
@@ -428,7 +438,12 @@ def format_report(result: dict, queried: list[str], suggested: list[str], now_lo
         ai_txt = f" 🧠{int(ai_sc)}" if ai_sc is not None else ""
         age_txt = _fmt_age_short(it, now_local)
         likes = it.get("like_count")
-        likes_txt = f"{likes:,}" if isinstance(likes, int) else (likes or "?")
+        if isinstance(likes, int):
+            likes_txt = f"{likes:,}"
+        elif effective_likes(it) > 0:
+            likes_txt = f"~{effective_likes(it):,}(hidden)"
+        else:
+            likes_txt = "?"
         cmts = it.get("comments_count") or 0
         cmts_txt = f"{cmts:,}" if isinstance(cmts, int) else cmts
         lines.append(
