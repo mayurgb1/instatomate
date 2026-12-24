@@ -120,6 +120,7 @@ def test_autonomous_page_publishes_without_approval_and_sends_growth_meter(tmp_p
     cfg = Config(
         pages={"page2": p2},
         telegram_user_id=1,
+        state_file=str(tmp_path / "state.json"),
         growth_file=str(tmp_path / "growth.json"),
         posted_log=str(tmp_path / "posted.txt"),
         preconvert_ready=0,
