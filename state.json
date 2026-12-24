@@ -18,8 +18,8 @@
       },
       "2026-12-24": {
         "empty_alerted": false,
-        "posts": 3,
-        "prompts": 7
+        "posts": 4,
+        "prompts": 8
       }
     }
   },
@@ -99,6 +99,23 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-24T12:18:39+00:00"
+    },
+    "19WsELp9E-Xx6RVQr5hHC-Du6c9iKVgG9": {
+      "attempts": 1,
+      "caption": "Mom is on the phone from Paris, but she just walked down your stairs... 💀\nSurvive this dark choice dilemma in a Home Alone style horror animation with a massive plot twist.\nWhat’s the move: A or B? Comment your choice below!\n\n#stickmananimation #horrorrules #whatwouldyoudo #survivalpov #plottwist #interactivestory #scarystories #darkanimation #urbanlegends #creepystories #animation #reels #viralreels #explorepage #trendingreels",
+      "container_id": "18124166981098148",
+      "last_heartbeat": "2026-12-24T13:31:53+00:00",
+      "listen_since": "2026-12-24T13:31:03+00:00",
+      "media_id": "18519410584098880",
+      "message_id": 158,
+      "name": "2026-12-24_1232.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhVUXggs7nh/",
+      "queued_at": "2026-12-24T13:31:02+00:00",
+      "queued_day": "2026-12-24",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-24T13:33:38+00:00"
     },
     "1An6f6xgpvNH7jACTbwy3Qo34ktftSR73": {
       "attempts": 1,
@@ -578,8 +595,9 @@
       "2026-12-23 20:15",
       "2026-12-24 02:00",
       "2026-12-24 12:00",
-      "2026-12-24 17:45"
+      "2026-12-24 17:45",
+      "2026-12-24 19:00"
     ]
   },
-  "telegram_offset": 131109091
+  "telegram_offset": 131109093
 }
