@@ -515,30 +515,16 @@ def search_google_for_ig(
     discovered: list[str] = []
     for idx, q in enumerate(picked):
         results: list[tuple[str, str, str]] = []
-        if serper_key:
-            try:
-                gl = "in" if any(k in q.lower() for k in ("pisachini", "pishachini", "chudail", "indian", "kahani")) else "us"
-                r = s.post(
-                    "https://google.serper.dev/search",
-                    headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
-                    json={"q": q, "num": 20, "tbs": "qdr:w", "gl": gl},
-                    timeout=15,
-                )
-                if r.status_code < 400:
-                    for item in r.json().get("organic") or []:
-                        results.append((item.get("link", ""), item.get("title", ""), item.get("snippet", "")))
-                else:
-                    log.warning("Serper HTTP %d for query %d: %s", r.status_code, idx, r.text[:120])
-            except Exception as exc:  # noqa: BLE001
-                log.warning("Serper query failed: %s", exc)
-        if not results and tavily_key:
+        clean_q = re.sub(r"\bsite:\S+\s*", "", q).strip()
+        # 1. Prefer Tavily (supports native include_domains=["instagram.com"] + days=7)
+        if tavily_key:
             try:
                 r = s.post(
                     "https://api.tavily.com/search",
                     headers={"Content-Type": "application/json"},
                     json={
                         "api_key": tavily_key,
-                        "query": q.replace("site:instagram.com/reel ", "").replace("site:instagram.com ", ""),
+                        "query": clean_q,
                         "include_domains": ["instagram.com"],
                         "max_results": 20,
                         "days": 7,
@@ -552,6 +538,23 @@ def search_google_for_ig(
                     log.warning("Tavily HTTP %d for query %d: %s", r.status_code, idx, r.text[:120])
             except Exception as exc:  # noqa: BLE001
                 log.warning("Tavily query failed: %s", exc)
+        # 2. Serper.dev Google Search (strip `site:` which Serper free tier blocks; query "instagram reel ...")
+        if serper_key and (not results or idx < 2):
+            try:
+                gl = "in" if any(k in clean_q.lower() for k in ("pisachini", "pishachini", "chudail", "indian", "kahani")) else "us"
+                r = s.post(
+                    "https://google.serper.dev/search",
+                    headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
+                    json={"q": f"instagram reel {clean_q}", "num": 20, "tbs": "qdr:w", "gl": gl},
+                    timeout=15,
+                )
+                if r.status_code < 400:
+                    for item in r.json().get("organic") or []:
+                        results.append((item.get("link", ""), item.get("title", ""), item.get("snippet", "")))
+                else:
+                    log.warning("Serper HTTP %d for query %d: %s", r.status_code, idx, r.text[:120])
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Serper query failed: %s", exc)
 
         for url, title, snippet in results:
             for h in _extract_handles_from_text(url, title, snippet):
