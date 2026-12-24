@@ -26,6 +26,7 @@ jobs:
       - name: Refresh Instagram tokens and update secrets
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}          # used by the gh CLI (preinstalled on runners)
+          CHANNELS_SECRETS_JSON: ${{ secrets.CHANNELS_SECRETS_JSON }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
           IG_PAGE1_TOKEN: ${{ secrets.IG_PAGE1_TOKEN }}

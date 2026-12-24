@@ -6,6 +6,10 @@ name: queue
 on:
   workflow_dispatch:
     inputs:
+      page:
+        description: "Optional page key (e.g. page1, page2; blank = auto-match schedule)"
+        type: string
+        default: ""
       force:
         description: "Queue one reel per page now (ignore daily goal / open card)"
         type: boolean
@@ -31,6 +35,7 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
       GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      CHANNELS_SECRETS_JSON: ${{ secrets.CHANNELS_SECRETS_JSON }}
       LINKS_FILE_ID: ${{ secrets.LINKS_FILE_ID }}
       DRIVE_PAGE1_FOLDER_ID: ${{ secrets.DRIVE_PAGE1_FOLDER_ID }}
       DRIVE_PAGE2_FOLDER_ID: ${{ secrets.DRIVE_PAGE2_FOLDER_ID }}
@@ -78,7 +83,14 @@ jobs:
           "$HOME/ffbin/ffprobe" -version | head -n1 || echo "ffprobe not available"
 
       - name: Prepare video & send reel card
-        run: python -m src.queue_job ${{ inputs.force && '--force' || '--now' }}
+        env:
+          TARGET_PAGE: ${{ inputs.page }}
+        run: |
+          if [ -n "$TARGET_PAGE" ]; then
+            python -m src.queue_job ${{ inputs.force && '--force' || '--now' }} --page "$TARGET_PAGE"
+          else
+            python -m src.queue_job ${{ inputs.force && '--force' || '--now' }}
+          fi
 
       # Same run, same second: start listening for Post / Skip / Rewrite (no second cold-started run)
       - name: Listen for Telegram taps

@@ -8,3 +8,5 @@ service_account*.json
 reel_downloader/
 .prepared/
 cron curls
+
+tools/puppet_reel/out/

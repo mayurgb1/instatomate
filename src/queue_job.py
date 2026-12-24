@@ -30,8 +30,11 @@ from .telegram import TelegramClient, approval_keyboard, esc
 log = logging.getLogger("queue")
 
 
-def trend_context(cfg: Config) -> dict:
-    """Pull live winning hashtags, opening hooks, and SEO keywords from trends.json."""
+def trend_context(cfg: Config, page: PageConfig | None = None) -> dict:
+    """Pull live winning hashtags, opening hooks, and SEO keywords from trends.json
+    (only for pages opted into Trend Radar via `use_trends: true`)."""
+    if page is not None and not page.use_trends:
+        return {}
     if not cfg.trends.get("use_in_captions", True):
         return {}
     try:
@@ -46,6 +49,20 @@ def trend_context(cfg: Config) -> dict:
         }
     except Exception:  # noqa: BLE001
         return {}
+
+
+def _page_near_slot(times: list[str], now: datetime, window_minutes: int = 25) -> bool:
+    """True if `now` (local) is within ±window_minutes of any configured HH:MM slot (midnight-safe)."""
+    now_min = now.hour * 60 + now.minute
+    for t in times:
+        try:
+            h, m = map(int, t.split(":"))
+        except (ValueError, AttributeError):
+            continue
+        diff = abs(now_min - (h * 60 + m))
+        if min(diff, 1440 - diff) <= window_minutes:
+            return True
+    return False
 
 
 def format_approval_text(cfg: Config, page: PageConfig, name: str, file_id: str,
@@ -109,8 +126,9 @@ def queue_one(
     day_str = now.date().isoformat()
 
     if not force:
-        if state.posts_today(page.key, day_str) >= cfg.daily_post_quota:
-            log.info("[%s] daily post quota (%d) already met for %s", page.key, cfg.daily_post_quota, day_str)
+        quota = cfg.quota_for(page)
+        if state.posts_today(page.key, day_str) >= quota:
+            log.info("[%s] daily post quota (%d) already met for %s", page.key, quota, day_str)
             return False
         if state.prompts_today(page.key, day_str) >= cfg.max_prompts_per_day:
             log.info("[%s] daily prompt cap (%d) reached for %s", page.key, cfg.max_prompts_per_day, day_str)
@@ -121,7 +139,7 @@ def queue_one(
 
     known_ids = state.known_ids(page.key)
     known_names = state.known_names(page.key)
-    logged_ids, logged_names = load_posted_log(cfg.posted_log)
+    logged_ids, logged_names = load_posted_log(cfg.posted_log, page=page.key)
     all_seen_names = known_names | logged_names
     flagged_dups: list = state.data.setdefault("flagged_duplicates", [])
 
@@ -186,11 +204,15 @@ def queue_one(
                 vpath = ""
             if vpath and need_ai:
                 try:
-                    tc = trend_context(cfg)
+                    tc = trend_context(cfg, page)
                     caption = generate_caption(
                         vpath, cfg.gemini_api_key,
                         model=cfg.caption_model,
                         page_name=page.name,
+                        niche=page.niche,
+                        language=page.language,
+                        cta_style=page.cta_style,
+                        seed_hashtags=page.seed_hashtags,
                         trending_hashtags=tc.get("trending_hashtags"),
                         top_hooks=tc.get("top_hooks"),
                         seo_keywords=tc.get("seo_keywords"),
@@ -227,11 +249,31 @@ def queue_one(
 
 def run_queue(cfg: Config, state: State, tg, drive, now: datetime, force: bool = False,
               save=lambda: None, on_empty_trends=None, now_mode: bool = False,
-              prepare_video: bool = False) -> int:
+              prepare_video: bool = False, page_filter: str | None = None) -> int:
     """force: always offer a reel. now_mode: the trigger itself IS the slot (cron-job.org is the
-    only clock) – offer a reel now, still respecting daily quota and one-open-card."""
+    only clock) – offer a reel now, still respecting daily quota and one-open-card.
+    page_filter: optional page key (e.g. 'page2') to target a single page."""
     queued, errors = 0, 0
-    for page in cfg.pages.values():
+    if page_filter:
+        pc = cfg.pages.get(page_filter)
+        if pc is None:
+            log.error("unknown page filter %r (configured: %s)", page_filter, ", ".join(cfg.pages))
+            return 1
+        if not pc.enabled:
+            log.warning("page '%s' is disabled in config.yaml; skipping", page_filter)
+            return 0
+        target_pages = [pc]
+    else:
+        target_pages = list(cfg.active_pages.values())
+        # Smart slot routing when multiple pages share one generic cron URL without explicit `page` input
+        if now_mode and len(target_pages) > 1:
+            matched = [p for p in target_pages if _page_near_slot(p.times, now, window_minutes=25)]
+            if matched:
+                log.info("smart slot routing at %s matched page(s): %s",
+                         now.strftime("%H:%M"), ", ".join(p.key for p in matched))
+                target_pages = matched
+
+    for page in target_pages:
         try:
             page.require("folder_id")
             if force:
@@ -242,11 +284,12 @@ def run_queue(cfg: Config, state: State, tg, drive, now: datetime, force: bool =
             if now_mode:
                 day_str = now.date().isoformat()
                 key = f"{day_str} {now:%H:%M}"
+                quota = cfg.quota_for(page)
                 log.info("[%s] slot %s triggered by scheduler", page.key, key)
-                if state.posts_today(page.key, day_str) >= cfg.daily_post_quota:
+                if state.posts_today(page.key, day_str) >= quota:
                     tg.send_message(cfg.telegram_user_id,
                                     f"✅ <b>{esc(page.name)}</b>: daily goal reached "
-                                    f"({cfg.daily_post_quota}/{cfg.daily_post_quota}) – skipping the {now:%H:%M} slot.")
+                                    f"({quota}/{quota}) – skipping the {now:%H:%M} slot.")
                 elif state.has_open_prompt(page.key):
                     tg.send_message(cfg.telegram_user_id,
                                     f"⏳ <b>{esc(page.name)}</b>: {now:%H:%M} slot skipped – a reel is "
@@ -286,6 +329,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--now", action="store_true", help="this trigger is the slot (cron-job.org clock)")
+    ap.add_argument("--page", default="", help="target a single page key (e.g. page2)")
     args = ap.parse_args(argv)
     cfg = load_config()
     cfg.require("telegram_token", "telegram_user_id", "google_sa_info")
@@ -293,7 +337,8 @@ def main(argv=None) -> int:
     tg = TelegramClient(cfg.telegram_token)
     drive = DriveClient(cfg.google_sa_info)
     now = datetime.now(ZoneInfo(cfg.timezone))
-    log.info("queue run at %s (dry_run=%s)", now.isoformat(timespec="minutes"), cfg.dry_run)
+    log.info("queue run at %s (dry_run=%s, page=%s)",
+             now.isoformat(timespec="minutes"), cfg.dry_run, args.page or "auto")
     try:
         from . import prepare as prep
         do_prepare = prep.tools_available()
@@ -301,7 +346,8 @@ def main(argv=None) -> int:
             log.info("ffprobe not available – video will be prepared at Post time instead")
         errors = run_queue(cfg, state, tg, drive, now, args.force,
                            save=lambda: state.save(cfg.state_file),
-                           now_mode=args.now, prepare_video=do_prepare)
+                           now_mode=args.now, prepare_video=do_prepare,
+                           page_filter=args.page.strip() or None)
     finally:
         state.save(cfg.state_file)
     return 1 if errors else 0

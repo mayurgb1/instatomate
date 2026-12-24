@@ -34,16 +34,29 @@ pages:
     ig_id_env: IG_PAGE1_ID
     token_env: IG_PAGE1_TOKEN
     folder_env: DRIVE_PAGE1_FOLDER_ID
+    daily_post_quota: 5
+    language: "English"
+    use_trends: true
+    niche: "viral narrated horror & suspense animation Reels: moral/money/life-or-death choice dilemmas, supernatural folklore animated stories, night-shift horror rules, and 3D dark/survival explainers"
     # ALWAYS quote times (unquoted 09:00 is parsed by YAML as a number).
     # The queue workflow runs every 30 min (:15 and :45).
     times: ["02:00", "12:00", "17:30", "19:00", "20:15"]
-  # Uncomment page2 once you add DRIVE_PAGE2_FOLDER_ID, IG_PAGE2_ID, IG_PAGE2_TOKEN
-  # page2:
-  #   name: "Page 2"
-  #   ig_id_env: IG_PAGE2_ID
-  #   token_env: IG_PAGE2_TOKEN
-  #   folder_env: DRIVE_PAGE2_FOLDER_ID
-  #   times: ["10:00", "14:30", "19:30"]
+  # Pre-configured for @jersey_unfolded — run `python scripts/add_channel.py --key page2 ...` to verify & enable!
+  # Week 1 warm-up: daily_post_quota: 2, times: ["13:00", "21:00"]. On Day 8, ramp to 4/day (e.g. ["10:30", "13:00", "18:15", "21:00"]).
+  page2:
+    enabled: false
+    name: "Jersey Unfolded"
+    ig_id_env: IG_PAGE2_ID
+    token_env: IG_PAGE2_TOKEN
+    folder_env: DRIVE_PAGE2_FOLDER_ID
+    daily_post_quota: 2
+    times: ["13:00", "21:00"]
+    language: "Hinglish"
+    voice: "Charon"
+    use_trends: false
+    niche: "Hindi paper-cutout cricket origin stories: real struggle, rejection, and unforgettable comebacks of Indian cricketers"
+    cta_style: "emotional cricket fan debate OR 'Send this to a true cricket fan / your cricket buddy'"
+    seed_hashtags: [indiancricket, cricketstories, teamindia, cricketreels, cricketlovers, cricketmotivation, originstory, hindicricket, iplstories, cricketjourney]
 
 # Reel validation (Instagram Graph API Reels specs)
 video:

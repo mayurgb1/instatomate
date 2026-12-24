@@ -178,8 +178,12 @@ def due_slots(times: list[str], now: datetime, done: list[str],
 
 
 # ---------- posted.txt deduplication log ----------
-def load_posted_log(path: str) -> tuple[set[str], set[str]]:
-    """Return (file_ids, file_names_lower) recorded in posted.txt."""
+def load_posted_log(path: str, page: str | None = None) -> tuple[set[str], set[str]]:
+    """Return (file_ids, file_names_lower) recorded in posted.txt.
+
+    When `page` is given, only rows belonging to that page are included so two
+    channels can independently post files with identical names (e.g. `reel1.mp4`).
+    """
     ids, names = set(), set()
     if not path or not os.path.exists(path):
         return ids, names
@@ -192,14 +196,15 @@ def load_posted_log(path: str) -> tuple[set[str], set[str]]:
             if len(parts) >= 5:
                 # legacy: ts | status | page | id | name | link
                 if parts[1] in (POSTED, SKIPPED):
-                    ids.add(parts[3])
-                    if parts[4]:
-                        names.add(parts[4].lower())
+                    row_page, fid, name = parts[2], parts[3], parts[4]
                 else:
                     # current: ts | page | id | name | [link] (status)
-                    ids.add(parts[2])
-                    if parts[3]:
-                        names.add(parts[3].lower())
+                    row_page, fid, name = parts[1], parts[2], parts[3]
+                if page is not None and row_page != page:
+                    continue
+                ids.add(fid)
+                if name:
+                    names.add(name.lower())
     return ids, names
 
 

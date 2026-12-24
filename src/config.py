@@ -27,6 +27,14 @@ class PageConfig:
     ig_id_env: str = ""
     token_env: str = ""
     folder_env: str = ""
+    enabled: bool = True
+    daily_post_quota: int | None = None
+    niche: str = ""
+    language: str = ""
+    cta_style: str = ""
+    seed_hashtags: list[str] = field(default_factory=list)
+    use_trends: bool = False
+    voice: str = "Charon"
 
     def require(self, *attrs: str) -> None:
         missing = [getattr(self, f"{a}_env") or a for a in attrs if not getattr(self, a)]
@@ -65,6 +73,16 @@ class Config:
     gemini_api_key: str = ""
     caption_model: str = "gemini-3.5-flash-lite"
 
+    @property
+    def active_pages(self) -> dict[str, PageConfig]:
+        return {k: p for k, p in self.pages.items() if p.enabled}
+
+    def quota_for(self, page: PageConfig | str) -> int:
+        pc = page if isinstance(page, PageConfig) else self.pages.get(page)
+        if pc is not None and pc.daily_post_quota is not None:
+            return pc.daily_post_quota
+        return self.daily_post_quota
+
     def require(self, *names: str) -> None:
         missing = [n for n in names if not getattr(self, n)]
         if missing:
@@ -80,13 +98,30 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
     with open(path, encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
 
+    cs_raw = env.get("CHANNELS_SECRETS_JSON", "").strip()
+    channels_secrets: dict = {}
+    if cs_raw:
+        try:
+            parsed_cs = json.loads(cs_raw)
+        except json.JSONDecodeError as exc:
+            raise ConfigError(f"CHANNELS_SECRETS_JSON is not valid JSON: {exc}") from exc
+        if not isinstance(parsed_cs, dict):
+            raise ConfigError("CHANNELS_SECRETS_JSON must be a JSON object keyed by page key")
+        channels_secrets = parsed_cs
+
+    raw_pages = raw.get("pages") or {}
+    trends_cfg = raw.get("trends") or {}
+    trends_page = trends_cfg.get("page", next(iter(raw_pages), ""))
+
     pages: dict[str, PageConfig] = {}
-    for key, p in (raw.get("pages") or {}).items():
+    for key, p in raw_pages.items():
+        p = p or {}
         times = []
         for t in p.get("times", []):
             if not isinstance(t, str) or not _TIME_RE.match(t):
                 raise ConfigError(f"Page '{key}': invalid time {t!r}; use quoted \"HH:MM\"")
             times.append(t)
+        secret_entry = channels_secrets.get(key) if isinstance(channels_secrets.get(key), dict) else {}
         pc = PageConfig(
             key=key,
             name=p.get("name", key),
@@ -94,10 +129,18 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
             ig_id_env=p.get("ig_id_env", f"IG_{key.upper()}_ID"),
             token_env=p.get("token_env", f"IG_{key.upper()}_TOKEN"),
             folder_env=p.get("folder_env", f"DRIVE_{key.upper()}_FOLDER_ID"),
+            enabled=bool(p.get("enabled", True)),
+            daily_post_quota=int(p["daily_post_quota"]) if p.get("daily_post_quota") is not None else None,
+            niche=str(p.get("niche", "")).strip(),
+            language=str(p.get("language", "")).strip(),
+            cta_style=str(p.get("cta_style", "")).strip(),
+            seed_hashtags=[str(t).lstrip("#").lower() for t in (p.get("seed_hashtags") or []) if str(t).strip()],
+            use_trends=bool(p["use_trends"]) if "use_trends" in p else (key == trends_page),
+            voice=str(p.get("voice", "Charon")).strip() or "Charon",
         )
-        pc.ig_id = env.get(pc.ig_id_env, "").strip()
-        pc.token = env.get(pc.token_env, "").strip()
-        pc.folder_id = env.get(pc.folder_env, "").strip()
+        pc.ig_id = env.get(pc.ig_id_env, "").strip() or str(secret_entry.get("ig_id", "")).strip()
+        pc.token = env.get(pc.token_env, "").strip() or str(secret_entry.get("token", "")).strip()
+        pc.folder_id = env.get(pc.folder_env, "").strip() or str(secret_entry.get("folder_id", "")).strip()
         pages[key] = pc
     if not pages:
         raise ConfigError("config.yaml defines no pages")
@@ -139,7 +182,7 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         publish_poll_interval=float(poll.get("interval_s", 10)),
         publish_timeout=float(poll.get("timeout_s", 900)),
         video=raw.get("video") or {},
-        trends=raw.get("trends") or {},
+        trends=trends_cfg,
         telegram_token=env.get("TELEGRAM_BOT_TOKEN", "").strip(),
         telegram_user_id=int(uid) if uid else 0,
         google_sa_info=sa_info,

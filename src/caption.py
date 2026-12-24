@@ -66,9 +66,9 @@ Watch AND listen to this video carefully. Write a high-reach Instagram Reel capt
    Pick ONE strong engagement driver: either a comment debate / A-vs-B vote OR a specific DM-share trigger ("Send this to..."). Never ask for multiple actions.
 4. FINAL LINE (12–15 HIGH-REACH TIERED HASHTAGS):
    Include 12 to 15 trending, high-reach hashtags on one line after a blank line:
-   - 5 hyper-specific video/niche tags (e.g. #stickmananimation #horrorrules #whatwouldyoudo #survivalpov #whatifscenario)
-   - 5 mid-volume trending topic tags (e.g. #interactivestory #scarystories #3danimation #storytime #darkanimation)
-   - 5 broad discovery tags (e.g. #animation #reels #viralreels #explorepage #trendingreels)
+   - 5 hyper-specific video/niche tags directly matching the video's subject and format
+   - 5 mid-volume trending topic tags relevant to this audience and story type
+   - 5 broad discovery tags (e.g. #reels #viralreels #explorepage #trendingreels)
    No duplicate hashtags and no follow/like spam (#f4f #l4l).
 
 Output ONLY the final ready-to-post caption (no quotes, no labels like "Hook:", no explanations)."""
@@ -78,6 +78,10 @@ def build_prompt(
     *,
     page_name: str = "",
     angle: str = "auto",
+    niche: str = "",
+    language: str = "",
+    cta_style: str = "",
+    seed_hashtags: list[str] | None = None,
     trending_hashtags: list[str] | None = None,
     top_hooks: list[str] | None = None,
     seo_keywords: list[str] | None = None,
@@ -86,6 +90,12 @@ def build_prompt(
     parts = [BASE_PROMPT]
     if page_name:
         parts.append(f"Account name: {page_name}")
+    if niche:
+        parts.append(f"Channel niche: {niche}")
+    if language:
+        parts.append(f"Caption language: write Lines 1–3 in natural {language} matching the video's spoken tone (Roman script if Hinglish).")
+    if cta_style:
+        parts.append(f"Preferred CTA style: {cta_style}")
     if angle in ANGLES:
         parts.append(ANGLES[angle])
     if top_hooks:
@@ -94,11 +104,15 @@ def build_prompt(
     if seo_keywords:
         parts.append("High-intent Instagram Search keywords to weave naturally into Line 1–2 if relevant: "
                      + ", ".join(seo_keywords[:8]))
-    if trending_hashtags:
-        clean = [t.lstrip("#").lower() for t in trending_hashtags if t.lstrip("#").lower() not in SPAM_TAGS][:25]
-        if clean:
-            parts.append("Verified high-velocity trending hashtags (use the 8–10 most relevant, plus 4–5 video-specific/discovery tags): "
-                         + " ".join("#" + t for t in clean))
+    merged_tags: list[str] = []
+    for raw_t in list(trending_hashtags or []) + list(seed_hashtags or []):
+        t = raw_t.lstrip("#").lower().strip()
+        if t and t not in SPAM_TAGS and t not in merged_tags:
+            merged_tags.append(t)
+    clean = merged_tags[:25]
+    if clean:
+        parts.append("Verified high-velocity trending hashtags (use the 8–10 most relevant, plus 4–5 video-specific/discovery tags): "
+                     + " ".join("#" + t for t in clean))
     if credit_handle:
         h = credit_handle.lstrip("@")
         parts.append(f"Keep this exact credit line just above the hashtags: 🎥 Credit: @{h}")
@@ -159,6 +173,10 @@ def generate_caption(
     model: str = DEFAULT_MODEL,
     page_name: str = "",
     angle: str = "auto",
+    niche: str = "",
+    language: str = "",
+    cta_style: str = "",
+    seed_hashtags: list[str] | None = None,
     trending_hashtags: list[str] | None = None,
     top_hooks: list[str] | None = None,
     seo_keywords: list[str] | None = None,
@@ -173,6 +191,10 @@ def generate_caption(
     prompt = build_prompt(
         page_name=page_name,
         angle=angle,
+        niche=niche,
+        language=language,
+        cta_style=cta_style,
+        seed_hashtags=seed_hashtags,
         trending_hashtags=trending_hashtags,
         top_hooks=top_hooks,
         seo_keywords=seo_keywords,

@@ -225,21 +225,22 @@ def handle_update(upd: dict, ctx: Context) -> str:
         log.warning("ignoring update %s from unauthorized user %s", upd.get("update_id"), sender)
         return "unauthorized"
     if msg:
-        cmd = (msg.get("text") or "").strip().split("@")[0].split()[:1]
-        cmd = cmd[0].lower() if cmd else ""
+        raw_parts = (msg.get("text") or "").strip().split()
+        cmd = raw_parts[0].split("@")[0].lower() if raw_parts else ""
+        arg = raw_parts[1].strip() if len(raw_parts) > 1 else ""
         if cmd == "/status":
-            ctx.notify(status_summary(ctx.state))
+            ctx.notify(status_summary(ctx.state, ctx.cfg))
             return "status"
         if cmd == "/pending":
             ctx.notify(pending_summary(ctx.state, ctx.cfg))
             return "pending"
         if cmd == "/queue":
-            return queue_now(ctx)
+            return queue_now(ctx, page_filter=arg)
         if cmd == "/trends":
             return trends_now(ctx)
         if cmd in ("/help", "/start"):
             ctx.notify("Commands:\n/status – counts per status\n/pending – reels awaiting your tap\n"
-                       "/queue – queue the next reel for every page now\n"
+                       "/queue [page] – queue the next reel for all active pages (or one, e.g. /queue page2)\n"
                        "/trends – run AI Trend Radar right now")
             return "help"
         return "ignored"
@@ -297,7 +298,7 @@ def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item:
                f"({count + 1}/{ctx.cfg.max_rewrites})… the card will update in ~30s.")
     credit = (item.get("permission") or {}).get("creator", "")
     try:
-        tc = trend_context(ctx.cfg)
+        tc = trend_context(ctx.cfg, page)
         from . import prepare as prep
         with tempfile.TemporaryDirectory() as tmp:
             vpath = prep.get_prepared(file_id) or os.path.join(tmp, "reel.mp4")
@@ -308,6 +309,10 @@ def handle_rewrite(ctx: Context, cb: dict, page: PageConfig, file_id: str, item:
                 model=ctx.cfg.caption_model,
                 page_name=page.name,
                 angle=angle,
+                niche=page.niche,
+                language=page.language,
+                cta_style=page.cta_style,
+                seed_hashtags=page.seed_hashtags,
                 trending_hashtags=tc.get("trending_hashtags"),
                 top_hooks=tc.get("top_hooks"),
                 seo_keywords=tc.get("seo_keywords"),
@@ -716,11 +721,17 @@ def _move_item(ctx: Context, page: PageConfig, file_id: str, item: dict, sub: st
         ctx.retry(lambda: ctx.drive.move(item["txt_id"], dest), f"move caption to {sub}")
 
 
-def status_summary(state: State) -> str:
+def status_summary(state: State, cfg: Config | None = None) -> str:
     counts: dict[str, int] = {}
     for it in state.items.values():
         counts[it["status"]] = counts.get(it["status"], 0) + 1
     lines = [f"• {k}: {v}" for k, v in sorted(counts.items())] or ["(no items yet)"]
+    if cfg is not None:
+        day_str = datetime.now(ZoneInfo(cfg.timezone)).date().isoformat()
+        lines.append("")
+        lines.append("<b>Today's posts:</b>")
+        for p in cfg.active_pages.values():
+            lines.append(f"• {esc(p.name)} (<code>{esc(p.key)}</code>): {state.posts_today(p.key, day_str)}/{cfg.quota_for(p)}")
     return "📊 <b>Status</b>\n" + "\n".join(lines)
 
 
@@ -748,9 +759,17 @@ def trends_now(ctx: Context) -> str:
     return "trends"
 
 
-def queue_now(ctx: Context) -> str:
+def queue_now(ctx: Context, page_filter: str = "") -> str:
     from .queue_job import queue_one
-    for page in ctx.cfg.pages.values():
+    if page_filter:
+        pc = ctx.cfg.pages.get(page_filter)
+        if not pc or not pc.enabled:
+            ctx.notify(f"⚠️ Page <code>{esc(page_filter)}</code> is not found or disabled.")
+            return "unknown_page"
+        targets = [pc]
+    else:
+        targets = list(ctx.cfg.active_pages.values())
+    for page in targets:
         try:
             page.require("folder_id")
             queue_one(ctx.cfg, ctx.state, ctx.telegram, ctx.drive, page,
