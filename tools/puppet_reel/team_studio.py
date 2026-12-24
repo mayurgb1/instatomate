@@ -105,10 +105,15 @@ def _gemini_json(api_key: str, prompt: str, schema: dict, timeout: int = 55) -> 
             }
             if "3-flash" in model:
                 body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 512}
-            r = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                headers=headers, json=body, timeout=timeout,
-            )
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers=headers, json=body, timeout=timeout,
+                )
+            except requests.RequestException as exc:
+                last_err = f"{model} network/timeout: {exc}"
+                time.sleep(2)
+                continue
             if r.status_code == 200:
                 cands = r.json().get("candidates") or [{}]
                 tparts = cands[0].get("content", {}).get("parts") or []
@@ -146,6 +151,23 @@ def cmd_status(args) -> int:
     return 0
 
 
+def _check_name_leak(script: str, hero: str) -> tuple[bool, float]:
+    """Return (leaked_early, first_pct). True if any hero name token (>=4 chars) appears before 70% word mark."""
+    words = re.findall(r"[A-Za-z0-9]+", script.lower())
+    if not words:
+        return False, 1.0
+    tokens = [t.lower() for t in re.findall(r"[A-Za-z0-9]+", hero) if len(t) >= 4]
+    if not tokens:
+        tokens = [hero.strip().lower()]
+    first_idx = len(words)
+    for i, w in enumerate(words):
+        if w in tokens:
+            first_idx = i
+            break
+    pct = first_idx / max(len(words), 1)
+    return pct < 0.70, round(pct, 2)
+
+
 def cmd_write_script(args) -> int:
     load_dotenv(REPO_ROOT / ".env")
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -159,6 +181,8 @@ def cmd_write_script(args) -> int:
     produced_hooks = [p.get("hook", "") for p in (memory.get("produced") or [])[-3:] if p.get("hook")]
 
     hero = args.hero.strip()
+    min_score = int(getattr(args, "min_score", 88))
+    max_rounds = int(getattr(args, "max_rounds", 5))
     angle = (args.angle or "").strip()
     if not angle:
         for b in memory.get("backlog") or []:
@@ -187,62 +211,102 @@ def cmd_write_script(args) -> int:
             "emotion_score": {"type": "INTEGER"},
             "callback_score": {"type": "INTEGER"},
             "feedback": {"type": "STRING"},
+            "suggested_hook": {"type": "STRING"},
+            "suggested_closing": {"type": "STRING"},
         },
-        "required": ["total_score", "hook_score", "reveal_score", "pacing_score", "emotion_score", "callback_score", "feedback"],
+        "required": [
+            "total_score", "hook_score", "reveal_score", "pacing_score",
+            "emotion_score", "callback_score", "feedback",
+            "suggested_hook", "suggested_closing",
+        ],
     }
 
-    feedback = ""
     best_draft = None
     best_score = -1
 
-    for rnd in range(1, 4):
+    for rnd in range(1, max_rounds + 1):
         ref_hooks = "\n".join(f"- {h}" for h in (top_hooks or produced_hooks))
-        fb_block = f"\nPREVIOUS CRITIC FEEDBACK TO FIX:\n{feedback}\n" if feedback else ""
+        if best_draft is not None:
+            c = best_draft["critic"]
+            revision_block = (
+                f"\n=== CURRENT BEST DRAFT (Scored {best_score}/100 — UPGRADE THIS, DO NOT START OVER!) ===\n"
+                f"CURRENT SCRIPT ({best_draft['word_count']} words):\n{best_draft['script']}\n\n"
+                f"CURRENT CAPTION:\n{best_draft['caption']}\n\n"
+                f"RUBRIC SCORES: hook={c['hook_score']}/20, reveal={c['reveal_score']}/20, "
+                f"pacing={c['pacing_score']}/20, emotion={c['emotion_score']}/20, callback={c['callback_score']}/20\n"
+                f"CRITIC DIAGNOSIS: {c['feedback']}\n"
+                f"CRITIC SUGGESTED OPENING HOOK: {c.get('suggested_hook', '')}\n"
+                f"CRITIC SUGGESTED CLOSING CALLBACK: {c.get('suggested_closing', '')}\n"
+                "INSTRUCTION: Keep every strong middle beat that already scored 18-20/20, and surgically upgrade "
+                "ONLY the weak lines (adopt or sharpen the Critic's suggested hook/closing while staying 115-136 words)!\n"
+            )
+        else:
+            revision_block = ""
+
         writer_prompt = (
             "You are Agent 2 (Viral Hinglish Cricket Scriptwriter) for @jersey_unfolded.\n"
             f"Write ONE explosive, emotionally gripping 2D paper-cutout puppet theater Reel script about: {hero}\n"
             + (f"Core struggle / hook seed: {angle}\n" if angle else "")
-            + (f"Style reference hooks (match rhythm, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
-            + fb_block
-            + "\nSTRICT VIRAL RULES (must pass Retention Critic >= 88/100):\n"
-            "1. WORD COUNT: strictly 112 to 138 words (42–48 seconds in natural Charon voice).\n"
-            "2. BEAT 1 (0–2.5s): Start with a shocking, unfair, high-contrast real struggle image in Roman Hinglish. "
-            f"DO NOT mention '{hero}' or any nickname in the first 75% of the script!\n"
-            "3. RHYTHM: Fast staccato short sentences (1 punchy beat per sentence), factual Indian cricket origin story "
-            "(hometown, humble family background, rejection/pain, turning point, iconic match climax).\n"
-            f"4. DELAYED REVEAL (~75–82% mark): Drop the punchy line 'Naam — {hero}!' followed by 1 line of triumph.\n"
-            "5. CLOSING PROVERB: End with one goosebumps Hindi proverb calling straight back to the opening hook image.\n"
+            + (f"Proven channel hooks (match their violent-contrast punch, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
+            + revision_block
+            + f"\nSTRICT VIRAL BLUEPRINT (must pass Retention Critic >= {min_score}/100):\n"
+            "1. WORD COUNT: strictly 115 to 136 words (43–47 seconds in natural Charon voice).\n"
+            "2. BEAT 1 (0–2.5s VIOLENT CONTRAST HOOK): Never open with calm scenery! Open with a 1-sentence punchy contrast "
+            "like 'Jis ladke ko <humiliating real struggle>, usne <historic cricket miracle>!' "
+            f"STRICT MYSTERY: NEVER mention '{hero}' or any nickname anywhere in the first 75% of the script!\n"
+            "3. STACCATO RHYTHM (~17–20 short sentences): Use crisp em-dashes ' — ' and exclamation marks '!' for natural "
+            "voiceover punch (e.g. '<Hometown> — <vivid humble detail>.', 'Sab bole — khatam!'). Cover: humble roots/family "
+            "sacrifice -> painful rejection/rock-bottom -> fierce turning point -> high-pressure match climax.\n"
+            f"4. DELAYED REVEAL (at ~78–84% word mark): Drop 'Naam — {hero}!' followed by 1 roaring triumph sentence.\n"
+            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' directly reusing the exact physical object/place "
+            "from Beat 1 (e.g. ticket puncher, station, cylinder, tent, truck) so the loop feels goosebumps-worthy.\n"
             "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
             "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish:\n"
-            "   - Line 1 (<=105 chars, NO spoiler of player name): scroll-stopping curiosity hook (max 1 emoji)\n"
-            "   - Line 2: short searchable Reels SEO sentence\n"
-            "   - Line 3: ONE high-intent engagement trigger (either comment debate OR 'Send this to a true cricket fan')\n"
+            "   - Line 1 (<=100 chars, ZERO player-name spoiler): scroll-stopping curiosity hook (max 1 emoji)\n"
+            "   - Line 2 (ZERO player-name spoiler): short searchable Reels SEO sentence\n"
+            "   - Line 3: ONE high-intent engagement trigger (e.g. '75% se pehle naam guess kiya tha? Comment mein batao!' OR 'Send this to a true cricket fan!')\n"
             "   - Blank line + exactly 14 tiered Indian cricket hashtags (no spam like #f4f/#l4l)."
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
         wc = len(draft["script"].split())
         draft["word_count"] = wc
+        leaked, reveal_pct = _check_name_leak(draft["script"], hero)
 
         critic_prompt = (
             "You are Agent 3 (Ruthless Viral Retention Critic) for @jersey_unfolded.\n"
-            f"Score this script about {hero} strictly out of 100 across 5 rubrics (20 points each):\n"
-            "1. hook_score (0-20): Instant scroll-stop shock/contrast in the first 2.5 seconds?\n"
-            "2. reveal_score (0-20): Hero's name kept completely hidden until >=75% mark, then crisp 'Naam — ...!' reveal?\n"
-            f"3. pacing_score (0-20): Actual word count is {wc} words (target 112-138). Short punchy staccato beats?\n"
-            "4. emotion_score (0-20): Authentic hardship, pain, sacrifice, and roaring triumph?\n"
-            "5. callback_score (0-20): Closing proverb calls back directly to the opening beat?\n"
-            "Set total_score = sum of the 5 scores. Give sharp, concrete feedback for improvement.\n\n"
+            f"Score this script about {hero} strictly out of 100 across 5 rubrics (0-20 each):\n"
+            "1. hook_score (0-20): Violent-contrast scroll-stop shock in Sentence 1 (not slow scenery)?\n"
+            f"2. reveal_score (0-20): Actual first name appearance is at {int(reveal_pct * 100)}% of words "
+            f"({'EARLY LEAK — penalize <=10!' if leaked else 'great timing >=70%!'}). Crisp 'Naam — ...!' reveal?\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (ideal 115-136). Crisp staccato sentences with '—' and '!'?\n"
+            "4. emotion_score (0-20): Specific real struggle, family sacrifice, rock-bottom pain, and electric stadium climax?\n"
+            "5. callback_score (0-20): Closing 'Kehte hain...' proverb directly echoes the exact physical noun/image of Sentence 1?\n"
+            "Compute total_score = exact sum of the 5 scores.\n"
+            "Also write `suggested_hook` (a 19-20/20 Roman Hinglish opening sentence) and `suggested_closing` "
+            "(a 19-20/20 Roman Hinglish 'Kehte hain...' callback sentence echoing Sentence 1) so the writer can hit >=92/100 next round!\n\n"
             f"SCRIPT:\n{draft['script']}\n\nCAPTION:\n{draft['caption']}"
         )
         crit = _gemini_json(api_key, critic_prompt, critic_schema)
-        score = int(crit.get("total_score", 0))
-        print(f"Round {rnd}: words={wc} score={score}/100 ({crit.get('feedback', '')[:120]})")
+        if leaked and int(crit.get("reveal_score", 20)) > 10:
+            crit["reveal_score"] = 10
+        score = (
+            int(crit.get("hook_score", 0))
+            + int(crit.get("reveal_score", 0))
+            + int(crit.get("pacing_score", 0))
+            + int(crit.get("emotion_score", 0))
+            + int(crit.get("callback_score", 0))
+        )
+        crit["total_score"] = score
+        print(
+            f"Round {rnd}/{max_rounds}: words={wc} reveal={int(reveal_pct*100)}% score={score}/100 "
+            f"[H:{crit['hook_score']} R:{crit['reveal_score']} P:{crit['pacing_score']} E:{crit['emotion_score']} C:{crit['callback_score']}] "
+            f"({crit.get('feedback', '')[:110]})"
+        )
         if score > best_score:
             best_score = score
             best_draft = {**draft, "critic": crit, "round": rnd}
-        if score >= 88 and 105 <= wc <= 148:
+        if score >= min_score and not leaked and 108 <= wc <= 145:
             break
-        feedback = crit.get("feedback", "")
 
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -364,6 +428,8 @@ def main(argv=None) -> int:
     p_ws.add_argument("--hero", required=True)
     p_ws.add_argument("--angle", default="")
     p_ws.add_argument("--out", required=True)
+    p_ws.add_argument("--min-score", type=int, default=88)
+    p_ws.add_argument("--max-rounds", type=int, default=5)
     p_ws.set_defaults(fn=cmd_write_script)
 
     p_qa = sub.add_parser("qa-and-record", help="Agent 5 (QA): probe MP4, copy standard filenames, update memory")

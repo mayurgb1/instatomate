@@ -327,3 +327,15 @@ def test_empty_drive_without_cf_secrets_alerts_safely(tmp_path, monkeypatch):
     assert ok is False
     assert len(tg.sent) == 1
     assert "no reels left in Drive" in tg.sent[0]["text"]
+
+
+def test_script_delayed_reveal_leak_detector():
+    from tools.puppet_reel.team_studio import _check_name_leak
+
+    early = "MS Dhoni station pe ticket check karta tha aur phir usne World Cup jeeta " + ("mehnat " * 20)
+    leaked1, pct1 = _check_name_leak(early, "MS Dhoni")
+    assert leaked1 is True and pct1 < 0.2
+
+    delayed = ("Ek ladka station pe ticket check karta tha " * 10) + "Naam MS Dhoni aur itihaas badal gaya!"
+    leaked2, pct2 = _check_name_leak(delayed, "MS Dhoni")
+    assert leaked2 is False and pct2 >= 0.75
