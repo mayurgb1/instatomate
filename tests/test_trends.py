@@ -387,3 +387,55 @@ def test_own_insights_feedback_loop_and_mid_series_penalty():
     assert len(winners) == 1
     assert winners[0]["id"] == "win1"
     assert winners[0]["views"] == 1781 and winners[0]["replay_x"] == 1.72
+
+
+
+def test_blocks_deleted_cheap_archetypes_iq_gaming_kling_and_mega_flop():
+    from src.trends import passes_quality_floor
+    iq_slop = {"like_count": 22_139, "comments_count": 25, "followers": 608_919,
+               "caption": "Lowest To Highest IQ Egyptians Racing A Muscle Man #agbaps", "timestamp": ts(8)}
+    gta_skit = {"like_count": 68_294, "comments_count": 440, "followers": 323_737,
+                "caption": "Trying to be a good person in GTA6 #GTA6 #animation #funny #gaming", "timestamp": ts(10)}
+    kling_ad = {"like_count": 7_999, "comments_count": 46, "followers": 219_215,
+                "caption": "All systems go… Made using kling 4.5 preview #cyberpunk #anime", "timestamp": ts(9)}
+    mega_flop = {"like_count": 5_982, "comments_count": 49, "followers": 1_273_829,
+                 "caption": "The Steel Nemesis", "timestamp": ts(12)}
+    kept_story = {"like_count": 50_241, "comments_count": 1_875, "followers": 148_006,
+                  "caption": "Your family forgot you at home! What would you do? #animation #storytime", "timestamp": ts(10)}
+    kept_3d = {"like_count": 140_958, "comments_count": 891, "followers": 11_617_053,
+               "caption": "How FNAF Was Invented 🤔", "timestamp": ts(10)}
+    assert not passes_quality_floor(iq_slop, NOW, min_likes=2500, min_comments=18)
+    assert not passes_quality_floor(gta_skit, NOW, min_likes=2500, min_comments=18)
+    assert not passes_quality_floor(kling_ad, NOW, min_likes=2500, min_comments=18)
+    assert not passes_quality_floor(mega_flop, NOW, min_likes=2500, min_comments=18)
+    assert passes_quality_floor(kept_story, NOW, min_likes=2500, min_comments=18)
+    assert passes_quality_floor(kept_3d, NOW, min_likes=2500, min_comments=18)
+
+
+def test_gemini_json_mode_cascades_when_first_model_emits_broken_json():
+    import src.trends as tr
+
+    class FakeResp:
+        def __init__(self, status_code, text_part):
+            self.status_code = status_code
+            self.text = text_part
+            self._part = text_part
+
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": self._part}]}}]}
+
+    class FakeSession:
+        def __init__(self):
+            self.calls = []
+
+        def post(self, url, headers=None, json=None, timeout=None):
+            self.calls.append(url)
+            if "gemini-3-flash-preview" in url:
+                return FakeResp(200, '{"judgments": [{"idx": 0, BROKEN JSON')
+            return FakeResp(200, '{"judgments": [{"idx": 0, "keep": true, "viral_score": 95}]}')
+
+    sess = FakeSession()
+    out = tr._gemini_text("k", "prompt", model=["gemini-3-flash-preview", "gemini-3.5-flash-lite"],
+                          session=sess, json_mode=True)
+    assert '"viral_score": 95' in out
+    assert len(sess.calls) == 2

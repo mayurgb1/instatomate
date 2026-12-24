@@ -49,11 +49,12 @@ DEFAULT_AI_MODELS = [
     "gemini-3.5-flash-lite",
 ]
 
-# Pure junk/bot/promo tags to exclude
+# Pure junk/bot/promo/gaming-meme tags to exclude from hashtag suggestions
 SPAM_TAGS = {
     "follow", "followme", "followforfollow", "f4f", "like", "likeforlike", "l4l",
     "share", "comment", "claudecode", "codedshorts", "video", "videos", "insta",
     "linkinbio", "ad", "sponsored", "giveaway", "promo", "merch", "shopnow",
+    "gta6", "gtavi", "minecraft", "roblox", "fortnite", "dnd", "rpg", "klingai",
 }
 
 BAD_IG_PATHS = {
@@ -83,11 +84,14 @@ WEB_DISCOVERY_QUERIES = [
     "betrayal plot twist stickman animation shorts",
 ]
 
-# Obvious promo / trailer / DIY-build / off-niche keywords rejected before even calling AI
+# Obvious promo / trailer / gaming-meme / IQ-brainrot / AI-tool-ad keywords rejected before even calling AI
 JUNK_CAPTION_RE = re.compile(
-    r"\b(official trailer|in theaters|in cinemas|tickets now|pre-?order now|"
+    r"(official trailer|in theaters|in cinemas|tickets now|pre-?order now|"
     r"merch drop|shop link in bio|link is in my (profile|bio)|want to make videos like (these|this)|"
-    r"discount code|use code|giveaway alert)\b",
+    r"discount code|use code|giveaway alert|"
+    r"lowest to highest iq|every iq level|noob vs pro|level 1 vs level|"
+    r"made using (kling|runway|sora|pika|hailuo|luma)|kling\s*\d|klingai|"
+    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|animeedit|amv|memes|shitpost)\b)",
     re.IGNORECASE,
 )
 
@@ -232,9 +236,11 @@ def passes_quality_floor(it: dict, now: datetime | None, min_likes: int, min_com
     if comments < min_comments:
         return False
 
-    # Reject big-account flops (<0.5% like rate on >150K-follower accounts after 6+ hours)
-    if followers >= 150_000 and (ah is None or ah >= 6) and likes < max(min_likes, followers * 0.0045):
-        if likes < 15_000:  # never reject a 15K+ like reel even on a 10M account
+    # Reject big-account flops (<0.8% like rate on >150K accounts, or <10K likes on >1M mega-accounts)
+    if followers >= 1_000_000 and (ah is None or ah >= 8) and likes < max(min_likes, 10_000):
+        return False
+    if followers >= 150_000 and (ah is None or ah >= 6) and likes < max(min_likes, followers * 0.008):
+        if likes < 15_000:
             return False
 
     if likes >= min_likes:
@@ -516,9 +522,11 @@ def scrape_web_creators(known: set[str], run_seed: int = 0, max_queries: int = 6
 # ------------------------------------------------------------------ High-Intelligence AI Engine
 def _gemini_text(api_key: str, prompt: str, model: str | list[str] = DEFAULT_AI_MODELS,
                  use_search: bool = False, session=None, timeout: int = 35,
-                 max_output_tokens: int = 8192, json_mode: bool = False) -> str:
-    """Cascade across top Gemini 3 / Gemini 4 models with high output token budget (8192)
-    and controlled thinking budget so responses are brilliant, fast, and never truncated."""
+                 max_output_tokens: int = 8192, json_mode: bool = False,
+                 response_schema: dict | None = None) -> str:
+    """Cascade across top Gemini 3 / Gemini 4 models. When `json_mode=True`, validates that
+    the returned text actually parses as JSON BEFORE accepting it — if a model truncates or
+    emits invalid JSON, automatically falls through to the next model in the cascade!"""
     import requests
     s = session or requests.Session()
     models = [model] if isinstance(model, str) else list(model)
@@ -534,14 +542,17 @@ def _gemini_text(api_key: str, prompt: str, model: str | list[str] = DEFAULT_AI_
         gen_cfg: dict = {"maxOutputTokens": max_output_tokens}
         if json_mode:
             gen_cfg["responseMimeType"] = "application/json"
+            if response_schema:
+                gen_cfg["responseSchema"] = response_schema
         if any(k in m_name for k in ("gemini-4", "gemini-3-flash", "gemini-3.5-flash")) and "lite" not in m_name:
-            gen_cfg["thinkingConfig"] = {"thinkingBudget": 1024}
+            # Keep thinking budget compact in JSON mode so output tokens are never starved
+            gen_cfg["thinkingConfig"] = {"thinkingBudget": 512 if json_mode else 1024}
 
-        attempts = [True, False] if (use_search and idx == 0) else [False]
+        attempts = [True, False] if (use_search and idx == 0 and not json_mode) else [False]
         for with_search in attempts:
             body: dict = {
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": gen_cfg,
+                "generationConfig": dict(gen_cfg),
             }
             if with_search:
                 body["tools"] = [{"google_search": {}}]
@@ -552,8 +563,10 @@ def _gemini_text(api_key: str, prompt: str, model: str | list[str] = DEFAULT_AI_
                 break
             if with_search and r.status_code in (400, 403, 429, 503):
                 continue
-            if r.status_code == 400 and "thinkingConfig" in str(r.text):
+            if r.status_code == 400 and ("thinkingConfig" in str(r.text) or "responseSchema" in str(r.text)):
                 body["generationConfig"].pop("thinkingConfig", None)
+                if "responseSchema" in str(r.text):
+                    body["generationConfig"].pop("responseSchema", None)
                 try:
                     r = s.post(url, headers=headers, json=body, timeout=timeout)
                 except Exception as exc:  # noqa: BLE001
@@ -564,11 +577,25 @@ def _gemini_text(api_key: str, prompt: str, model: str | list[str] = DEFAULT_AI_
                 break
             parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
             txt = "\n".join(p["text"] for p in parts if "text" in p and not p.get("thought")).strip()
-            if txt:
-                if idx > 0:
-                    log.info("AI cascade succeeded with model %s", m_name)
-                return txt
-            last_err = f"{m_name}: empty response"
+            if not txt:
+                last_err = f"{m_name}: empty response"
+                break
+            if json_mode:
+                m_json = re.search(r"\{.*\}", txt, re.DOTALL)
+                if not m_json:
+                    last_err = f"{m_name}: no JSON object in response"
+                    break
+                cleaned = re.sub(r",\s*([\]}])", r"\1", m_json.group(0))
+                try:
+                    json.loads(cleaned, strict=False)
+                    txt = cleaned
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("Model %s returned malformed JSON (%s) – cascading to next model", m_name, exc)
+                    last_err = f"{m_name} JSON error: {exc}"
+                    break
+            if idx > 0:
+                log.info("AI cascade succeeded with model %s", m_name)
+            return txt
     raise RuntimeError(f"Gemini cascade failed ({last_err})")
 
 
@@ -586,6 +613,8 @@ def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
         "  5. Surreal / dystopian / sci-fi short animation creators regularly hitting 50K-1M+ likes\n\n"
         "STRICT EXCLUSIONS:\n"
         "- NO corporate movie studios or TV networks (no pixar, disney, dreamworks, illumination, adultswim, netflix)\n"
+        "- NO gaming/GTA/Minecraft/RPG comedy doodle skits (no circletoonsig, alanbecker, terminalmontage)\n"
+        "- NO brainrot 'Lowest to Highest IQ' ragdoll meme channels (no agbap_s) or silent AI-video showcase accounts\n"
         "- NO cute wholesome toddler/couple doodle webcomics\n"
         f"- Exclude already known handles: {', '.join(sorted(known)[:140])}\n\n"
         "Reply ONLY with raw Instagram usernames, one per line, without @ or numbering."
@@ -689,15 +718,17 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
         + own_block + "\n"
         "Review these fresh, math-qualified Instagram Reels candidates:\n"
         + "\n".join(lines) + "\n\n"
-        "TASK 1 — RUTHLESS QUALITY FILTER & VIRAL SCORING:\n"
+        "TASK 1 — RUTHLESS QUALITY FILTER & VIRAL SCORING (ONLY PREMIUM NARRATED STORIES & 3D EXPLAINERS):\n"
+        "WE ONLY ACCEPT TWO PREMIUM CONTENT TYPES:\n"
+        "  (A) Narrated interactive POV / high-stakes dilemma / horror-mystery animated stories ('What would you do?', '$10M or save...', 'Your family forgot you...', 'The ocean just left...', dark plot twists)\n"
+        "  (B) Cinema-grade 3D dark / survival / eerie science / disaster explainer stories (like Zack D Films high-performers or 3D disaster survival).\n"
         "For each candidate [idx], set `keep: false` if it is ANY of:\n"
-        "  - Corporate movie/game/TV trailer or studio promo\n"
-        "  - Cute/wholesome pet, pony, merch ad, giveaway, channel update, or boring art timelapse with no story/what-if/suspense hook\n"
-        "  - DIY/engineering/drone/boiler/umbrella builds, mundane food/restaurant/shopping hacks, or dry science/history lectures with no human stakes or dilemma\n"
-        "  - Confusing late-series sequels ('Part 4', 'Part 5', 'Part 6+') that cold viewers on Explore won't understand without Part 1\n"
-        "  - Live-action movie reviews / talking-head commentary (we ONLY want animated 2D/3D/stickman visual stories & survival simulations)\n"
-        "  - Weak, generic, low-curiosity post unlikely to hook cold viewers on Explore.\n"
-        "Aim to keep the 8 to 12 strongest animated dilemma, stickman suspense, dark plot-twist, uncanny horror, or high-stakes 3D survival/disaster reels (`keep: true`), and assign `viral_score` (0-100) judging:\n"
+        "  - Crude MS-Paint / white-background doodle comedy or gaming skits (GTA, Minecraft, Sonic, RPG, D&D, funny voice rants)\n"
+        "  - Brainrot 'Lowest to Highest IQ' / ragdoll racing / mobile-game meme animations\n"
+        "  - Silent stick-fight action clips or AI-generator (Kling/Runway/Sora) anime/cyberpunk visual edits with no narrated story\n"
+        "  - Corporate movie/game/TV trailer, studio promo, merch/course ad, or giveaway\n"
+        "  - DIY/engineering/hamster builds, mundane food/shopping hacks, or confusing late-series sequels ('Part 4+').\n"
+        "Aim to keep ONLY genuine Type (A) or Type (B) bangers (`keep: true` — even if only 5-10 qualify, NEVER keep cheap filler!), and assign `viral_score` (0-100) judging:\n"
         "  - First-2-second curiosity gap / shock / high-stakes dilemma / 'What happens if...' hook (45 pts)\n"
         "  - Watch-time retention / twist / episodic cliffhanger potential (35 pts)\n"
         "  - Comment debate / A-vs-B / DM-share trigger (20 pts).\n\n"
@@ -714,8 +745,30 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
         "}"
     )
 
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "judgments": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "idx": {"type": "INTEGER"},
+                        "keep": {"type": "BOOLEAN"},
+                        "viral_score": {"type": "INTEGER"},
+                    },
+                    "required": ["idx", "keep", "viral_score"],
+                },
+            },
+            "why_trending": {"type": "STRING"},
+            "hook_templates": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "seo_keywords": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "best_hashtags": {"type": "ARRAY", "items": {"type": "STRING"}},
+        },
+        "required": ["judgments", "why_trending", "hook_templates", "seo_keywords", "best_hashtags"],
+    }
     raw = _gemini_text(api_key, prompt, model=model, use_search=False, session=session,
-                       timeout=45, max_output_tokens=8192, json_mode=True)
+                       timeout=45, max_output_tokens=8192, json_mode=True, response_schema=schema)
     m = re.search(r"\{.*\}", raw, re.DOTALL)
     if not m:
         return candidates[:top_n], {}

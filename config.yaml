@@ -83,19 +83,19 @@ trends:
                   disastersimulation, darkanimation, scarystories, pov, animation]
   # Initial viral creator seeds ONLY — live web scraper + AI scout + @mention graph
   # continuously expand & rotate the active pool up to 250+ verified creators.
-  competitors: [stickmotion.anim, ntreze_animates, segmentzerostories, oddhourtales,
-                stick.dimension, beaniesurvives, yesjcxo, jakefellman, circletoonsig,
-                agbap_s, mugrekuin, pale___faces, simpsonsjam101, notsurvivable.pov,
-                swordspeed, steve_cutts_official, zenith.whatif, lights.are.off,
-                chief.movie, trz_ftb, saveo.house, cubedimensions, glitch_prod,
-                meatcanyon, ssganimations, alanbecker, sheddianime,
-                naturalhabitatshorts, brknsergio, mrballen, crypttv, darksomnium,
-                mjvanimations, zackdfilms, guyheadlamp]
-  # Permanently blocked movie studios, cute doodle webcomics & slow DIY/engineering lecture accounts
+  # Initial viral creator seeds ONLY — strictly narrated POV dilemma/horror stories & cinema-grade 3D explainers
+  competitors: [stickmotion.anim, ntreze_animates, zackdfilms, guyheadlamp, oddhourtales,
+                stick.dimension, zenith.whatif, notsurvivable.pov, beaniesurvives, trz_ftb,
+                yesjcxo, lights.are.off, ssganimations, mrballen, darksomnium,
+                mjvanimations, jakefellman, crypttv, segmentzerostories, cubedimensions]
+  # Permanently blocked: movie studios, doodle/gaming comedy skits, IQ brainrot memes, silent fights & AI-tool promos
   blocked_accounts: [pixar, illuminationent, dreamworks, sonyanimation, adultswim, disney,
                      netflix, illymation, ketnipz, nathanwpylestrangeplanet, safely_endangered,
                      cammiereis, seerlight, theodd1sout, lowpolyshorts, wemakebuild,
-                     medicalanimationmedia, kurzgesagt, scishow, itsheidiwong]
+                     medicalanimationmedia, kurzgesagt, scishow, itsheidiwong,
+                     circletoonsig, agbap_s, alanbecker, swordspeed, simpsonsjam101,
+                     mugrekuin, naturalhabitatshorts, glitch_prod, meatcanyon,
+                     sheddianime, brknsergio, steve_cutts_official, chief.movie, saveo.house]
   niche: "self-contained high-stakes moral/money/life-or-death choice dilemma animations ('$10,000,000 or save...', Option A vs B deadly consequences), standalone stickman survival & dark plot-twist stories, uncanny horror rules, and dramatic 3D survival POV hooks"
   own_username: stickman.dimension
   max_competitors_per_run: 48   # gentle 2-worker scan (limit=18 recent reels) -> safe under Meta hourly quota
