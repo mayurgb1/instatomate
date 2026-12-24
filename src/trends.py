@@ -28,6 +28,7 @@ import os
 import re
 import statistics
 import sys
+import time
 import urllib.parse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -44,9 +45,10 @@ TRENDS_FILE = "trends.json"
 
 DEFAULT_AI_MODELS = [
     "gemini-3-flash-preview",
-    "gemini-4-helium",
-    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite-preview",
     "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-4-helium",
 ]
 
 # Pure junk/bot/promo/gaming-meme tags to exclude from hashtag suggestions
@@ -65,10 +67,10 @@ BAD_IG_PATHS = {
 # Live Google Search queries (via free Serper.dev or Tavily API, Past 7 Days filter)
 # Searches ALL of Instagram openly by niche — zero dependency on a fixed channel list!
 GOOGLE_SEARCH_QUERIES = [
-    'site:instagram.com/reel "पिशाचिनी" OR "पिशाच" कहानी horror animation',
-    'site:instagram.com/reel "लाश" OR "भूत" कहानी hindi horror story',
+    'site:instagram.com/reel "पिशाचिनी" OR "पिशाच" कहानी 3d horror animation',
+    'site:instagram.com/reel "लाश" OR "भूत" कहानी hindi animated horror story',
     'site:instagram.com/reel "bhootkikahani" OR "darawnikahani" OR "hindihorror" 3d animation',
-    'site:instagram.com/reel "pisachini" OR "pishachini" OR "chudail" animation OR story',
+    'site:instagram.com/reel "pisachini" OR "pishachini" OR "chudail" 3d animation story',
     'site:instagram.com/reel "indian horror" OR "hindikahani" 3d animated horror',
     'site:instagram.com/reel "what would you do" animation storytime',
     'site:instagram.com/reel "stickman" horror OR survival OR mystery',
@@ -98,21 +100,97 @@ WEB_DISCOVERY_QUERIES = [
     "betrayal plot twist stickman animation shorts",
 ]
 
-# Obvious promo / trailer / gaming-meme / IQ-brainrot / AI-tool-ad keywords rejected before even calling AI
+# Obvious promo / trailer / gaming-meme / IQ-brainrot / AI-tool-ad / celebrity / TV / podcast / anime keywords
 JUNK_CAPTION_RE = re.compile(
     r"(official trailer|in theaters|in cinemas|tickets now|pre-?order now|"
     r"merch drop|shop link in bio|link is in my (profile|bio)|want to make videos like (these|this)|"
     r"discount code|use code|giveaway alert|"
     r"lowest to highest iq|every iq level|noob vs pro|level 1 vs level|"
     r"made using (kling|runway|sora|pika|hailuo|luma)|kling\s*\d|klingai|"
-    r"\b(hindu goddess|tantric|devotional|bhajan|aarti|mantra|astrology|kundali|podcast)\b|"
-    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|animeedit|amv|memes|shitpost|devotional|spirituality|astrology|podcast)\b)",
+    r"\b(hindu goddess|tantric|devotional|bhajan|aarti|mantra|astrology|kundali|podcast|"
+    r"theranveershowpodcast|bigg\s*boss|anupamaa|jiohotstar|colors\s*tv)\b|"
+    r"#(gta6|gtavi|minecraft|roblox|fortnite|dnd|rpg|gaming|gamer|anime|animeedit|manga|otaku|amv|"
+    r"theapothecarydiaries|maomao|memes|shitpost|devotional|spirituality|astrology|podcast|"
+    r"bollywood|anupamaa|biggboss\w*|beerbiceps|theranveershow\w*|shehnaazgill|"
+    r"travel|ootd|fashion|makeup|fitness|gym|workout|cricket|ipl|football\w*|worldcup\w*|vlog)\b)",
     re.IGNORECASE,
 )
 
-# Mid-series sequels: penalize Part 3, hard-reject Part 4+ when quality floor is active
-MID_SERIES_RE = re.compile(r"\bpart\s*([3-9]|\d{2,})\b", re.IGNORECASE)
-LATE_SERIES_RE = re.compile(r"\bpart\s*([4-9]|\d{2,})\b", re.IGNORECASE)
+# Account-level niche gate: blocks celebrities, podcasts, TV/OTT serials, anime fanpages, news & lifestyle
+NON_NICHE_HANDLE_RE = re.compile(
+    r"(hotstar|colorstv|starplus|starlife|sonytv|zeetv|jiotv|netflix|primevideo|"
+    r"podcast|beerbiceps|ranveershow|shehnaaz|bollywood|anupamaa|biggboss|"
+    r"crunchyroll|anime|otaku|memezar|shitpost|fanpage|tv9|aajtak|ndtv|"
+    r"fitness|fitwith|fashion|makeup|foodie|recipe|cricket|ipl|gaming|gamer|playz|esports)",
+    re.IGNORECASE,
+)
+
+NON_NICHE_BIO_RE = re.compile(
+    r"\b(actor|actress|bollywood|tollywood|kollywood|singer|rapper|musician|fashion\s*model|"
+    r"beauty\s*blogger|makeup\s*artist|skincare|fitness\s*coach|personal\s*trainer|bodybuilder|"
+    r"cricketer|footballer|chef|food\s*blogger|travel\s*blogger|lifestyle\s*creator|vlogger|"
+    r"podcast|podcaster|talk\s*show|radio\s*show|ott\s*platform|tv\s*channel|broadcaster|"
+    r"soap\s*opera|daily\s*soap|serial|news\s*channel|journalist|politician|"
+    r"anime\s*(edits?|memes?|clips?|fan)|manga|otaku|amv|fan\s*page|fan\s*account|"
+    r"astrologer|jyotish|pandit|devotional|bhajan|kirtan|motivational\s*speaker|life\s*coach|"
+    r"gamer|gaming\s*channel|esports|minecraft|roblox|fortnite|gta\s*6|bgmi|pubg)\b",
+    re.IGNORECASE,
+)
+
+OFF_NICHE_CAPTION_RE = re.compile(
+    r"(#(bollywood|anupamaa|biggboss\w*|beerbiceps|theranveershow\w*|shehnaazgill|"
+    r"anime|animeedit|manga|otaku|theapothecarydiaries|maomao|amv|"
+    r"travel|ootd|fashion|makeup|fitness|gym|workout|cricket|ipl|football\w*|worldcup\w*|"
+    r"recipe|foodie|vlog|celebrity|podcast|devotional|bhajan|astrology|kundali|"
+    r"gta6|gtavi|minecraft|roblox|fortnite|gaming|gamer|memes|shitpost)\b|"
+    r"\b(theranveershowpodcast|bigg\s*boss|anupamaa|jiohotstar|colors\s*tv|"
+    r"hindu\s*goddess|tantric|devotional|astrology|kundali)\b)",
+    re.IGNORECASE,
+)
+
+# Positive proof that a discovered account creates animation / horror / story / dilemma / 3D POV reels
+NICHE_ACCOUNT_PROOF_RE = re.compile(
+    r"(\b(animat\w*|3d|2d|stickman|stick\s*figure|cartoon|toons?|storytime|storyteller|stories|story|"
+    r"horror|scary|creepy|thriller|mystery|suspense|supernatural|folklore|haunted|ghost|"
+    r"survival|what\s*would\s*you\s*do|what\s*if|dilemma|plot\s*twist|night\s*shift|scary\s*rules|"
+    r"urban\s*legend|creepypasta|dark\s*tales|analog\s*horror|explainer|simulation|"
+    r"pisachini|pishachini|chudail|daayan|bhoot\w*|kahani|katha|darawni\w*)\b|"
+    r"(कहानी|कथा|पिशाच|भूत|चुड़ैल|डरावनी|डरावना|हॉरर|रहस्य|भाग\s*[0-9०-९]))",
+    re.IGNORECASE,
+)
+
+# Strict animation/horror/story bio requirement for mega-accounts (>1.5M followers)
+MEGA_NICHE_BIO_RE = re.compile(
+    r"\b(animat\w*|3d|stickman|cartoon|toons?|horror|scary|creepy|stories|storytime|storyteller|"
+    r"explainer|folklore|kahani|katha)\b|(कहानी|कथा|हॉरर|डरावनी|एनिमेशन)",
+    re.IGNORECASE,
+)
+
+# Multi-part series detection (English & Hindi/Devanagari)
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+NEXT_PART_CTA_RE = re.compile(
+    r"(?:(?:भाग|पार्ट|एपिसोड)\s*[:#\-]?\s*(\d{1,2})\s*(?:के\s*लिए|जल्द|आने\s*वाला|आ\s*रहा)|"
+    r"\b(?:follow|like|comment|subscribe|stay\s*tuned|wait|check\s+(?:my\s+)?(?:bio|profile|page)|"
+    r"go\s+to\s+my\s+page)\s+(?:me\s+|us\s+)?for\s+(?:part|pt\.?|ep\.?|episode)\s*[:#\-]?\s*(\d{1,2})\b|"
+    r"\b(?:part|pt\.?|ep\.?|episode)\s*[:#\-]?\s*(\d{1,2})\s+(?:coming\s*soon|out\s*soon|drops?\s*tomorrow|on\s+my\s+page|in\s+bio|pinned)\b)",
+    re.IGNORECASE,
+)
+OWN_PART_RE = re.compile(
+    r"(?:\b(?:part|pt\.?|ep\.?|episode)\s*[:#\-]?\s*(\d{1,2})(?:\s*/\s*\d{1,2})?\b|"
+    r"\b(\d{1,2})(?:st|nd|rd|th)\s+part\b|"
+    r"(?:भाग|पार्ट|एपिसोड)\s*[:#\-]?\s*(\d{1,2})|"
+    r"#(?:part|pt|ep)(\d{1,2})\b)",
+    re.IGNORECASE,
+)
+FINALE_PART_RE = re.compile(
+    r"(?:\b(?:final\s*part|last\s*part|finale)\b|(?:अंतिम|आखिरी)\s*(?:भाग|पार्ट))",
+    re.IGNORECASE,
+)
+_SERIES_STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "you", "your", "are", "was", "were",
+    "have", "has", "not", "but", "what", "when", "why", "how", "who", "part", "story", "stories",
+    "animation", "animated", "horror", "scary", "reel", "reels", "viral", "follow", "comment",
+}
 
 
 # ------------------------------------------------------------------ pure logic
@@ -161,6 +239,287 @@ def age_hours(m: dict, now: datetime) -> float | None:
         return None
 
 
+def is_niche_account(username: str, bd: dict, media: list[dict], *, is_curated: bool = False) -> tuple[bool, str]:
+    """Gate discovered accounts BEFORE their reels can enter Trend Radar.
+
+    Curated seed accounts from config.yaml pass automatically (still vetted per-reel by quality floor & AI Judge).
+    Every discovered account must have zero celebrity/TV/podcast/anime/lifestyle red flags AND
+    prove via bio/name/captions that it actually creates animated/horror/story/dilemma/3D content.
+    """
+    if is_curated:
+        return True, "curated"
+    u = username.lower().lstrip("@")
+    name = (bd.get("name") or "").strip()
+    bio = (bd.get("biography") or "").strip()
+    followers = int(bd.get("followers_count") or 0)
+    header_txt = f"{u} {name} {bio}"
+
+    if NON_NICHE_HANDLE_RE.search(u):
+        return False, "off-niche handle"
+    if (name or bio) and NON_NICHE_BIO_RE.search(f"{name} {bio}"):
+        return False, "off-niche bio"
+    if followers > 1_500_000 and not MEGA_NICHE_BIO_RE.search(f"{name} {bio}"):
+        return False, "mega non-niche account"
+
+    reel_caps = [(m.get("caption") or "") for m in media if is_reel(m)]
+    if reel_caps:
+        off_hits = sum(1 for c in reel_caps if OFF_NICHE_CAPTION_RE.search(c))
+        if off_hits >= max(2, int(len(reel_caps) * 0.35)):
+            return False, "off-niche captions"
+
+    header_proof = bool(NICHE_ACCOUNT_PROOF_RE.search(header_txt))
+    cap_proofs = sum(1 for c in reel_caps if NICHE_ACCOUNT_PROOF_RE.search(c))
+    if header_proof and (not reel_caps or cap_proofs >= 1):
+        return True, "bio+caption niche match"
+    if cap_proofs >= 2 or (reel_caps and len(reel_caps) <= 3 and cap_proofs >= 1):
+        return True, "caption niche match"
+    return False, "no animation/horror/story niche proof"
+
+
+def extract_part_number(caption: str | None) -> int | None:
+    """Extract multi-part episode number from English or Hindi/Devanagari captions.
+
+    Recognizes explicit labels (`Part 2`, `Pt. 3`, `भाग 2`, `पार्ट 4`, `#part1`) AND
+    teaser CTAs (`भाग 2 के लिए FOLLOW करो` -> Part 1, `Follow for Part 3` -> Part 2).
+    Returns 99 for unnumbered finale markers (`Final Part`, `अंतिम भाग`).
+    """
+    if not caption:
+        return None
+    txt = caption.translate(_DEVANAGARI_DIGITS)
+    # 1. Strip next-part CTA phrases first so "Part 2 ... Follow for Part 3" returns 2, not 3
+    stripped = NEXT_PART_CTA_RE.sub(" ", txt)
+    m_own = OWN_PART_RE.search(stripped)
+    if m_own:
+        num = int(next(g for g in m_own.groups() if g is not None))
+        if 1 <= num <= 30:
+            return num
+    # 2. If only a next-part CTA is present (e.g. "भाग 2 के लिए FOLLOW करो"), this reel is Part (N - 1)
+    m_cta = NEXT_PART_CTA_RE.search(txt)
+    if m_cta:
+        nxt = int(next(g for g in m_cta.groups() if g is not None))
+        if 2 <= nxt <= 30:
+            return nxt - 1
+    # 3. Unnumbered finale marker sorts after numbered parts
+    if FINALE_PART_RE.search(txt):
+        return 99
+    return None
+
+
+def extract_series_title(caption: str | None) -> str:
+    """Normalized series title from a reel's first line with part numbers/tags stripped."""
+    if not caption:
+        return ""
+    first = caption.translate(_DEVANAGARI_DIGITS).strip().splitlines()[0]
+    first = NEXT_PART_CTA_RE.sub(" ", first)
+    first = OWN_PART_RE.sub(" ", first)
+    first = FINALE_PART_RE.sub(" ", first)
+    first = HASHTAG_RE.sub(" ", first)
+    first = MENTION_RE.sub(" ", first)
+    first = re.sub(r"https?://\S+", " ", first)
+    first = re.sub(r"[^\w\s\u0900-\u097F]", " ", first, flags=re.UNICODE)
+    return re.sub(r"\s+", " ", first).strip().lower()
+
+
+def _meaningful_words(text: str) -> set[str]:
+    words = re.findall(r"[\w\u0900-\u097F]{3,}", text.lower(), flags=re.UNICODE)
+    return {w for w in words if w not in _SERIES_STOPWORDS and not w.isdigit()}
+
+
+def annotate_series(all_items: list[dict]) -> dict[str, list[dict]]:
+    """Cluster multi-part reels per creator (`@handle`) into ordered series (`Part 1 -> 2 -> 3 -> 4`).
+
+    Handles both English titled series (`Everyone got the text except me part 1/2/3`) and
+    Hindi folklore series where each part has a unique hook (`भाग 2/3/4/5 के लिए FOLLOW करो`).
+    """
+    by_src: dict[str, list[dict]] = {}
+    for it in all_items:
+        src = it.get("source") or ""
+        if src.startswith("@"):
+            by_src.setdefault(src, []).append(it)
+
+    series_map: dict[str, list[dict]] = {}
+    for src, reels in by_src.items():
+        # Sort oldest -> newest so Part 1 -> Part 2 -> Part 3 -> Part 4 link chronologically
+        ordered = sorted(reels, key=lambda x: str(x.get("timestamp") or ""))
+        clusters: list[dict] = []
+
+        for it in ordered:
+            p = extract_part_number(it.get("caption"))
+            if p is None:
+                continue
+            title = extract_series_title(it.get("caption"))
+            t_words = _meaningful_words(title)
+            cap_words = _meaningful_words(
+                HASHTAG_RE.sub(" ", NEXT_PART_CTA_RE.sub(" ", (it.get("caption") or "").translate(_DEVANAGARI_DIGITS)))
+            )
+            try:
+                it_ts = parse_ts(it["timestamp"]) if it.get("timestamp") else None
+            except (ValueError, TypeError):
+                it_ts = None
+
+            matched = None
+            # Pass 1: Strong normalized title match (handles English titled series cleanly)
+            if title:
+                for cl in reversed(clusters):
+                    if p in cl["parts"]:
+                        continue
+                    ct = cl["title"]
+                    if ct and len(title) >= 8 and title == ct:
+                        matched = cl
+                        break
+                    cw = cl["title_words"]
+                    if t_words and cw:
+                        jacc = len(t_words & cw) / max(len(t_words | cw), 1)
+                        if jacc >= 0.55:
+                            matched = cl
+                            break
+
+            # Pass 2: Chronological sequential match (handles Hindi series with distinct hooks per part)
+            if matched is None and p > 1:
+                has_non_ascii = any(ord(ch) > 127 for ch in (it.get("caption") or ""))
+                for cl in reversed(clusters):
+                    if p in cl["parts"]:
+                        continue
+                    existing_nums = [n for n in cl["parts"] if n < 99]
+                    max_existing = max(existing_nums) if existing_nums else 0
+                    if p != 99 and p <= max_existing:
+                        continue
+                    if it_ts is not None and cl["last_ts"] is not None:
+                        delta_days = (it_ts - cl["last_ts"]).total_seconds() / 86400.0
+                        if delta_days < -0.5 or delta_days > 8.0:
+                            continue
+                    # Don't accidentally merge two completely unrelated long-titled English series
+                    if not has_non_ascii and not cl["has_non_ascii"]:
+                        if len(t_words) >= 3 and len(cl["title_words"]) >= 3 and not (cap_words & cl["cap_words"]):
+                            continue
+                    matched = cl
+                    break
+
+            if matched is None:
+                matched = {
+                    "title": title,
+                    "title_words": set(t_words),
+                    "cap_words": set(cap_words),
+                    "has_non_ascii": any(ord(ch) > 127 for ch in (it.get("caption") or "")),
+                    "parts": {},
+                    "items": [],
+                    "last_ts": it_ts,
+                    "title_matches": 0,
+                }
+                clusters.append(matched)
+            else:
+                if title and title == matched["title"]:
+                    matched["title_matches"] += 1
+                matched["cap_words"].update(cap_words)
+                if it_ts is not None and (matched["last_ts"] is None or it_ts > matched["last_ts"]):
+                    matched["last_ts"] = it_ts
+
+            matched["parts"][p] = it
+            matched["items"].append((p, it))
+
+        for cl in clusters:
+            cl["items"].sort(key=lambda pair: (pair[0], str(pair[1].get("timestamp") or "")))
+            first_id = str(cl["items"][0][1].get("id") or "0")
+            if cl["title"] and len(cl["title"]) >= 8 and (cl["title_matches"] > 0 or not cl["has_non_ascii"]):
+                skey = f"{src}::{cl['title'][:48]}"
+            else:
+                skey = f"{src}::s_{first_id}"
+            ordered_items: list[dict] = []
+            for p, it in cl["items"]:
+                it["series_part"] = p
+                it["series_key"] = skey
+                ordered_items.append(it)
+            series_map[skey] = ordered_items
+    return series_map
+
+
+def order_series_parts(
+    top: list[dict],
+    all_items: list[dict],
+    seen_ids: set[str] | None = None,
+    max_total: int | None = None,
+    now: datetime | None = None,
+) -> list[dict]:
+    """Ensure multi-part stories always appear together in strict Part 1 -> 2 -> 3 -> 4 sequence.
+
+    If Part 2/3/4 makes `top` and earlier/subsequent unseen parts exist in `all_items` from the
+    same creator, pulls those unseen parts into the sequence (up to 5 consecutive parts per series)
+    so you never post out of order.
+    """
+    if not top:
+        return []
+    seen = seen_ids or set()
+    # Combine all_items + top (deduped by id, preferring top's AI-scored dicts)
+    by_id: dict[str, dict] = {}
+    for it in all_items:
+        rid = it.get("id")
+        if rid:
+            by_id[rid] = it
+    for it in top:
+        rid = it.get("id")
+        if rid:
+            by_id[rid] = it
+
+    series_map = annotate_series(list(by_id.values()))
+    top_ids = {it.get("id") for it in top if it.get("id")}
+
+    groups: list[tuple[float, list[dict]]] = []
+    emitted_series: set[str] = set()
+    emitted_ids: set[str] = set()
+
+    for it in top:
+        rid = it.get("id")
+        if rid and rid in emitted_ids:
+            continue
+        skey = it.get("series_key")
+        if skey and skey in series_map:
+            if skey in emitted_series:
+                continue
+            emitted_series.add(skey)
+            chosen: list[dict] = []
+            for part_it in series_map[skey]:
+                pid = part_it.get("id")
+                in_top = bool(pid and pid in top_ids)
+                if not in_top:
+                    if pid and pid in seen:
+                        continue
+                    if not part_it.get("permalink") or JUNK_CAPTION_RE.search(part_it.get("caption") or ""):
+                        continue
+                    if now is not None:
+                        ah = age_hours(part_it, now)
+                        if ah is not None and ah > 45 * 24:
+                            continue
+                chosen.append(part_it)
+            if not chosen:
+                chosen = [it]
+            chosen.sort(key=lambda x: (int(x.get("series_part") or 0), str(x.get("timestamp") or "")))
+            chosen = chosen[:5]
+            peak = max(float(x.get("rank_score", x.get("score", 0)) or 0) for x in chosen)
+            groups.append((peak, chosen))
+            for x in chosen:
+                if x.get("id"):
+                    emitted_ids.add(x["id"])
+        else:
+            sc = float(it.get("rank_score", it.get("score", 0)) or 0)
+            groups.append((sc, [it]))
+            if rid:
+                emitted_ids.add(rid)
+
+    groups.sort(key=lambda g: g[0], reverse=True)
+    out: list[dict] = []
+    hard_cap = (max_total + 4) if max_total else None
+    for _, grp in groups:
+        if max_total and len(out) >= max_total:
+            break
+        if hard_cap and len(out) + len(grp) > hard_cap and len(out) > 0:
+            # Don't slice a multi-part story in half; skip if it won't fit cleanly
+            if len(grp) > 1:
+                continue
+            break
+        out.extend(grp)
+    return out
+
+
 def score(m: dict, now: datetime, followers: int | None = None) -> float:
     """Engagement velocity weighted toward comments (debate/share signal), with soft
     sub-linear follower scaling so BOTH rising small-account breakouts AND mega-viral
@@ -178,9 +537,6 @@ def score(m: dict, now: datetime, followers: int | None = None) -> float:
         s *= 1.15
     elif age_h > 336:
         s *= 0.45
-    # Standalone & Part 1/2 hooks convert cold Explore viewers; Part 3+ loses viewers without backstory
-    if MID_SERIES_RE.search(m.get("caption") or ""):
-        s *= 0.55
     if followers:
         # Sub-linear damping (power 0.42): rewards small breakouts without crushing 10M-follower mega-hits
         s = s / ((max(followers, 2_000) / 10_000.0) ** 0.42)
@@ -245,14 +601,12 @@ def apply_breakout_multipliers(items: list[dict], now: datetime | None = None) -
 
 
 def passes_quality_floor(it: dict, now: datetime | None, min_likes: int, min_comments: int = 0) -> bool:
-    """Reject low-engagement flops, corporate movie trailers, and promo spam."""
+    """Reject low-engagement flops, corporate movie trailers, off-niche celebrity/TV/podcast clips & promo spam."""
     cap = it.get("caption") or ""
     if JUNK_CAPTION_RE.search(cap):
         return False
     if min_likes <= 0 and min_comments <= 0:
         return True
-    if LATE_SERIES_RE.search(cap):
-        return False
     likes = effective_likes(it)
     comments = it.get("comments_count") or 0
     followers = it.get("followers") or 0
@@ -345,11 +699,11 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int,
         if len(top) >= top_n:
             break
 
-    # Give many distinct creators seats in the AI shortlist (max 2 per creator)
-    cand_cap_per_src = max(max_per_account, 2) if max_per_account > 0 else 999
+    # Give top creators up to 6 seats in AI shortlist (enough for full 5-part series) while keeping multi-creator variety
+    cand_cap_per_src = max(max_per_account, 2) if max_per_account > 0 else 6
     candidates: list[dict] = []
     cand_src: Counter = Counter()
-    cand_target = max(top_n * 3, 30)
+    cand_target = max(top_n * 3, 32)
     for it in unseen:
         src = it.get("source", "")
         if cand_src[src] >= cand_cap_per_src:
@@ -430,12 +784,14 @@ def format_report(result: dict, queried: list[str], suggested: list[str], now_lo
     ]
     if not result["top"]:
         lines.append("No new unseen reels passed the strict freshness & engagement filter this run.")
-    for i, it in enumerate(result["top"][:12], 1):
+    for i, it in enumerate(result["top"][:16], 1):
         src = f"@{esc(it['source'][1:])}" if it["source"].startswith("@") else f"#{esc(it['source'])}"
         bx = it.get("breakout_x", 1.0)
         bx_txt = f" 🚀{bx:.1f}x" if bx >= 1.8 else ""
         ai_sc = it.get("ai_viral_score")
         ai_txt = f" 🧠{int(ai_sc)}" if ai_sc is not None else ""
+        sp = it.get("series_part")
+        part_txt = (" 🎬Final" if sp == 99 else f" 🎬Part {sp}") if sp else ""
         age_txt = _fmt_age_short(it, now_local)
         likes = it.get("like_count")
         if isinstance(likes, int):
@@ -447,7 +803,7 @@ def format_report(result: dict, queried: list[str], suggested: list[str], now_lo
         cmts = it.get("comments_count") or 0
         cmts_txt = f"{cmts:,}" if isinstance(cmts, int) else cmts
         lines.append(
-            f"{i}. ⚡{it.get('rank_score', it['score']):.1f}{bx_txt}{ai_txt}{age_txt}  "
+            f"{i}. ⚡{it.get('rank_score', it['score']):.1f}{bx_txt}{ai_txt}{part_txt}{age_txt}  "
             f"❤️{likes_txt} 💬{cmts_txt}  ({src})\n"
             f"   {esc(hook(it.get('caption'))) or '<i>no caption</i>'}\n"
             f"   {it.get('permalink', '')}"
@@ -569,7 +925,7 @@ def search_google_for_ig(
 
         for url, title, snippet in results:
             for h in _extract_handles_from_text(url, title, snippet):
-                if h not in known and h not in discovered:
+                if h not in known and h not in discovered and not NON_NICHE_HANDLE_RE.search(h):
                     discovered.append(h)
     return discovered[:60]
 
@@ -646,7 +1002,7 @@ def scrape_web_creators(known: set[str], run_seed: int = 0, max_queries: int = 6
 def _gemini_text(api_key: str, prompt: str, model: str | list[str] = DEFAULT_AI_MODELS,
                  use_search: bool = False, session=None, timeout: int = 35,
                  max_output_tokens: int = 8192, json_mode: bool = False,
-                 response_schema: dict | None = None) -> str:
+                 response_schema: dict | None = None, retry_delay: float = 2.0) -> str:
     """Cascade across top Gemini 3 / Gemini 4 models. When `json_mode=True`, validates that
     the returned text actually parses as JSON BEFORE accepting it — if a model truncates or
     emits invalid JSON, automatically falls through to the next model in the cascade!"""
@@ -686,6 +1042,14 @@ def _gemini_text(api_key: str, prompt: str, model: str | list[str] = DEFAULT_AI_
                 break
             if with_search and r.status_code in (400, 403, 429, 503):
                 continue
+            # Retry transient 429/503 once after short backoff before cascading to the next model
+            if not with_search and r.status_code in (429, 503) and retry_delay > 0:
+                time.sleep(retry_delay)
+                try:
+                    r = s.post(url, headers=headers, json=body, timeout=timeout)
+                except Exception as exc:  # noqa: BLE001
+                    last_err = f"{m_name}: {exc}"
+                    break
             if r.status_code == 400 and ("thinkingConfig" in str(r.text) or "responseSchema" in str(r.text)):
                 body["generationConfig"].pop("thinkingConfig", None)
                 if "responseSchema" in str(r.text):
@@ -752,13 +1116,13 @@ def discover_accounts_with_gemini(api_key: str, niche: str, known: set[str],
     return out[:45]
 
 
-def summarise_own_winners(ig, now: datetime, top_k: int = 4) -> list[dict]:
+def summarise_own_winners(ig, now: datetime, top_k: int = 4, limit: int = 6) -> list[dict]:
     """Pull our own page's live Reel Insights (views, reach, replay_x, likes, saves, shares)
     so Trend Radar learns directly from what actually explodes on OUR account."""
     if not hasattr(ig, "own_reel_insights"):
         return []
     try:
-        own = ig.own_reel_insights(limit=10)
+        own = ig.own_reel_insights(limit=limit)
     except Exception as exc:  # noqa: BLE001
         log.info("own_reel_insights unavailable: %s", exc)
         return []
@@ -902,16 +1266,18 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
     if not api_key or not candidates:
         return candidates[:top_n], {}
 
-    shortlist = candidates[: min(len(candidates), 26)]
+    shortlist = candidates[: min(len(candidates), 32)]
     lines = []
     for idx, it in enumerate(shortlist):
         ah = age_hours(it, now) if now is not None else None
         age_s = f"{ah:.1f}h" if ah is not None else "?"
         cap = (it.get("caption") or "").replace("\n", " ").strip()[:240]
+        p_num = extract_part_number(it.get("caption"))
+        p_tag = f", part={p_num}" if p_num else ""
         lines.append(
             f"[{idx}] {it.get('source')} (followers={it.get('followers') or '?'}, age={age_s}, "
-            f"likes={it.get('like_count') or 0}, comments={it.get('comments_count') or 0}, "
-            f"velocity={it.get('rank_score', it.get('score', 0))}, breakout={it.get('breakout_x', 1)}x) "
+            f"likes={effective_likes(it)}, comments={it.get('comments_count') or 0}, "
+            f"velocity={it.get('rank_score', it.get('score', 0))}, breakout={it.get('breakout_x', 1)}x{p_tag}) "
             f"| caption: {cap}"
         )
 
@@ -937,17 +1303,19 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
         + "\n".join(lines) + "\n\n"
         "TASK 1 — RUTHLESS QUALITY FILTER & VIRAL SCORING (ONLY PREMIUM NARRATED STORIES & 3D EXPLAINERS):\n"
         "WE ONLY ACCEPT THREE PREMIUM CONTENT TYPES:\n"
-        "  (A) Narrated interactive POV / high-stakes dilemma / dark plot-twist animated stories ('What would you do?', '$10M or save...', 'Your family forgot you...', 'The ocean just left...')\n"
-        "  (B) Supernatural / Indian folklore / haunted animated horror stories (e.g. Pisachini / Pishachini Part 1, chudail/haunted haveli 3D/2D horror, night-shift scary rules)\n"
+        "  (A) Narrated interactive POV / high-stakes dilemma / dark plot-twist animated stories ('What would you do?', '$10M or save...', 'Your family forgot you...', 'Everyone got the text except me')\n"
+        "  (B) Supernatural / Indian folklore / haunted animated horror stories & multi-part Hindi/English series (e.g. Pisachini / Pishachini, chudail/haunted village 3D/2D horror, night-shift scary rules — KEEP ALL PARTS 1, 2, 3, 4, 5 so we can post in order!)\n"
         "  (C) Cinema-grade 3D dark / survival / eerie science / crime / disaster explainer stories (like Zack D Films high-performers or 3D survival).\n"
         "For each candidate [idx], set `keep: false` if it is ANY of:\n"
-        "  - Crude MS-Paint / white-background doodle comedy or gaming skits (GTA, Minecraft, Sonic, RPG, D&D, funny voice rants)\n"
+        "  - Celebrities, Bollywood/TV serial clips (Anupamaa, Bigg Boss, JioHotstar, Colors TV, Shehnaaz Gill), lifestyle/love/travel vlogs, or talking-head podcasts (BeerBiceps, Ranveer Show)\n"
+        "  - Anime/manga fan-edits, anime memes (Apothecary Diaries, Maomao, Crunchyroll), or crude MS-Paint / white-background doodle comedy & gaming skits (GTA, Minecraft, Sonic, RPG, D&D)\n"
+        "  - Sports/football/world-cup history trivia, DIY/engineering/hamster builds, or mundane food/shopping hacks\n"
         "  - Brainrot 'Lowest to Highest IQ' / ragdoll racing / mobile-game meme animations\n"
-        "  - Silent stick-fight action clips or AI-generator (Kling/Runway/Sora) anime/cyberpunk visual edits with no narrated story\n"
-        "  - Religious, spiritual, devotional, Hindu deity/goddess/tantra/mantra/astrology lectures, or live-action talking-head podcasts (we ONLY want fictional animated stories & 3D explainers!)\n"
-        "  - Feel-good cute wildlife/pet trivia (e.g. animals adopting each other) with zero suspense, danger, horror, mystery, or dilemma stakes\n"
-        "  - Corporate movie/game/TV trailer, studio promo, merch/course ad, or giveaway\n"
-        "  - DIY/engineering/hamster builds, mundane food/shopping hacks, or confusing late-series sequels ('Part 4+').\n"
+        "  - Silent stick-fight action clips or AI-generator (Kling/Runway/Sora) visual edits with no narrated story\n"
+        "  - Religious, spiritual, devotional, Hindu deity/goddess/tantra/mantra/astrology lectures (we ONLY want fictional animated horror/dilemma stories & 3D explainers!)\n"
+        "  - Feel-good cute wildlife/pet trivia with zero suspense, danger, horror, mystery, or dilemma stakes\n"
+        "  - Corporate movie/game/TV trailer, studio promo, merch/course ad, or giveaway.\n"
+        "IMPORTANT: DO NOT reject Part 1, Part 2, Part 3, Part 4, or Part 5 of a genuine viral horror/dilemma animated story! Keep all valid parts.\n"
         "Aim to keep ONLY genuine Type (A), (B), or (C) bangers (`keep: true` — even if only 5-10 qualify, NEVER keep cheap filler!), and assign `viral_score` (0-100) judging:\n"
         "  - First-2-second curiosity gap / shock / high-stakes dilemma / 'What happens if...' hook (45 pts)\n"
         "  - Watch-time retention / twist / episodic cliffhanger potential (35 pts)\n"
@@ -1082,16 +1450,18 @@ def append_links_file(path: str, reels: list[dict]) -> int:
 
 
 def merge_today_favourites(data: dict, reels: list[dict], now_local: datetime) -> list[str]:
-    """Keep only today's reel links (local day), merged across runs, ranked best-first.
+    """Keep only today's reel links (local day), merged across runs, ranked best-first
+    while preserving strict Part 1 -> Part 2 -> Part 3 -> Part 4 order for multi-part series.
 
-    State lives in data["favourites"] = {"day": "YYYY-MM-DD", "scores": {url: rank_score}}.
+    State lives in data["favourites"] = {"day": "YYYY-MM-DD", "scores": {url: rank_score}, "series": {...}}.
     A new day starts a fresh list.
     """
     day = now_local.date().isoformat()
     fav = data.get("favourites") or {}
     if fav.get("day") != day:
-        fav = {"day": day, "scores": {}}
+        fav = {"day": day, "scores": {}, "series": {}}
     scores: dict[str, float] = fav.setdefault("scores", {})
+    series_meta: dict[str, dict] = fav.setdefault("series", {})
     for it in reels:
         url = (it.get("permalink") or "").strip()
         if "instagram.com/" not in url:
@@ -1100,8 +1470,28 @@ def merge_today_favourites(data: dict, reels: list[dict], now_local: datetime) -
         s = float(it.get("rank_score", it.get("score", 0)) or 0)
         if s > scores.get(key, -1.0):
             scores[key] = round(s, 3)
+        if it.get("series_key") and it.get("series_part") is not None:
+            series_meta[key] = {
+                "key": str(it["series_key"]),
+                "part": int(it["series_part"]),
+                "ts": str(it.get("timestamp") or ""),
+            }
     data["favourites"] = fav
-    return [u for u, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)]
+
+    groups: dict[str, list[tuple[str, float, int, str]]] = {}
+    ranked_blocks: list[tuple[float, list[str]]] = []
+    for u, sc in scores.items():
+        sm = series_meta.get(u)
+        if sm and sm.get("key"):
+            groups.setdefault(sm["key"], []).append((u, sc, int(sm.get("part", 0)), sm.get("ts", "")))
+        else:
+            ranked_blocks.append((sc, [u]))
+    for g_items in groups.values():
+        peak = max(x[1] for x in g_items)
+        g_items.sort(key=lambda x: (x[2], x[3], -x[1]))
+        ranked_blocks.append((peak, [x[0] for x in g_items]))
+    ranked_blocks.sort(key=lambda pair: pair[0], reverse=True)
+    return [u for _, urls in ranked_blocks for u in urls]
 
 
 def load_trends(path: str = TRENDS_FILE) -> dict:
@@ -1323,6 +1713,8 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     mention_counts: Counter = Counter()
     scanned: list[str] = []
     newly_verified: list[str] = []
+    rejected_accounts: list[str] = []
+    configured_set = set(configured)
     was_known_stats = set(stats)
 
     for user, bd, err_msg in fetched:
@@ -1333,11 +1725,19 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
             else:
                 errors.append(f"@{user}: {msg[:120]}")
             continue
+        media_list = (bd.get("media") or {}).get("data", [])
+        ok_niche, reason = is_niche_account(user, bd, media_list, is_curated=(user in configured_set))
+        if not ok_niche:
+            log.info("Account niche gate rejected @%s (%s) – quarantined permanently", user, reason)
+            bad.add(user)
+            stats.pop(user, None)
+            rejected_accounts.append(user)
+            continue
         scanned.append(user)
         followers = bd.get("followers_count")
         all_scores: list[float] = []
         recent_scores: list[float] = []
-        for m in (bd.get("media") or {}).get("data", []):
+        for m in media_list:
             mention_counts.update(set(extract_mentions(m.get("caption"))))
             if is_reel(m) and m["id"] not in items:
                 s = score(m, now, followers)
@@ -1358,13 +1758,19 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
             "recent_count": len(recent_scores),
             "checked_at": now.isoformat(timespec="seconds"),
         }
-        if user not in was_known_stats and user not in configured and recent_score > 0:
+        if user not in was_known_stats and user not in configured_set and recent_score > 0:
             newly_verified.append(user)
+
+    if rejected_accounts:
+        notes.append(f"🛡️ Niche gate blocked {len(rejected_accounts)} off-niche account(s): "
+                     + " ".join("@" + esc(u) for u in rejected_accounts[:6]))
 
     known = set(configured) | set(discovered) | bad | blocked_acc | ({own} if own else set())
     new_mentions = [u for u, _ in mention_counts.most_common()
-                    if u not in known and u not in BAD_IG_PATHS]
-    data["discovered_competitors"] = list(dict.fromkeys(new_mentions + [u for u in discovered if u not in bad]))[:250]
+                    if u not in known and u not in BAD_IG_PATHS and not NON_NICHE_HANDLE_RE.search(u)]
+    data["discovered_competitors"] = list(dict.fromkeys(
+        new_mentions + [u for u in discovered if u not in bad and not NON_NICHE_HANDLE_RE.search(u)]
+    ))[:250]
     data["bad_competitors"] = sorted(bad)[:1000]
     if newly_verified:
         notes.append("Active new creators verified: " + " ".join("@" + esc(u) for u in newly_verified[:8]))
@@ -1399,10 +1805,16 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
         min_comments=min_comments,
     )
 
-    # ---- Live Own-Account Performance Feedback Loop (learns from our 1.8K+ view winners!) ----
-    own_winners = summarise_own_winners(ig, now) or (data.get("own_winners") or [])
+    # ---- Live Own-Account Performance Feedback Loop (cached 12h to save Meta API quota) ----
+    own_winners = data.get("own_winners") or []
+    last_own = data.get("own_winners_at")
+    if not own_winners or not last_own or (now - datetime.fromisoformat(last_own) > timedelta(hours=12)):
+        fresh_own = summarise_own_winners(ig, now)
+        if fresh_own:
+            own_winners = fresh_own
+            data["own_winners"] = own_winners
+            data["own_winners_at"] = now.isoformat(timespec="seconds")
     if own_winners:
-        data["own_winners"] = own_winners
         best_w = own_winners[0]
         if best_w.get("views"):
             notes.append(
@@ -1421,13 +1833,26 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
             )
             if curated_top:
                 result["top"] = curated_top
-                result["top_hooks"] = [hook(it.get("caption"), 110) for it in curated_top if hook(it.get("caption"))][:12]
             if pb:
                 playbook = pb
                 log.info("AI Viral Judge curated %d top reels & generated %d hashtags",
                          len(result["top"]), len(pb.get("best_hashtags", [])))
         except Exception as exc:  # noqa: BLE001
-            log.warning("AI Viral Judge/Playbook failed (using pure velocity ranking): %s", exc)
+            log.warning("AI Viral Judge failed (%s) – fail-closed to curated niche creators only", exc)
+            curated_sources = {f"@{u}" for u in configured_set}
+            curated_pool = [it for it in result.get("candidates", result["top"]) if it.get("source") in curated_sources]
+            if curated_pool:
+                curated_pool.sort(key=lambda x: x.get("rank_score", x["score"]), reverse=True)
+                result["top"] = curated_pool[:top_n]
+            else:
+                result["top"] = [it for it in result["top"] if it.get("source") in curated_sources]
+            notes.append("🛡️ AI Viral Judge was temporarily unavailable — kept curated niche creators only (fail-closed).")
+
+    # ---- Multi-Part Series Ordering (always Part 1 -> Part 2 -> Part 3 -> Part 4 in exact sequence!) ----
+    result["top"] = order_series_parts(
+        result["top"], list(items.values()), seen_ids=set(seen_map), max_total=top_n, now=now,
+    )
+    result["top_hooks"] = [hook(it.get("caption"), 110) for it in result["top"] if hook(it.get("caption"))][:12]
 
     # Mark newly shown top reels as seen so the next run picks brand-new viral reels
     for it in result["top"]:

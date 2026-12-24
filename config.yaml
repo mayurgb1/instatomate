@@ -79,20 +79,20 @@ trends:
   web_scrape: false             # YouTube Shorts scraper OFF (using direct Google Search API + IG hashtags instead)
   google_search: true           # live Google Search (Past 7 Days) via free SERPER_API_KEY or TAVILY_API_KEY
   google_queries_per_run: 5
-  ai_models: [gemini-3-flash-preview, gemini-4-helium, gemini-3.5-flash, gemini-3.5-flash-lite]
+  ai_models: [gemini-3-flash-preview, gemini-3.1-flash-lite-preview, gemini-3.5-flash-lite, gemini-3.5-flash, gemini-4-helium]
   seed_hashtags: [hindihorror, bhootkikahani, hindikahani, darawnikahani, horrorreels,
                   pisachini, pishachini, indianhorror, horroranimation, animatedhorror,
                   stickmanhorror, interactivestory, whatwouldyoudo, survivalpov,
                   nightshiftrules, scarystories, 3danimation, horrorstory]
   # Initial viral creator seeds ONLY — live Tavily/Serper search + IG hashtags + AI scout
   # continuously expand & rotate the active pool across all of Instagram.
-  competitors: [katha.lok.hindi, unwholesomepenguin, aananaonin, vfxcook, kunjj16, creeptoons,
-                ikruofficial, kalasaaya_28, horrorshortsparty, kaali_raat_studio, tilasmi.raat,
-                horror_verse_india, stickmotion.anim, ntreze_animates, zackdfilms, guyheadlamp,
-                oddhourtales, stick.dimension, zenith.whatif, notsurvivable.pov, beaniesurvives,
-                trz_ftb, yesjcxo, lights.are.off, ssganimations, mrballen, darksomnium,
-                mjvanimations, jakefellman, crypttv, segmentzerostories, cubedimensions]
-  # Permanently blocked: movie studios, doodle/gaming comedy skits, IQ brainrot memes, silent fights & AI-tool promos
+  competitors: [katha.lok.hindi, stickmotion.anim, ntreze_animates, zackdfilms, guyheadlamp,
+                yesjcxo, segmentzerostories, oddhourtales, stick.dimension, zenith.whatif,
+                notsurvivable.pov, beaniesurvives, trz_ftb, lights.are.off, ssganimations,
+                mrballen, darksomnium, mjvanimations, jakefellman, crypttv, cubedimensions,
+                unwholesomepenguin, vfxcook, creeptoons, horrorshortsparty, kaali_raat_studio,
+                tilasmi.raat, horror_verse_india]
+  # Permanently blocked: celebrities, podcasts, TV/OTT serials, anime fanpages, studios, doodle/gaming skits & IQ brainrot
   blocked_accounts: [pixar, illuminationent, dreamworks, sonyanimation, adultswim, disney,
                      netflix, illymation, ketnipz, nathanwpylestrangeplanet, safely_endangered,
                      cammiereis, seerlight, theodd1sout, lowpolyshorts, wemakebuild,
@@ -101,11 +101,18 @@ trends:
                      mugrekuin, naturalhabitatshorts, glitch_prod, meatcanyon,
                      sheddianime, brknsergio, steve_cutts_official, chief.movie, saveo.house,
                      agastyam.in, omkar_sanatanii, guru_se_gyan873, stories_untold_podcast_,
-                     themumtapodcast, rudranath1, picsart]
+                     themumtapodcast, rudranath1, picsart,
+                     shehnaazgill, beerbiceps, theranveershowpodcast, jiohotstar.uk,
+                     jiohotstarcanada, officialjiotv, colorstvtamil, starlife_africa,
+                     aananaonin, drikshitkidastan, orpita_nyraholic, surbhbae,
+                     prakshit_pishachini, preetamdhamofficial, armaan_ghosh, trywithmark,
+                     carrydepie, crunchyroll, memezar, animerage_001, otakuspecter,
+                     shounenwiz, is.anime.cartoon, catchplayplus_id, tv9, higgsfield.ai,
+                     algos.app, what_if_animator, procreate, yungtripmusic, riversidetheater]
   niche: "viral narrated horror & suspense animation Reels: Pisachini / Indian supernatural folklore animated stories, self-contained moral/money/life-or-death choice dilemmas ('$10,000,000 or save...', Option A vs B), standalone stickman dark plot-twist stories, night-shift horror rules, and cinema-grade 3D dark/survival explainers"
   own_username: stickman.dimension
-  max_competitors_per_run: 48   # gentle 2-worker scan (limit=18 recent reels) -> safe under Meta hourly quota
-  max_per_account: 1            # HARD cap: max 1 reel per creator per report -> every reel from a DIFFERENT page!
+  max_competitors_per_run: 32   # gentle 2-worker scan (limit=18 recent reels) -> stays safely under Meta hourly quota
+  max_per_account: 0            # uncapped so multi-part stories (Part 1 -> 2 -> 3 -> 4) & top creators stay intact
   max_age_days: 14              # HARD 14-day cutoff: NEVER surface year-old or stale reels
   min_likes: 2500               # quality floor (with <48h fast-breakout exception for rising pages)
   min_comments: 18              # ensures active comment debate / choice engagement (blocks passive filler)

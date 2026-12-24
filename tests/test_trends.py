@@ -367,11 +367,13 @@ def test_rate_limit_stops_early_and_preserves_existing_top():
 
 
 
-def test_own_insights_feedback_loop_and_mid_series_penalty():
-    from src.trends import summarise_own_winners
+def test_own_insights_feedback_loop_and_multipart_not_penalized():
+    from src.trends import summarise_own_winners, passes_quality_floor
     standalone = {"like_count": 5000, "comments_count": 60, "caption": "$10,000,000 or save the cleaner?", "timestamp": ts(4)}
     part4 = {"like_count": 5000, "comments_count": 60, "caption": "Part 4 | Boiler battery grid died", "timestamp": ts(4)}
-    assert score(standalone, NOW) > score(part4, NOW) * 1.5
+    # Multi-part stories (Part 1-4) are NOT penalized or blocked so full series post in order
+    assert score(standalone, NOW) == score(part4, NOW)
+    assert passes_quality_floor(part4, NOW, min_likes=2500, min_comments=18)
 
     class InsightsIG:
         def own_reel_insights(self, limit=10):
@@ -505,3 +507,128 @@ def test_hidden_like_count_viral_reel_passes_quality_floor():
     assert effective_likes(hidden_hit) == 328 * 75
     assert score(hidden_hit, NOW, 145_405) > 100
     assert passes_quality_floor(hidden_hit, NOW, min_likes=2500, min_comments=18)
+
+
+def test_account_niche_gate_blocks_celebs_podcasts_tv_and_anime():
+    from src.trends import is_niche_account
+    # Celebrities, podcasts, TV serial channels, anime fanpages -> REJECTED
+    ok, _ = is_niche_account("shehnaazgill", {"name": "Shehnaaz Gill", "biography": "Actor", "followers_count": 19_000_000},
+                             [{"media_type": "VIDEO", "caption": "Your favourite distraction #shehnaazgill"}])
+    assert not ok
+    ok, _ = is_niche_account("beerbiceps", {"name": "Ranveer Allahbadia", "biography": "Podcaster", "followers_count": 4_180_000},
+                             [{"media_type": "VIDEO", "caption": "I just love being in love #travel #beerbiceps"}])
+    assert not ok
+    ok, _ = is_niche_account("theranveershowpodcast", {"name": "TRS", "biography": "Podcast", "followers_count": 1_900_000},
+                             [{"media_type": "VIDEO", "caption": "Yash As Ravan #Bollywood"}])
+    assert not ok
+    ok, _ = is_niche_account("jiohotstar.uk", {"name": "JioHotstar UK", "biography": "TV Shows", "followers_count": 350_000},
+                             [{"media_type": "VIDEO", "caption": "Anupamaa #Anupamaa"}])
+    assert not ok
+    ok, _ = is_niche_account("aananaonin", {"name": "Aana", "biography": "Clips", "followers_count": 260_000},
+                             [{"media_type": "VIDEO", "caption": "Maomao #animation #meme #anime #theapothecarydiaries"},
+                              {"media_type": "VIDEO", "caption": "Lakan #anime #maomao"}])
+    assert not ok
+    # Real horror / animation / folklore creators -> ACCEPTED (even when NOT curated!)
+    ok, _ = is_niche_account("haunted_haveli_3d", {"name": "Haunted Haveli", "biography": "3D Hindi Horror Stories", "followers_count": 48_000},
+                             [{"media_type": "VIDEO", "caption": "पिशाचिनी की कहानी भाग 2 के लिए FOLLOW करो #hindihorror"}])
+    assert ok
+    ok, _ = is_niche_account("stickmotion.anim", {"name": "StickMotion", "biography": "Animated stories", "followers_count": 150_000},
+                             [{"media_type": "VIDEO", "caption": "Everyone got the text except me part 1 #animation #storytime"}])
+    assert ok
+
+
+def test_extract_part_number_english_and_hindi():
+    from src.trends import extract_part_number
+    assert extract_part_number("Everyone got the text except me part 1 #animation") == 1
+    assert extract_part_number("Everyone got the text except me part 3") == 3
+    assert extract_part_number("Part 2: The door opened. Follow for Part 3!") == 2
+    assert extract_part_number("The stranger knocked. Follow for Part 2!") == 1
+    assert extract_part_number("पूरे गाँव की थाली में माँस था… भाग 2 के लिए FOLLOW करो katha.lok.hindi") == 1
+    assert extract_part_number("अम्मा राख बन गई… भाग 3 के लिए FOLLOW करो") == 2
+    assert extract_part_number("भाग 5 के लिए FOLLOW करो") == 4
+    assert extract_part_number("भाग ३ | डरावनी रात") == 3
+    assert extract_part_number("अंतिम भाग | पिशाचों का गाँव") == 99
+    assert extract_part_number("$10,000,000 or save the cleaner?") is None
+
+
+def test_order_series_parts_and_favourites_preserve_part_1_to_4():
+    from src.trends import order_series_parts, merge_today_favourites
+    # Hindi series (@katha.lok.hindi): Part 2 scored highest, Part 1/3/4 also in all_items
+    p1 = {"id": "k1", "source": "@katha.lok.hindi", "score": 500, "rank_score": 500,
+          "permalink": "https://www.instagram.com/reel/P1/", "timestamp": ts(96),
+          "caption": "पूरे गाँव की थाली में माँस था… अम्मा रोटी पिशाच\nभाग 2 के लिए FOLLOW करो #hindihorror"}
+    p2 = {"id": "k2", "source": "@katha.lok.hindi", "score": 900, "rank_score": 900,
+          "permalink": "https://www.instagram.com/reel/P2/", "timestamp": ts(72),
+          "caption": "अम्मा राख बन गई… रोटी पिशाच\nभाग 3 के लिए FOLLOW करो #hindihorror"}
+    p3 = {"id": "k3", "source": "@katha.lok.hindi", "score": 400, "rank_score": 400,
+          "permalink": "https://www.instagram.com/reel/P3/", "timestamp": ts(48),
+          "caption": "गाँव का कुआँ… पिशाच\nभाग 4 के लिए FOLLOW करो #hindihorror"}
+    p4 = {"id": "k4", "source": "@katha.lok.hindi", "score": 300, "rank_score": 300,
+          "permalink": "https://www.instagram.com/reel/P4/", "timestamp": ts(24),
+          "caption": "पिशाचों का सच… अम्मा\nभाग 5 के लिए FOLLOW करो #hindihorror"}
+    standalone = {"id": "z1", "source": "@zackdfilms", "score": 600, "rank_score": 600,
+                  "permalink": "https://www.instagram.com/reel/Z1/", "timestamp": ts(10),
+                  "caption": "What happens if you hold your breath?"}
+
+    # Even if only Part 2 and standalone made `top`, Part 1, 2, 3, 4 are assembled strictly in 1->2->3->4 order!
+    ordered = order_series_parts([p2, standalone], [p1, p2, p3, p4, standalone], seen_ids=set(), max_total=12, now=NOW)
+    assert [x["id"] for x in ordered] == ["k1", "k2", "k3", "k4", "z1"]
+    assert [x.get("series_part") for x in ordered[:4]] == [1, 2, 3, 4]
+
+    # merge_today_favourites MUST preserve 1->2->3->4 even though P2 has higher rank_score than P1!
+    fav_data = {}
+    urls = merge_today_favourites(fav_data, ordered, NOW)
+    assert urls == [
+        "https://www.instagram.com/reel/P1/",
+        "https://www.instagram.com/reel/P2/",
+        "https://www.instagram.com/reel/P3/",
+        "https://www.instagram.com/reel/P4/",
+        "https://www.instagram.com/reel/Z1/",
+    ]
+
+    # English titled series: Part 1 already seen -> outputs Part 2 -> Part 3 in order
+    e1 = {"id": "e1", "source": "@stickmotion.anim", "score": 100, "rank_score": 100,
+          "permalink": "https://www.instagram.com/reel/E1/", "timestamp": ts(72),
+          "caption": "Everyone got the text except me part 1 #animation"}
+    e2 = {"id": "e2", "source": "@stickmotion.anim", "score": 200, "rank_score": 200,
+          "permalink": "https://www.instagram.com/reel/E2/", "timestamp": ts(48),
+          "caption": "Everyone got the text except me part 2 #animation"}
+    e3 = {"id": "e3", "source": "@stickmotion.anim", "score": 500, "rank_score": 500,
+          "permalink": "https://www.instagram.com/reel/E3/", "timestamp": ts(24),
+          "caption": "Everyone got the text except me part 3 #animation"}
+    ordered_e = order_series_parts([e3], [e1, e2, e3], seen_ids={"e1"}, max_total=10, now=NOW)
+    assert [x["id"] for x in ordered_e] == ["e2", "e3"]
+
+
+def test_ai_judge_failure_fails_closed_to_curated_creators_only(monkeypatch):
+    import src.trends as tr
+
+    class MixedIG(FakeIG):
+        def hashtag_id(self, name):
+            return None
+
+        def business_discovery(self, username, limit=18):
+            if username == "curated_horror":
+                return {"name": "Curated Horror", "biography": "3D Horror", "followers_count": 50_000,
+                        "media": {"data": [{"id": "c1", "media_product_type": "REELS", "like_count": 5000,
+                                            "comments_count": 90, "caption": "Night shift horror #horror",
+                                            "permalink": "https://www.instagram.com/reel/CUR1/", "timestamp": ts(5)}]}}
+            if username == "random_disc_anim":
+                return {"name": "Random Anim", "biography": "Animated stories", "followers_count": 50_000,
+                        "media": {"data": [{"id": "d1", "media_product_type": "REELS", "like_count": 90_000,
+                                            "comments_count": 900, "caption": "Random story #animation",
+                                            "permalink": "https://www.instagram.com/reel/DISC1/", "timestamp": ts(5)}]}}
+            raise RuntimeError("code=110")
+
+    def boom(*a, **k):
+        raise RuntimeError("Gemini cascade failed (HTTP 503)")
+
+    monkeypatch.setattr(tr, "ai_curate_and_rerank", boom)
+    cfg = Config(pages={"page1": PageConfig("page1", "P", [])}, telegram_user_id=1,
+                 gemini_api_key="fake-key",
+                 trends={"seed_hashtags": [], "competitors": ["curated_horror"], "top_n": 5, "max_per_account": 0})
+    data = {"discovered_competitors": ["random_disc_anim"], "dynamic_seeds": ["horror"],
+            "dynamic_seeds_at": NOW.isoformat(), "ai_discovery_at": NOW.isoformat()}
+    out = run_trends(cfg, MixedIG(), FakeTG(), NOW, data)
+    # Fail-closed: ONLY curated_horror survived when AI Judge raised 503!
+    assert [x["id"] for x in out["top"]] == ["c1"]
