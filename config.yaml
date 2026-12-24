@@ -102,7 +102,7 @@ trends:
   niche: "viral narrated horror & suspense animation Reels: Pisachini / Indian supernatural folklore animated stories, self-contained moral/money/life-or-death choice dilemmas ('$10,000,000 or save...', Option A vs B), standalone stickman dark plot-twist stories, night-shift horror rules, and cinema-grade 3D dark/survival explainers"
   own_username: stickman.dimension
   max_competitors_per_run: 48   # gentle 2-worker scan (limit=18 recent reels) -> safe under Meta hourly quota
-  max_per_account: 2            # max 2 reels per creator per report -> diverse viral mix
+  max_per_account: 1            # HARD cap: max 1 reel per creator per report -> every reel from a DIFFERENT page!
   max_age_days: 14              # HARD 14-day cutoff: NEVER surface year-old or stale reels
   min_likes: 2500               # quality floor (with <48h fast-breakout exception for rising pages)
   min_comments: 18              # ensures active comment debate / choice engagement (blocks passive filler)

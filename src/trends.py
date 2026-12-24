@@ -322,29 +322,23 @@ def analyse(items: list[dict], tz: str, exclude: set[str], top_n: int,
     seen = seen_ids or set()
     unseen = [it for it in ranked if it.get("id") not in seen]
 
-    # Enforce per-account diversity in BOTH `top` AND the AI shortlist (`candidates`)
-    # so 1-2 prolific creators never crowd out 10+ other viral creators!
+    # Enforce HARD per-account diversity so one creator never hogs the list
     top: list[dict] = []
     per_src: Counter = Counter()
-    overflow: list[dict] = []
     for it in unseen:
         src = it.get("source", "")
         if max_per_account > 0 and per_src[src] >= max_per_account:
-            overflow.append(it)
             continue
         top.append(it)
         per_src[src] += 1
         if len(top) >= top_n:
             break
-    for it in overflow:
-        if len(top) >= top_n:
-            break
-        top.append(it)
 
-    cand_cap_per_src = max(max_per_account + 1, 3) if max_per_account > 0 else 999
+    # Give many distinct creators seats in the AI shortlist (max 2 per creator)
+    cand_cap_per_src = max(max_per_account, 2) if max_per_account > 0 else 999
     candidates: list[dict] = []
     cand_src: Counter = Counter()
-    cand_target = max(top_n * 2 + 4, 26)
+    cand_target = max(top_n * 3, 30)
     for it in unseen:
         src = it.get("source", "")
         if cand_src[src] >= cand_cap_per_src:
@@ -1009,22 +1003,17 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
 
     kept.sort(key=lambda x: x.get("rank_score", x["score"]), reverse=True)
 
+    # Enforce HARD per-account diversity cap (no overflow bypass!)
     final_top: list[dict] = []
     per_src: Counter = Counter()
-    overflow: list[dict] = []
     for it in kept:
         src = it.get("source", "")
         if max_per_account > 0 and per_src[src] >= max_per_account:
-            overflow.append(it)
             continue
         final_top.append(it)
         per_src[src] += 1
         if len(final_top) >= top_n:
             break
-    for it in overflow:
-        if len(final_top) >= top_n:
-            break
-        final_top.append(it)
 
     playbook: dict = {}
     for k in ("why_trending", "hook_templates", "seo_keywords"):
