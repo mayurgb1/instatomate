@@ -25,7 +25,7 @@
     "page2": {
       "2026-12-24": {
         "empty_alerted": true,
-        "posts": 0,
+        "posts": 1,
         "prompts": 0
       }
     }
@@ -567,15 +567,17 @@
       "autonomous": true,
       "caption": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨\nRinku Singh ki real struggle aur IPL comeback ki inspirational origin story.\nSend this to a true cricket fan jisne kabhi umeed nahi chhodi! ❤️🙌\n\n#rinkusingh #aligarh #kkr #iplstories #cricketmotivation #indiancricket #cricketstories #teamindia #cricketreels #cricketlovers #reels #viralreels #explorepage #trendingreels #hindicricket",
       "container_id": "17931988389220975",
-      "error": "media_publish failed/timed out for container 17931988389220975: POST 17841466629236628/media_publish: HTTP 400 code=-1 subcode=2207085: Fatal",
+      "error": null,
+      "media_id": "18007704920805667",
       "message_id": null,
       "name": "Jersey_Unfolded_01_Rinku_Singh_5_Sixes.mp4",
       "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/",
       "queued_at": "2026-12-24T15:30:41+00:00",
       "queued_day": "2026-12-24",
-      "status": "uncertain",
+      "status": "posted",
       "txt_id": null,
-      "updated_at": "2026-12-24T15:32:21+00:00"
+      "updated_at": "2026-12-24T16:15:55+00:00"
     }
   },
   "ready_h264": [
