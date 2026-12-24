@@ -62,7 +62,21 @@ BAD_IG_PATHS = {
     "legal", "tv", "developer", "directory", "topics", " press", "blog", "help",
 }
 
-# Rotating live YouTube Shorts search queries (This Week + This Month viral Shorts -> IG handles)
+# Live Google Search queries (via free Serper.dev or Tavily API, Past 7 Days filter)
+# Searches ALL of Instagram openly by niche — zero dependency on a fixed channel list!
+GOOGLE_SEARCH_QUERIES = [
+    'site:instagram.com/reel "pisachini" OR "pishachini" OR "chudail" animation OR story',
+    'site:instagram.com/reel "pisachini" OR "pishachini" part 1 horror',
+    'site:instagram.com/reel "indian horror" OR "horror kahani" OR "bhootiya kahani" 3d animation',
+    'site:instagram.com/reel "what would you do" animation storytime',
+    'site:instagram.com/reel "stickman" horror OR survival OR mystery',
+    'site:instagram.com/reel "night shift" OR "scary rules" horror animation',
+    'site:instagram.com/reel "plot twist" horror OR thriller animation "part 1"',
+    'site:instagram.com/reel "3d animation" horror OR survival OR "what if"',
+    'site:instagram.com "pisachini" OR "pishachini" OR "chudail" horror reels',
+    'site:instagram.com "what would you do" OR "your choice" animated reels',
+]
+# Legacy optional YouTube Shorts queries (disabled when web_scrape: false)
 WEB_DISCOVERY_QUERIES = [
     "would you press the button stickman animation",
     "10 million dollars or save stickman choice animation",
@@ -451,7 +465,102 @@ def format_report(result: dict, queried: list[str], suggested: list[str], now_lo
     return "\n".join(lines)
 
 
-# ------------------------------------------------------------------ Live Internet Scraper (100% Free)
+# ------------------------------------------------------------------ Open Google Search for IG (Serper / Tavily)
+def _extract_handles_from_text(url: str, title: str = "", snippet: str = "") -> list[str]:
+    """Extract clean Instagram @handles from Google search result URLs, titles, and snippets."""
+    found: list[str] = []
+    # 1. URL forms: instagram.com/<handle>/reel/... or instagram.com/<handle>/
+    for m in re.findall(r"instagram\.com/([A-Za-z0-9._]{2,30})(?:/|\?|$)", url or ""):
+        ml = m.lower().strip(".")
+        if ml not in BAD_IG_PATHS and re.fullmatch(r"[a-z0-9._]{2,30}", ml):
+            found.append(ml)
+    # 2. Title form: "Creator Name (@handle) • Instagram" or "handle on Instagram:"
+    for m in re.findall(r"\(@([A-Za-z0-9._]{2,30})\)", title or ""):
+        ml = m.lower().strip(".")
+        if ml not in BAD_IG_PATHS:
+            found.append(ml)
+    m_on = re.match(r"^\s*([A-Za-z0-9._]{3,30})\s+on\s+Instagram\b", title or "", re.IGNORECASE)
+    if m_on:
+        ml = m_on.group(1).lower().strip(".")
+        if ml not in BAD_IG_PATHS:
+            found.append(ml)
+    # 3. @mentions in title & snippet
+    for m in extract_mentions(f"{title} {snippet}"):
+        if m not in BAD_IG_PATHS and re.fullmatch(r"[a-z0-9._]{2,30}", m):
+            found.append(m)
+    return list(dict.fromkeys(found))
+
+
+def search_google_for_ig(
+    known: set[str],
+    *,
+    serper_key: str = "",
+    tavily_key: str = "",
+    run_seed: int = 0,
+    max_queries: int = 5,
+    queries: list[str] | None = None,
+    session=None,
+) -> list[str]:
+    """Search the open internet (Google via Serper.dev or Tavily, Past 7 Days) for viral
+    Instagram Reels & rising creators across our niche — breaking free of any fixed handle list."""
+    if not (serper_key or tavily_key):
+        return []
+    import requests
+    s = session or requests.Session()
+    qpool = queries or GOOGLE_SEARCH_QUERIES
+    n_q = len(qpool)
+    start = (run_seed * max_queries) % n_q
+    picked = [qpool[(start + i) % n_q] for i in range(min(max_queries, n_q))]
+
+    discovered: list[str] = []
+    for idx, q in enumerate(picked):
+        results: list[tuple[str, str, str]] = []
+        if serper_key:
+            try:
+                gl = "in" if any(k in q.lower() for k in ("pisachini", "pishachini", "chudail", "indian", "kahani")) else "us"
+                r = s.post(
+                    "https://google.serper.dev/search",
+                    headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
+                    json={"q": q, "num": 20, "tbs": "qdr:w", "gl": gl},
+                    timeout=15,
+                )
+                if r.status_code < 400:
+                    for item in r.json().get("organic") or []:
+                        results.append((item.get("link", ""), item.get("title", ""), item.get("snippet", "")))
+                else:
+                    log.warning("Serper HTTP %d for query %d: %s", r.status_code, idx, r.text[:120])
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Serper query failed: %s", exc)
+        if not results and tavily_key:
+            try:
+                r = s.post(
+                    "https://api.tavily.com/search",
+                    headers={"Content-Type": "application/json"},
+                    json={
+                        "api_key": tavily_key,
+                        "query": q.replace("site:instagram.com/reel ", "").replace("site:instagram.com ", ""),
+                        "include_domains": ["instagram.com"],
+                        "max_results": 20,
+                        "days": 7,
+                    },
+                    timeout=15,
+                )
+                if r.status_code < 400:
+                    for item in r.json().get("results") or []:
+                        results.append((item.get("url", ""), item.get("title", ""), item.get("content", "")))
+                else:
+                    log.warning("Tavily HTTP %d for query %d: %s", r.status_code, idx, r.text[:120])
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Tavily query failed: %s", exc)
+
+        for url, title, snippet in results:
+            for h in _extract_handles_from_text(url, title, snippet):
+                if h not in known and h not in discovered:
+                    discovered.append(h)
+    return discovered[:60]
+
+
+# ------------------------------------------------------------------ Live Internet Scraper (Optional)
 def scrape_web_creators(known: set[str], run_seed: int = 0, max_queries: int = 6) -> list[str]:
     """Scrape live trending YouTube Shorts ('This Week' & 'This Month') across our niche queries
     and extract creators' linked Instagram handles directly from their channel pages."""
@@ -719,9 +828,10 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
         "Review these fresh, math-qualified Instagram Reels candidates:\n"
         + "\n".join(lines) + "\n\n"
         "TASK 1 — RUTHLESS QUALITY FILTER & VIRAL SCORING (ONLY PREMIUM NARRATED STORIES & 3D EXPLAINERS):\n"
-        "WE ONLY ACCEPT TWO PREMIUM CONTENT TYPES:\n"
-        "  (A) Narrated interactive POV / high-stakes dilemma / horror-mystery animated stories ('What would you do?', '$10M or save...', 'Your family forgot you...', 'The ocean just left...', dark plot twists)\n"
-        "  (B) Cinema-grade 3D dark / survival / eerie science / disaster explainer stories (like Zack D Films high-performers or 3D disaster survival).\n"
+        "WE ONLY ACCEPT THREE PREMIUM CONTENT TYPES:\n"
+        "  (A) Narrated interactive POV / high-stakes dilemma / dark plot-twist animated stories ('What would you do?', '$10M or save...', 'Your family forgot you...', 'The ocean just left...')\n"
+        "  (B) Supernatural / Indian folklore / haunted animated horror stories (e.g. Pisachini / Pishachini Part 1, chudail/haunted haveli 3D/2D horror, night-shift scary rules)\n"
+        "  (C) Cinema-grade 3D dark / survival / eerie science / crime / disaster explainer stories (like Zack D Films high-performers or 3D survival).\n"
         "For each candidate [idx], set `keep: false` if it is ANY of:\n"
         "  - Crude MS-Paint / white-background doodle comedy or gaming skits (GTA, Minecraft, Sonic, RPG, D&D, funny voice rants)\n"
         "  - Brainrot 'Lowest to Highest IQ' / ragdoll racing / mobile-game meme animations\n"
@@ -928,8 +1038,8 @@ def _select_accounts_to_scan(configured: list[str], discovered: list[str], stats
     )
     stale_rotation = sorted(known, key=lambda u: stats[u].get("checked_at", ""))
 
-    n_fresh = min(len(fresh), max(4, int(round(max_acc * 0.36))))
-    n_leaders = min(len(leaders), max(4, int(round(max_acc * 0.46))))
+    n_fresh = min(len(fresh), max(6, int(round(max_acc * 0.50))))
+    n_leaders = min(len(leaders), max(4, int(round(max_acc * 0.35))))
 
     order: list[str] = []
     for bucket in (leaders[:n_leaders], fresh[:n_fresh], stale_rotation, fresh[n_fresh:], leaders[n_leaders:]):
@@ -956,6 +1066,8 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     errors: list[str] = []
     notes: list[str] = []
 
+    if os.environ.get("UNBLOCK_HASHTAGS", "").lower() in ("1", "true", "yes"):
+        data.pop("hashtag_blocked_until", None)
     blocked_until = data.get("hashtag_blocked_until")
     hashtags_blocked = bool(blocked_until and datetime.fromisoformat(blocked_until) > now)
     queried = [] if hashtags_blocked else pick_hashtags(
@@ -994,17 +1106,36 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
                   if u not in bad and u not in blocked_acc]
     own = (tcfg.get("own_username") or "").lower().lstrip("@")
 
-    # 1. Live Internet Scraper (YouTube Shorts This Week/Month -> IG channel link resolver)
-    if tcfg.get("web_scrape", False) or cfg.gemini_api_key:
+    # 1. Open Google Search for Instagram Reels (Serper.dev or Tavily — Past 7 Days, zero fixed handle list!)
+    serper_key = os.environ.get("SERPER_API_KEY", "").strip()
+    tavily_key = os.environ.get("TAVILY_API_KEY", "").strip()
+    run_seq = int(data.get("run_seq", 0)) + 1
+    data["run_seq"] = run_seq
+    if tcfg.get("google_search", True) and (serper_key or tavily_key):
         try:
-            run_seq = int(data.get("run_seq", 0)) + 1
-            data["run_seq"] = run_seq
             known_all = set(configured) | set(discovered) | bad | blocked_acc | set(stats) | ({own} if own else set())
-            if tcfg.get("web_scrape", bool(cfg.gemini_api_key)):
-                web_found = scrape_web_creators(known_all, run_seed=run_seq, max_queries=6)
-                if web_found:
-                    discovered = web_found + [u for u in discovered if u not in web_found]
-                    notes.append(f"🌐 Live web scraper queued {len(web_found)} fresh creator candidates.")
+            g_found = search_google_for_ig(
+                known_all,
+                serper_key=serper_key,
+                tavily_key=tavily_key,
+                run_seed=run_seq,
+                max_queries=int(tcfg.get("google_queries_per_run", 5)),
+                queries=tcfg.get("google_queries") or None,
+            )
+            if g_found:
+                discovered = g_found + [u for u in discovered if u not in g_found]
+                notes.append(f"🔎 Live Google Search found {len(g_found)} fresh rising Instagram accounts.")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Google IG discovery failed: %s", exc)
+
+    # 1b. Optional YouTube Shorts scraper (OFF by default when web_scrape: false)
+    if tcfg.get("web_scrape", False):
+        try:
+            known_all = set(configured) | set(discovered) | bad | blocked_acc | set(stats) | ({own} if own else set())
+            web_found = scrape_web_creators(known_all, run_seed=run_seq, max_queries=6)
+            if web_found:
+                discovered = web_found + [u for u in discovered if u not in web_found]
+                notes.append(f"🌐 Live web scraper queued {len(web_found)} fresh creator candidates.")
         except Exception as exc:  # noqa: BLE001
             log.warning("live web creator scrape failed: %s", exc)
 

@@ -76,11 +76,14 @@ publish_poll:
 trends:
   enabled: true
   page: page1                   # whose IG token is used for lookups
-  web_scrape: true              # scrape live trending YouTube Shorts -> linked IG creators every run
+  web_scrape: false             # YouTube Shorts scraper OFF (using direct Google Search API + IG hashtags instead)
+  google_search: true           # live Google Search (Past 7 Days) via free SERPER_API_KEY or TAVILY_API_KEY
+  google_queries_per_run: 5
   ai_models: [gemini-3-flash-preview, gemini-4-helium, gemini-3.5-flash, gemini-3.5-flash-lite]
-  seed_hashtags: [interactivestory, youdecide, whatwouldyoudo, stickmananimation, storytime,
-                  3danimation, horrorstory, survivalpov, nightshiftrules, whatifscenario,
-                  disastersimulation, darkanimation, scarystories, pov, animation]
+  seed_hashtags: [pisachini, pishachini, indianhorror, indianhorrorstory, hindihorrorstories,
+                  bhootiyakahani, horroranimation, animatedhorror, stickmanhorror,
+                  interactivestory, whatwouldyoudo, survivalpov, nightshiftrules,
+                  scarystories, 3danimation, horrorstory, storytime]
   # Initial viral creator seeds ONLY — live web scraper + AI scout + @mention graph
   # continuously expand & rotate the active pool up to 250+ verified creators.
   # Initial viral creator seeds ONLY — strictly narrated POV dilemma/horror stories & cinema-grade 3D explainers
@@ -96,7 +99,7 @@ trends:
                      circletoonsig, agbap_s, alanbecker, swordspeed, simpsonsjam101,
                      mugrekuin, naturalhabitatshorts, glitch_prod, meatcanyon,
                      sheddianime, brknsergio, steve_cutts_official, chief.movie, saveo.house]
-  niche: "self-contained high-stakes moral/money/life-or-death choice dilemma animations ('$10,000,000 or save...', Option A vs B deadly consequences), standalone stickman survival & dark plot-twist stories, uncanny horror rules, and dramatic 3D survival POV hooks"
+  niche: "viral narrated horror & suspense animation Reels: Pisachini / Indian supernatural folklore animated stories, self-contained moral/money/life-or-death choice dilemmas ('$10,000,000 or save...', Option A vs B), standalone stickman dark plot-twist stories, night-shift horror rules, and cinema-grade 3D dark/survival explainers"
   own_username: stickman.dimension
   max_competitors_per_run: 48   # gentle 2-worker scan (limit=18 recent reels) -> safe under Meta hourly quota
   max_per_account: 2            # max 2 reels per creator per report -> diverse viral mix

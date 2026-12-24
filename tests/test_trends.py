@@ -439,3 +439,43 @@ def test_gemini_json_mode_cascades_when_first_model_emits_broken_json():
                           session=sess, json_mode=True)
     assert '"viral_score": 95' in out
     assert len(sess.calls) == 2
+
+
+
+def test_google_search_for_ig_serper_and_tavily():
+    from src.trends import search_google_for_ig
+
+    class FakeResp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = str(payload)
+
+        def json(self):
+            return self._payload
+
+    class FakeSerperSession:
+        def post(self, url, headers=None, json=None, timeout=None):
+            assert "google.serper.dev" in url and json.get("tbs") == "qdr:w"
+            return FakeResp(200, {
+                "organic": [
+                    {"link": "https://www.instagram.com/pisachini_3d/reel/ABC123/", "title": "Pisachini Part 1", "snippet": ""},
+                    {"link": "https://www.instagram.com/reel/XYZ789/", "title": "Dark Tales (@haunted_haveli_anim) • Instagram", "snippet": "collab @ghost_rules"},
+                    {"link": "https://www.instagram.com/reel/AAA/", "title": "bhoot_kahani_3d on Instagram: Part 1", "snippet": ""},
+                ]
+            })
+
+    found = search_google_for_ig(set(), serper_key="sk", max_queries=1, session=FakeSerperSession())
+    assert found == ["pisachini_3d", "haunted_haveli_anim", "ghost_rules", "bhoot_kahani_3d"]
+
+    class FakeTavilySession:
+        def post(self, url, headers=None, json=None, timeout=None):
+            assert "api.tavily.com" in url and json.get("days") == 7
+            return FakeResp(200, {
+                "results": [
+                    {"url": "https://www.instagram.com/pishachini_stories/reel/QWE/", "title": "Pishachini", "content": ""},
+                ]
+            })
+
+    found2 = search_google_for_ig({"pisachini_3d"}, tavily_key="tk", max_queries=1, session=FakeTavilySession())
+    assert found2 == ["pishachini_stories"]
