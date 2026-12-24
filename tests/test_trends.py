@@ -479,3 +479,15 @@ def test_google_search_for_ig_serper_and_tavily():
 
     found2 = search_google_for_ig({"pisachini_3d"}, tavily_key="tk", max_queries=1, session=FakeTavilySession())
     assert found2 == ["pishachini_stories"]
+
+
+
+def test_refresh_dynamic_seeds_cleans_tags_and_queries(monkeypatch):
+    import src.trends as tr
+    fake_json = '{"hashtags": ["#Pisachini", "f4f", "Bhootiya_Kahani", "WhatWouldYouDo", "a"], "queries": ["site:instagram.com \\"pisachini\\" OR horror animation part 1", "short", "deadly choice stickman animation reels"]}'
+    monkeypatch.setattr(tr, "_gemini_text", lambda *a, **k: fake_json)
+    tags, queries = tr.refresh_dynamic_seeds("fake-key", "horror animation")
+    assert tags == ["pisachini", "bhootiya_kahani", "whatwouldyoudo"]
+    assert "f4f" not in tags and "a" not in tags
+    assert len(queries) == 2
+    assert "site:" not in queries[0] and "OR" not in queries[0]

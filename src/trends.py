@@ -784,6 +784,100 @@ def summarise_own_winners(ig, now: datetime, top_k: int = 4) -> list[dict]:
     return scored[:top_k]
 
 
+def refresh_dynamic_seeds(
+    api_key: str,
+    niche: str,
+    *,
+    serper_key: str = "",
+    tavily_key: str = "",
+    own_winners: list[dict] | None = None,
+    model: str | list[str] = DEFAULT_AI_MODELS,
+    session=None,
+) -> tuple[list[str], list[str]]:
+    """Self-evolving AI Auto-Seeds: uses Tavily/Serper live web buzz + your own top-performing
+    Reels to generate fresh trending hashtags (for Meta ig_hashtag_search) and fresh search
+    queries (for Tavily/Serper) so nothing is ever stuck on hardcoded seeds."""
+    if not api_key:
+        return [], []
+    import requests
+    s = session or requests.Session()
+    snippets: list[str] = []
+
+    if tavily_key:
+        try:
+            r = s.post(
+                "https://api.tavily.com/search",
+                headers={"Content-Type": "application/json"},
+                json={
+                    "api_key": tavily_key,
+                    "query": "viral trending instagram reels animated horror story folklore stickman hashtags this week",
+                    "max_results": 8,
+                    "days": 7,
+                },
+                timeout=12,
+            )
+            if r.status_code < 400:
+                for it in r.json().get("results") or []:
+                    snippets.append(f"- {it.get('title', '')}: {(it.get('content') or '')[:160]}")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Tavily dynamic seed lookup failed: %s", exc)
+
+    if serper_key and len(snippets) < 4:
+        try:
+            r = s.post(
+                "https://google.serper.dev/search",
+                headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
+                json={"q": "trending instagram reels animated horror story hashtags", "num": 8, "tbs": "qdr:w"},
+                timeout=12,
+            )
+            if r.status_code < 400:
+                for it in r.json().get("organic") or []:
+                    snippets.append(f"- {it.get('title', '')}: {(it.get('snippet') or '')[:160]}")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Serper dynamic seed lookup failed: %s", exc)
+
+    own_txt = ""
+    if own_winners:
+        own_txt = "\nOur account's proven winning Reels:\n" + "\n".join(
+            f"- {w.get('views', 0):,} views: {w.get('hook', '')}" for w in own_winners[:3]
+        )
+    web_txt = ("\nLive web buzz (past 7 days):\n" + "\n".join(snippets[:8])) if snippets else ""
+
+    prompt = (
+        f"You are an Instagram Reels trend forecaster for this niche: {niche}.\n"
+        + own_txt + web_txt + "\n\n"
+        "Generate fresh, high-reach, currently rising discovery seeds (no spam like f4f/l4l, no gaming/GTA/Minecraft/IQ memes):\n"
+        '1. "hashtags": 15 single-word Instagram hashtags WITHOUT # to query via Meta ig_hashtag_search '
+        "(mix of Indian folklore/supernatural horror like pisachini/chudail/bhoot, interactive dilemma/what-would-you-do, "
+        "stickman/3D survival horror, and trending storytime formats).\n"
+        '2. "queries": 8 clean natural-language search phrases (4-7 words each, NO quotes, NO site:, NO OR) '
+        "to find brand-new viral Instagram Reels via Tavily & Serper Google Search.\n"
+        "Return ONLY valid JSON."
+    )
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "hashtags": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "queries": {"type": "ARRAY", "items": {"type": "STRING"}},
+        },
+        "required": ["hashtags", "queries"],
+    }
+    raw = _gemini_text(api_key, prompt, model=model, use_search=False, session=s,
+                       timeout=35, max_output_tokens=2048, json_mode=True, response_schema=schema)
+    parsed = json.loads(raw, strict=False)
+    tags = [
+        re.sub(r"[^a-z0-9_]", "", str(t).lower().lstrip("#"))
+        for t in (parsed.get("hashtags") or [])
+    ]
+    tags = [t for t in dict.fromkeys(tags) if len(t) > 2 and t not in SPAM_TAGS][:18]
+    queries = [
+        re.sub(r"\s+", " ", re.sub(r'site:\S+|["()]|\bOR\b', " ", str(q))).strip()
+        for q in (parsed.get("queries") or [])
+    ]
+    queries = [q for q in dict.fromkeys(queries) if len(q) >= 8][:10]
+    return tags, queries
+
+
 def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche: str,
                          max_per_account: int = 2, model: str | list[str] = DEFAULT_AI_MODELS,
                          now: datetime | None = None, own_winners: list[dict] | None = None,
@@ -842,7 +936,7 @@ def ai_curate_and_rerank(api_key: str, candidates: list[dict], top_n: int, niche
         "  - Silent stick-fight action clips or AI-generator (Kling/Runway/Sora) anime/cyberpunk visual edits with no narrated story\n"
         "  - Corporate movie/game/TV trailer, studio promo, merch/course ad, or giveaway\n"
         "  - DIY/engineering/hamster builds, mundane food/shopping hacks, or confusing late-series sequels ('Part 4+').\n"
-        "Aim to keep ONLY genuine Type (A) or Type (B) bangers (`keep: true` — even if only 5-10 qualify, NEVER keep cheap filler!), and assign `viral_score` (0-100) judging:\n"
+        "Aim to keep ONLY genuine Type (A), (B), or (C) bangers (`keep: true` — even if only 5-10 qualify, NEVER keep cheap filler!), and assign `viral_score` (0-100) judging:\n"
         "  - First-2-second curiosity gap / shock / high-stakes dilemma / 'What happens if...' hook (45 pts)\n"
         "  - Watch-time retention / twist / episodic cliffhanger potential (35 pts)\n"
         "  - Comment debate / A-vs-B / DM-share trigger (20 pts).\n\n"
@@ -1068,14 +1162,43 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
     log_ = data.setdefault("hashtag_log", {})
     items: dict[str, dict] = {}
     errors: list[str] = []
+    serper_key = os.environ.get("SERPER_API_KEY", "").strip()
+    tavily_key = os.environ.get("TAVILY_API_KEY", "").strip()
     notes: list[str] = []
+
+    # ---- Self-Evolving AI Auto-Seeds (every 3 days): no hardcoded hashtag/query ceiling! ----
+    dynamic_seeds: list[str] = data.get("dynamic_seeds") or []
+    dynamic_queries: list[str] = data.get("dynamic_queries") or []
+    last_dyn = data.get("dynamic_seeds_at")
+    if cfg.gemini_api_key and (
+        not dynamic_seeds or not last_dyn or (now - datetime.fromisoformat(last_dyn) > timedelta(days=3))
+    ):
+        try:
+            d_tags, d_queries = refresh_dynamic_seeds(
+                cfg.gemini_api_key, tcfg.get("niche", "animation"),
+                serper_key=serper_key, tavily_key=tavily_key,
+                own_winners=data.get("own_winners") or [], model=ai_models,
+            )
+            if d_tags:
+                dynamic_seeds = d_tags
+                data["dynamic_seeds"] = d_tags
+            if d_queries:
+                dynamic_queries = d_queries
+                data["dynamic_queries"] = d_queries
+            if d_tags or d_queries:
+                data["dynamic_seeds_at"] = now.isoformat()
+                notes.append(f"🧬 AI refreshed {len(d_tags)} live hashtags & {len(d_queries)} live search queries.")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("dynamic AI auto-seeds refresh failed: %s", exc)
+
+    active_seeds = list(dict.fromkeys(dynamic_seeds + [s.lower().lstrip("#") for s in seeds]))
 
     if os.environ.get("UNBLOCK_HASHTAGS", "").lower() in ("1", "true", "yes"):
         data.pop("hashtag_blocked_until", None)
     blocked_until = data.get("hashtag_blocked_until")
     hashtags_blocked = bool(blocked_until and datetime.fromisoformat(blocked_until) > now)
     queried = [] if hashtags_blocked else pick_hashtags(
-        seeds, data.get("discovered_hashtags", []), log_, now,
+        active_seeds, data.get("discovered_hashtags", []), log_, now,
         int(tcfg.get("per_run", 6)), int(tcfg.get("weekly_hashtag_budget", 30)))
 
     for tag in queried:
@@ -1110,21 +1233,20 @@ def run_trends(cfg: Config, ig, tg, now: datetime, data: dict) -> dict:
                   if u not in bad and u not in blocked_acc]
     own = (tcfg.get("own_username") or "").lower().lstrip("@")
 
-    # 1. Open Google Search for Instagram Reels (Serper.dev or Tavily — Past 7 Days, zero fixed handle list!)
-    serper_key = os.environ.get("SERPER_API_KEY", "").strip()
-    tavily_key = os.environ.get("TAVILY_API_KEY", "").strip()
+    # 1. Open Google Search for Instagram Reels (Tavily + Serper — Past 7 Days, zero fixed handle list!)
     run_seq = int(data.get("run_seq", 0)) + 1
     data["run_seq"] = run_seq
     if tcfg.get("google_search", True) and (serper_key or tavily_key):
         try:
             known_all = set(configured) | set(discovered) | bad | blocked_acc | set(stats) | ({own} if own else set())
+            qpool = list(dict.fromkeys((tcfg.get("google_queries") or []) + dynamic_queries + GOOGLE_SEARCH_QUERIES))
             g_found = search_google_for_ig(
                 known_all,
                 serper_key=serper_key,
                 tavily_key=tavily_key,
                 run_seed=run_seq,
                 max_queries=int(tcfg.get("google_queries_per_run", 5)),
-                queries=tcfg.get("google_queries") or None,
+                queries=qpool,
             )
             if g_found:
                 discovered = g_found + [u for u in discovered if u not in g_found]
