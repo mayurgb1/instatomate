@@ -229,3 +229,101 @@ def test_team_studio_buffer_and_dedup():
     full = compute_buffer_plan(mem, queue_count=4)
     assert full["needed_now"] == 0
     assert full["recommended"] == []
+
+
+def test_cloud_art_framing_and_decode(tmp_path):
+    import base64
+    import io
+    from PIL import Image
+    from tools.puppet_reel.cloud_art import build_panel_prompt, cover, _decode_cf_image
+
+    img = Image.new("RGB", (1024, 1024), (240, 200, 100))
+    framed = cover(img, 1080, 1920)
+    assert framed.size == (1080, 1920)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+    class _FakeResp:
+        headers = {"content-type": "application/json"}
+        content = b""
+
+        def json(self):
+            return {"success": True, "result": {"image": b64}}
+
+    decoded = _decode_cf_image(_FakeResp())
+    assert decoded.size == (1024, 1024)
+
+    pr = build_panel_prompt("young Indian cricket puppet", {"idx": 0, "scene": "holds a bat", "mood": "STADIUM"})
+    assert "middle 50% width" in pr and "gold brass split-pin" in pr and "No text" in pr
+
+
+def test_empty_drive_triggers_cloud_self_healing_when_cf_configured(tmp_path, monkeypatch):
+    import src.poll_job as pj
+    import tools.puppet_reel.cloud_produce as cp
+
+    fake_mp4 = tmp_path / "Jersey_Unfolded_03_MS_Dhoni.mp4"
+    fake_mp4.write_bytes(b"fake-video-bytes")
+
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc_123")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok_456")
+    orig_ctx = pj.Context
+    monkeypatch.setattr(pj, "Context", lambda **kw: orig_ctx(probe=lambda p: _valid_info(), **kw))
+    monkeypatch.setattr(pj.time, "sleep", lambda s: None)
+    monkeypatch.setattr(
+        cp, "produce_one_cloud_reel",
+        lambda wd, page_key="page2": {
+            "episode": 3,
+            "hero": "MS Dhoni",
+            "filename": "Jersey_Unfolded_03_MS_Dhoni.mp4",
+            "mp4_path": str(fake_mp4),
+            "caption_text": "Ticket collector se World Cup winner! #indiancricket",
+        },
+    )
+
+    p2 = PageConfig(
+        "page2", "Jersey Unfolded", ["13:00", "21:00"],
+        ig_id="ig2", token="tok2", folder_id="f2",
+        enabled=True, daily_post_quota=2, auto_publish=True,
+    )
+    cfg = Config(
+        pages={"page2": p2},
+        telegram_user_id=1,
+        gemini_api_key="gem_test",
+        state_file=str(tmp_path / "state.json"),
+        growth_file=str(tmp_path / "growth.json"),
+        posted_log=str(tmp_path / "posted.txt"),
+        preconvert_ready=0,
+        video={"max_size_mb": 300, "min_duration_s": 3, "max_duration_s": 900,
+               "allowed_codecs": ["h264", "hevc"], "allowed_formats": ["mp4", "mov"],
+               "aspect_ratio": 0.5625, "aspect_tolerance": 0.03, "max_width": 1920,
+               "max_caption_chars": 2200, "max_hashtags": 30},
+    )
+    drive = _FakeDrive([])  # EMPTY Drive folder!
+    ig = _FakeIG(followers=10, media_count=1)
+    tg = _FakeTG()
+    state = State()
+
+    ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 25, 13, 0, tzinfo=IST), ig_factory=lambda p: ig)
+    assert ok is True
+    assert ig.published == ["cid_1"]
+    assert drive.deleted == []  # never touched Drive delete!
+    assert len(tg.sent) == 1
+    assert "Jersey_Unfolded_03_MS_Dhoni.mp4" in tg.sent[0]["text"]
+    assert "Growth Meter" in tg.sent[0]["text"]
+
+
+def test_empty_drive_without_cf_secrets_alerts_safely(tmp_path, monkeypatch):
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    p2 = PageConfig("page2", "Jersey Unfolded", ["13:00"], ig_id="ig2", folder_id="f2", auto_publish=True)
+    cfg = Config(pages={"page2": p2}, telegram_user_id=1, gemini_api_key="gem_test")
+    drive = _FakeDrive([])
+    tg = _FakeTG()
+    state = State()
+
+    ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 25, 13, 0, tzinfo=IST))
+    assert ok is False
+    assert len(tg.sent) == 1
+    assert "no reels left in Drive" in tg.sent[0]["text"]

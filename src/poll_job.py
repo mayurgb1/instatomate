@@ -513,18 +513,25 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
             log.warning("matching recent post %s found on IG – finalizing without double-post", found[0])
             return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted, autonomous=autonomous)
 
-    posted_folder = ctx.retry(lambda: drive.ensure_subfolder(page.folder_id, "posted"), "find posted folder")
-    if posted_folder in ctx.retry(lambda: drive.get_parents(file_id), "read file parents"):
-        log.warning("%s is already in posted/ – marking as posted", item["name"])
-        return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted, autonomous=autonomous)
+    local_path = str(item.get("local_path") or "").strip()
+    is_local = bool(local_path and os.path.exists(local_path))
+
+    if not is_local:
+        posted_folder = ctx.retry(lambda: drive.ensure_subfolder(page.folder_id, "posted"), "find posted folder")
+        if posted_folder in ctx.retry(lambda: drive.get_parents(file_id), "read file parents"):
+            log.warning("%s is already in posted/ – marking as posted", item["name"])
+            return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted, autonomous=autonomous)
 
     errs = video.validate_caption(caption, ctx.cfg.video)
 
     from . import prepare as prep
-    ready = prep.get_prepared(file_id)
+    ready = None if is_local else prep.get_prepared(file_id)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "reel.mp4")
-        if ready:
+        if is_local:
+            log.info("[%s] using local cloud-produced video for %s", page.key, item["name"])
+            path = local_path
+        elif ready:
             # Prepared before the card was sent: skip download & conversion, go straight to Instagram
             log.info("[%s] using pre-prepared video for %s", page.key, item["name"])
             path = ready
@@ -684,11 +691,14 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
     log.info("[%s] posted %s media_id=%s auto=%s autonomous=%s %s", page.key, item["name"], media_id, auto_posted, autonomous, link)
 
     # 3. Complete background housekeeping AFTER Telegram notification is sent
-    try:
-        _move_item(ctx, page, file_id, item, "posted")
-    except Exception as exc:  # noqa: BLE001
-        ctx.notify(f"⚠️ Posted, but cleaning up {esc(item['name'])} in Drive failed: "
-                   f"<code>{esc(str(exc))}</code> – remove it manually.")
+    if item.get("local_path"):
+        log.info("[%s] skipping Drive cleanup for cloud-generated %s", page.key, item["name"])
+    else:
+        try:
+            _move_item(ctx, page, file_id, item, "posted")
+        except Exception as exc:  # noqa: BLE001
+            ctx.notify(f"⚠️ Posted, but cleaning up {esc(item['name'])} in Drive failed: "
+                       f"<code>{esc(str(exc))}</code> – remove it manually.")
     append_posted_log(ctx.cfg.posted_log, page.key, file_id, item["name"], POSTED, link)
     ctx.save()
 

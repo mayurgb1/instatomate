@@ -17,6 +17,7 @@ import logging
 import os
 import sys
 import tempfile
+import uuid
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -168,6 +169,44 @@ def queue_one(
         pending.append(f)
 
     if not pending:
+        cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+        cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+        if page.auto_publish and cf_acc and cf_tok and cfg.gemini_api_key:
+            log.info("[%s] Drive queue empty – triggering Cloud Studio self-healing production", page.key)
+            try:
+                from tools.puppet_reel.cloud_produce import produce_one_cloud_reel
+                from .instagram import InstagramClient
+                from .poll_job import Context, _run_publish_guarded
+
+                with tempfile.TemporaryDirectory(prefix="cloud_reel_") as ctmp:
+                    res = produce_one_cloud_reel(ctmp, page_key=page.key)
+                    fid = f"cloud_ep{int(res['episode']):02d}_{uuid.uuid4().hex[:8]}"
+                    state.add_awaiting(
+                        page.key, fid, res["filename"], None, None,
+                        caption=res.get("caption_text") or None,
+                        queued_day=day_str,
+                    )
+                    state.begin_publish(fid)
+                    state.mark(fid, "publishing", autonomous=True, local_path=res["mp4_path"])
+                    factory = ig_factory or (lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host))
+                    ctx = Context(
+                        cfg=cfg, state=state, telegram=tg, drive=drive,
+                        ig_factory=factory,
+                        save=lambda: state.save(cfg.state_file),
+                        prepare_videos=prepare_video,
+                    )
+                    out = _run_publish_guarded(ctx, page, fid, state.get(fid), autonomous=True)
+                    log.info("[%s] cloud self-healing publish %s -> %s", page.key, res["filename"], out)
+                    return out in ("posted", "dry_run")
+            except Exception as exc:  # noqa: BLE001
+                log.exception("[%s] cloud self-healing production failed", page.key)
+                tg.send_message(
+                    cfg.telegram_user_id,
+                    f"⚠️ <b>{esc(page.name)}</b>: Drive queue empty and cloud reel creation failed:\n"
+                    f"<code>{esc(str(exc))[:600]}</code>",
+                )
+                return False
+
         log.info("[%s] no pending reels in Drive folder", page.key)
         if force or not state.empty_alerted_today(page.key, day_str):
             tg.send_message(

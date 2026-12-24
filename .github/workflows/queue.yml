@@ -44,6 +44,8 @@ jobs:
       IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
       IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
       TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -102,5 +104,5 @@ jobs:
       - name: Commit state
         if: always()
         env:
-          FILES: "state.json posted.txt trends.json links.txt growth.json"
+          FILES: "state.json posted.txt trends.json links.txt growth.json tools/puppet_reel/channel_memory.json"
         run: bash scripts/commit_state.sh queue
