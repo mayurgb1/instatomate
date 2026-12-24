@@ -1,103 +1,110 @@
 {
-  "hashtag_log": {},
+  "hashtag_log": {
+    "pisachini": "2026-12-24T09:56:30.830953+00:00",
+    "chudail": "2026-12-24T09:56:30.830953+00:00",
+    "bhoot": "2026-12-24T09:56:30.830953+00:00",
+    "storytime": "2026-12-24T09:56:30.830953+00:00",
+    "creepy": "2026-12-24T09:56:30.830953+00:00",
+    "survival": "2026-12-24T09:56:30.830953+00:00"
+  },
   "competitor_stats": {
     "stick.dimension": {
       "followers": 35097,
-      "avg_score": 5.672,
-      "recent_score": 11.068,
+      "avg_score": 5.657,
+      "recent_score": 10.955,
       "recent_count": 1,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "zackdfilms": {
-      "followers": 11616550,
-      "avg_score": 98.242,
-      "recent_score": 291.147,
+      "followers": 11616528,
+      "avg_score": 97.191,
+      "recent_score": 287.541,
       "recent_count": 17,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "stickmotion.anim": {
-      "followers": 150797,
-      "avg_score": 249.353,
-      "recent_score": 896.608,
+      "followers": 150959,
+      "avg_score": 248.83,
+      "recent_score": 901.045,
       "recent_count": 18,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "guyheadlamp": {
-      "followers": 35042,
-      "avg_score": 17.466,
-      "recent_score": 73.956,
+      "followers": 35054,
+      "avg_score": 17.39,
+      "recent_score": 73.678,
       "recent_count": 7,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "yesjcxo": {
       "followers": 149711,
-      "avg_score": 68.484,
-      "recent_score": 357.612,
+      "avg_score": 68.29,
+      "recent_score": 356.831,
       "recent_count": 18,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "segmentzerostories": {
-      "followers": 26184,
-      "avg_score": 22.216,
-      "recent_score": 96.621,
+      "followers": 26202,
+      "avg_score": 21.98,
+      "recent_score": 95.657,
       "recent_count": 18,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "ntreze_animates": {
       "followers": 122317,
-      "avg_score": 10.922,
-      "recent_score": 39.688,
+      "avg_score": 10.8,
+      "recent_score": 39.223,
       "recent_count": 18,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "oddhourtales": {
-      "followers": 49414,
-      "avg_score": 2.282,
-      "recent_score": 0.944,
+      "followers": 49412,
+      "avg_score": 2.28,
+      "recent_score": 0.942,
       "recent_count": 2,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "trz_ftb": {
-      "followers": 242906,
-      "avg_score": 1.596,
-      "recent_score": 3.233,
+      "followers": 242897,
+      "avg_score": 1.589,
+      "recent_score": 3.215,
       "recent_count": 11,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "zenith.whatif": {
-      "followers": 85589,
+      "followers": 85585,
       "avg_score": 1.941,
       "recent_score": 0.0,
       "recent_count": 0,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "cubedimensions": {
       "followers": 21550,
-      "avg_score": 0.668,
-      "recent_score": 3.001,
+      "avg_score": 0.665,
+      "recent_score": 2.987,
       "recent_count": 8,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "lights.are.off": {
-      "followers": 2341722,
+      "followers": 2341711,
       "avg_score": 0.244,
       "recent_score": 0.0,
       "recent_count": 0,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "ssganimations": {
       "followers": 8531,
-      "avg_score": 0.073,
-      "recent_score": 0.307,
+      "avg_score": 0.072,
+      "recent_score": 0.305,
       "recent_count": 13,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "mrballen": {
-      "followers": 1703864,
-      "avg_score": 2.003,
-      "recent_score": 27.205,
+      "followers": 1703861,
+      "avg_score": 1.994,
+      "recent_score": 27.057,
       "recent_count": 1,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "what_would_you_do_official": {
       "followers": 7,
@@ -137,37 +144,37 @@
     "milostickexplains": {
       "followers": 136,
       "avg_score": 0.163,
-      "recent_score": 0.7,
+      "recent_score": 0.698,
       "recent_count": 4,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "stickmanafterdark_cr3": {
       "followers": 380,
-      "avg_score": 0.402,
-      "recent_score": 0.898,
+      "avg_score": 0.395,
+      "recent_score": 0.87,
       "recent_count": 18,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "jakefellman": {
-      "followers": 412540,
-      "avg_score": 1.75,
-      "recent_score": 5.505,
+      "followers": 412533,
+      "avg_score": 1.748,
+      "recent_score": 5.493,
       "recent_count": 3,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "beaniesurvives": {
-      "followers": 257527,
-      "avg_score": 0.695,
-      "recent_score": 3.33,
+      "followers": 257525,
+      "avg_score": 0.683,
+      "recent_score": 3.256,
       "recent_count": 9,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "notsurvivable.pov": {
-      "followers": 258474,
-      "avg_score": 0.85,
-      "recent_score": 2.235,
+      "followers": 258480,
+      "avg_score": 0.844,
+      "recent_score": 2.212,
       "recent_count": 18,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "pale___faces": {
       "followers": 32246,
@@ -177,42 +184,254 @@
       "checked_at": "2026-12-24T09:26:10+00:00"
     },
     "crypttv": {
-      "followers": 175270,
+      "followers": 175269,
       "avg_score": 0.122,
-      "recent_score": 0.884,
+      "recent_score": 0.882,
       "recent_count": 2,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "darksomnium": {
       "followers": 6825,
       "avg_score": 0.011,
       "recent_score": 0.0,
       "recent_count": 0,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "mjvanimations": {
       "followers": 1215,
       "avg_score": 0.011,
       "recent_score": 0.0,
       "recent_count": 0,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "carrydepie": {
-      "followers": 47052,
+      "followers": 47054,
       "avg_score": 0,
       "recent_score": 0.0,
       "recent_count": 0,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
     },
     "stickman_horror_story": {
       "followers": 11,
       "avg_score": 0.009,
       "recent_score": 0.0,
       "recent_count": 0,
-      "checked_at": "2026-12-24T09:26:10+00:00"
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "stickman.survivalstories": {
+      "followers": 64,
+      "avg_score": 0.032,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "alex.survival.stories": {
+      "followers": 47,
+      "avg_score": 0.001,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "darkatlashorror": {
+      "followers": 134,
+      "avg_score": 0.338,
+      "recent_score": 1.069,
+      "recent_count": 16,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "stick_stories24": {
+      "followers": 30,
+      "avg_score": 0.033,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "drawn.tosurvive": {
+      "followers": 15112,
+      "avg_score": 0.171,
+      "recent_score": 1.696,
+      "recent_count": 1,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "simulator_universe": {
+      "followers": 2106,
+      "avg_score": 1.624,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "kendogunsop": {
+      "followers": 7328,
+      "avg_score": 1.248,
+      "recent_score": 1.571,
+      "recent_count": 4,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "jaspatrick": {
+      "followers": 1349,
+      "avg_score": 0.0,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "yourcallstories": {
+      "followers": 2303,
+      "avg_score": 0.237,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "trywithmark": {
+      "followers": 277054,
+      "avg_score": 2.544,
+      "recent_score": 11.278,
+      "recent_count": 11,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "picsart": {
+      "followers": 4505310,
+      "avg_score": 2.905,
+      "recent_score": 13.726,
+      "recent_count": 17,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "leonsurvives": {
+      "followers": 30864,
+      "avg_score": 3.069,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "mhassan3786": {
+      "followers": 1120,
+      "avg_score": 0.034,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "what_if_animator": {
+      "followers": 60480,
+      "avg_score": 32.606,
+      "recent_score": 146.096,
+      "recent_count": 18,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "jacobstreilein": {
+      "followers": 8888,
+      "avg_score": 0.113,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "twi11y": {
+      "followers": 2101,
+      "avg_score": 4.743,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "sophiesteele__": {
+      "followers": 2025,
+      "avg_score": 0.005,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "etbrownart": {
+      "followers": 10919,
+      "avg_score": 0.189,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "benhmansfield": {
+      "followers": 2709,
+      "avg_score": 0.27,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "playnewgames_": {
+      "followers": 20,
+      "avg_score": 0.064,
+      "recent_score": 0.064,
+      "recent_count": 3,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "stickman_stories.live": {
+      "followers": 4713,
+      "avg_score": 1.13,
+      "recent_score": 0.0,
+      "recent_count": 0,
+      "checked_at": "2026-12-24T09:56:30+00:00"
+    },
+    "sticktales.in": {
+      "followers": 6261,
+      "avg_score": 0.058,
+      "recent_score": 0.185,
+      "recent_count": 3,
+      "checked_at": "2026-12-24T09:56:30+00:00"
     }
   },
   "discovered_competitors": [
+    "stickman.survivalstories",
+    "alex.survival.stories",
+    "darkatlashorror",
+    "stick_stories24",
+    "drawn.tosurvive",
+    "simulator_universe",
+    "kendogunsop",
+    "jaspatrick",
+    "yourcallstories",
+    "trywithmark",
+    "picsart",
+    "leonsurvives",
+    "mhassan3786",
+    "what_if_animator",
+    "jacobstreilein",
+    "twi11y",
+    "sophiesteele__",
+    "etbrownart",
+    "benhmansfield",
+    "playnewgames_",
+    "stickman_stories.live",
+    "sticktales.in",
+    "stickoops2",
+    "saysstickman",
+    "laststickmanalive",
+    "notruecolorstory",
+    "waymediabooks",
+    "stickman07.08",
+    "pixelsticksstudio",
+    "dark__tales0",
+    "primax_animation",
+    "rifttoons",
+    "tweencraft1202",
+    "reel6",
+    "stickmansurvivesdaily",
+    "vicoanimations1",
+    "oopssticks",
+    "stickman_wortrld",
+    "fatah.abil.96",
+    "mrstickman67",
+    "youarethestickman",
+    "stickmanstorys22",
+    "storiesfromstickman",
+    "stickmanfory",
+    "stickverse002",
+    "stickman.storyy",
+    "yungtripmusic",
+    "stickmanstories999",
+    "vibesbyfarah_",
+    "thetanzeel___",
+    "stickmans.explain",
+    "toondrift__0",
+    "innerduel",
+    "stickmanafterdarkreal",
+    "wonderwheeltv",
+    "ganjichudail_aur_birju",
+    "majedar_kahani_official",
+    "lx_ke_toonz01",
     "carrydepie",
     "stickman_horror_story",
     "lucasbeyond.1",
@@ -404,65 +623,11 @@
     "creepy_animated_rules",
     "dark_theory_shorts",
     "plot_twist_central",
-    "surreal_pov_3d",
-    "dystopian_shorts_ai",
-    "survival_riddle_stickman",
-    "choice_story_animated",
-    "midnight_horror_shift",
-    "creepy_urban_legends_3d",
-    "dark_twist_animation",
-    "plot_twist_expert",
-    "surreal_3d_art",
-    "dystopian_simulations",
-    "what_if_horror_pov",
-    "theafterlightfilms",
-    "pixeldilemma8bit",
-    "astaanimations",
-    "witherframe",
-    "nightshifttalesclepy",
-    "the314shift",
-    "murhistory3d",
-    "creepyrules_k3d",
-    "creepyrules.k3d",
-    "creepyrulesk3d",
-    "afterdarkpovs",
-    "thefourteenthstair",
-    "blocktaleshorts_o5k",
-    "blocktaleshorts.o5k",
-    "blocktaleshortso5k",
-    "iamrocker09",
-    "beyondmidnighttv_b6y",
-    "beyondmidnighttv.b6y",
-    "beyondmidnighttvb6y",
-    "twistfilesclub",
-    "dearmarias",
-    "3f5t7s",
-    "scarypumpkin07",
-    "shraddhashe",
-    "shraddhashetye07",
-    "greatedec",
-    "horrorshortsparty",
-    "horrorshort",
-    "horrortalesofficial",
-    "xbeastimmortal",
-    "auraai_tech",
-    "lulu.kids.tv",
-    "darktoonix3",
-    "ashuxoyt",
-    "ashuxo",
-    "scotteen_animations",
-    "ghiblitales11",
-    "poonam_poonam122",
-    "theaiworkspace",
-    "greyhallway",
-    "dreadinfive",
-    "what_would_you_do_official",
-    "survive_the_night_",
-    "rule_follower_",
-    "end_of_the_world_pov"
+    "surreal_pov_3d"
   ],
   "bad_competitors": [
     "72hours.could.you.survive",
+    "_c",
     "animated_dilemmas_",
     "apocalypse_survival_pov",
     "box_of_secrets_",
@@ -562,6 +727,7 @@
     "talesfromthejungleid",
     "taptapstick",
     "tensecondstodecide",
+    "terencerotolo",
     "ultimate_choice_",
     "unknownplayer03",
     "unofficialnlvods",
@@ -571,98 +737,121 @@
     "yourcallstoriespov",
     "youstickfilms"
   ],
-  "updated_at": "2026-12-24T09:26:10+00:00",
-  "queried": [],
+  "updated_at": "2026-12-24T09:56:30+00:00",
+  "queried": [
+    "pisachini",
+    "chudail",
+    "bhoot",
+    "storytime",
+    "creepy",
+    "survival"
+  ],
   "top": [
     {
-      "id": "18213404395373056",
-      "caption": "The Ocean Just Left Part 2. You chose to run for your brother. 🌊\n\nAll you found was his yellow hat. Then Mom called: the little boy is alone at the window. Ninety seconds left. Do you climb onto the BOAT, or carry your brother back to the HOTEL?\n\nComment BOAT or HOTEL 👇 and I’ll send you the link to make your own Part 3 with higgsfield.ai\n\n#HiggsfieldCreator #pov #animation",
-      "comments_count": 1313,
-      "like_count": 19939,
+      "id": "17907725205374383",
+      "caption": "Good Morning Emily Part 2. You chose to hide with Emily. 👀\n\nHis hand is on the closet door. Do you push past him and RUN to his car, or grab Emily’s phone and CALL the police?\n\nComment RUN or CALL 👇 and I’ll send you the link to make your own Part 3 with higgsfield.ai\n\n#HiggsfieldCreator #storytime #animation",
+      "comments_count": 230,
+      "like_count": 16470,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DhT1DKQB5Fi/",
-      "timestamp": "2026-12-23T23:40:59+0000",
+      "permalink": "https://www.instagram.com/reel/DhTrj7dulmf/",
+      "timestamp": "2026-12-23T22:17:55+0000",
       "source": "@stickmotion.anim",
-      "followers": 150797,
-      "score": 554.076,
-      "breakout_x": 6.24,
-      "debate_pct": 6.59,
-      "rank_score": 1688.819,
-      "ai_viral_score": 97.0
+      "followers": 150959,
+      "score": 316.704,
+      "breakout_x": 3.66,
+      "debate_pct": 1.4,
+      "rank_score": 772.614,
+      "ai_viral_score": 94.0
     },
     {
-      "id": "18093017141300668",
-      "caption": "The dna test part 1\n\nWhat would you do?\n\n#animation #storytime #whatif #cartoon",
-      "comments_count": 450,
-      "like_count": 8638,
+      "id": "18186466849429195",
+      "caption": "What If Dad’s Bag Was Already Packed?\nPart 1\nNine minutes on the clock. Everybody in the house is running. Dad just looks at his watch. Then he pulls back the rug.\n\nWould you let him in, or keep it shut? A or B?\n\n#animation #storytime #plottwist #cartoon",
+      "comments_count": 476,
+      "like_count": 13594,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DhUGgVbOUSO/",
-      "timestamp": "2026-12-24T02:59:25+0000",
+      "permalink": "https://www.instagram.com/reel/DhSmdb4OScz/",
+      "timestamp": "2026-12-23T12:14:29+0000",
       "source": "@stickmotion.anim",
-      "followers": 150797,
-      "score": 575.831,
-      "breakout_x": 6.49,
-      "debate_pct": 5.21,
-      "rank_score": 1676.039,
-      "ai_viral_score": 88.0
+      "followers": 150959,
+      "score": 297.003,
+      "breakout_x": 3.43,
+      "debate_pct": 3.5,
+      "rank_score": 697.414,
+      "ai_viral_score": 92.0
     },
     {
-      "id": "18134002321632115",
-      "caption": "Smugglers Hid Gold Under Luggage Carts 😏",
-      "comments_count": 87,
-      "like_count": 24435,
+      "id": "18428515174159405",
+      "caption": "The White Death Of The Winter War 😮",
+      "comments_count": 547,
+      "like_count": 94201,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DhTVE-RoRKE/",
-      "timestamp": "2026-12-23T19:00:58+0000",
+      "permalink": "https://www.instagram.com/reel/DhNpMqvK7v3/",
+      "timestamp": "2026-12-21T14:01:36+0000",
       "source": "@zackdfilms",
-      "followers": 11616550,
-      "score": 108.643,
-      "breakout_x": 1.65,
-      "debate_pct": 0.36,
-      "rank_score": 166.897,
-      "ai_viral_score": 72.0
+      "followers": 11616528,
+      "score": 66.039,
+      "breakout_x": 1.01,
+      "debate_pct": 0.58,
+      "rank_score": 88.164,
+      "ai_viral_score": 78.0
     },
     {
-      "id": "18367187509218099",
-      "caption": "Cop Moves Into A Dead Man’s Home 🤨",
-      "comments_count": 120,
-      "like_count": 18295,
+      "id": "18062993381567881",
+      "caption": "This Christmas Prediction Came True 😮",
+      "comments_count": 177,
+      "like_count": 44075,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DhTAgs-nnZn/",
-      "timestamp": "2026-12-23T16:01:29+0000",
+      "permalink": "https://www.instagram.com/reel/DhQwRedB32O/",
+      "timestamp": "2026-12-22T19:00:46+0000",
       "source": "@zackdfilms",
-      "followers": 11616550,
-      "score": 69.572,
-      "breakout_x": 1.06,
-      "debate_pct": 0.66,
-      "rank_score": 88.912,
-      "ai_viral_score": 70.0
+      "followers": 11616528,
+      "score": 65.081,
+      "breakout_x": 1.0,
+      "debate_pct": 0.4,
+      "rank_score": 84.605,
+      "ai_viral_score": 75.0
     },
     {
-      "id": "17882535498650970",
-      "caption": "Why is daddy on tv part 1\nWhat would you do?\n\n#animation #storytime #cartoon #plottwist",
-      "comments_count": 301,
-      "like_count": 26287,
+      "id": "18122422472626233",
+      "caption": "Stranger’s house part 1\nWhat would you do \n\n#animation #storytime #whatif #cartoon",
+      "comments_count": 66,
+      "like_count": 1729,
       "media_product_type": "REELS",
       "media_type": "VIDEO",
-      "permalink": "https://www.instagram.com/reel/DhSjjc1uzwb/",
-      "timestamp": "2026-12-23T11:48:47+0000",
+      "permalink": "https://www.instagram.com/reel/DhUSioLugUV/",
+      "timestamp": "2026-12-24T03:58:44+0000",
       "source": "@stickmotion.anim",
-      "followers": 150797,
-      "score": 518.706,
-      "breakout_x": 5.84,
-      "debate_pct": 1.15,
-      "rank_score": 1419.993,
+      "followers": 150959,
+      "score": 115.377,
+      "breakout_x": 1.33,
+      "debate_pct": 3.82,
+      "rank_score": 180.016,
       "ai_viral_score": 85.0
+    },
+    {
+      "id": "18071837618716784",
+      "caption": "How Ants Build Nests With Baby Silk 😮",
+      "comments_count": 732,
+      "like_count": 90476,
+      "media_product_type": "REELS",
+      "media_type": "VIDEO",
+      "permalink": "https://www.instagram.com/reel/DhN2_MPI6T4/",
+      "timestamp": "2026-12-21T16:01:46+0000",
+      "source": "@zackdfilms",
+      "followers": 11616528,
+      "score": 66.104,
+      "breakout_x": 1.02,
+      "debate_pct": 0.81,
+      "rank_score": 84.586,
+      "ai_viral_score": 72.0
     }
   ],
   "trending_hashtags": [
     "animation",
-    "storytime",
     "cartoon",
     "pov",
     "didyouknow",
@@ -672,33 +861,36 @@
     "hiddenroom",
     "plottwist",
     "travelfacts",
-    "howthingswork",
     "3danimation",
     "engineering",
-    "survivalstory",
-    "stickmananimation",
+    "howthingswork",
     "flood",
+    "stickmananimation",
+    "survivalstory",
     "shortestflight",
-    "planes",
+    "milan",
+    "italianhistory",
+    "jewishhistory",
+    "schoolhistory",
+    "italy1938",
     "aviation",
-    "selfsufficient",
+    "planes",
+    "worldcuphistory",
+    "chileanhistory",
+    "chile",
+    "santiago",
+    "footballhistory",
     "duckfarm",
+    "selfsufficient",
     "homesteading",
-    "bollards",
-    "trucks",
-    "safetytips",
-    "personalsafety",
-    "drivesafe",
-    "mystery",
-    "brainteaser",
-    "riddle",
-    "detective",
-    "whodunit",
-    "airportsecurity",
-    "series"
+    "concorde",
+    "zaire",
+    "congohistory"
   ],
   "discovered_hashtags": [
+    "animation",
     "cartoon",
+    "pov",
     "didyouknow",
     "whatif",
     "higgsfieldcreator",
@@ -706,51 +898,49 @@
     "hiddenroom",
     "plottwist",
     "travelfacts",
-    "howthingswork",
     "engineering",
-    "survivalstory",
+    "howthingswork",
     "flood",
+    "stickmananimation",
+    "survivalstory",
     "shortestflight",
-    "planes",
+    "milan",
+    "italianhistory",
+    "jewishhistory",
+    "schoolhistory",
+    "italy1938",
     "aviation",
-    "selfsufficient",
-    "duckfarm",
-    "homesteading",
-    "bollards",
-    "trucks",
-    "safetytips",
-    "personalsafety",
-    "drivesafe",
-    "mystery",
-    "brainteaser"
+    "planes",
+    "worldcuphistory",
+    "chileanhistory"
   ],
   "best_hours": [
     2,
     17,
     19,
-    0
+    5
   ],
   "suggested_hashtags": [
-    "whatwouldyoudo",
-    "survivalchoice",
-    "moraldilemma",
-    "darkanimation",
-    "plottwist",
-    "horrorstory",
-    "interactivefiction",
-    "3danimation",
+    "horrorstories",
+    "animatedhorror",
+    "scarystories",
     "storytime",
-    "survivalchallenge",
-    "creepycontent",
-    "mysteryvideo",
-    "tickingclock",
-    "shortstories",
-    "viralreels",
-    "trendingnow",
-    "reelsvideo",
-    "explainer",
-    "instadaily",
-    "foryoupage",
+    "plotwist",
+    "whatwouldyoudo",
+    "stickmananimation",
+    "creepypasta",
+    "survivaltips",
+    "darkchoices",
+    "urbanlegends",
+    "indianhorror",
+    "pisachini",
+    "mystery",
+    "supernatural",
+    "reelsindia",
+    "trendinghorror",
+    "scaryreels",
+    "darktales",
+    "horrorcommunity",
     "animation",
     "cartoon",
     "pov",
@@ -758,50 +948,51 @@
     "whatif"
   ],
   "top_hooks": [
-    "The Ocean Just Left Part 2. You chose to run for your brother. 🌊",
-    "The dna test part 1",
-    "Smugglers Hid Gold Under Luggage Carts 😏",
-    "Cop Moves Into A Dead Man’s Home 🤨",
-    "Why is daddy on tv part 1"
+    "Good Morning Emily Part 2. You chose to hide with Emily. 👀",
+    "What If Dad’s Bag Was Already Packed?",
+    "The White Death Of The Winter War 😮",
+    "This Christmas Prediction Came True 😮",
+    "Stranger’s house part 1",
+    "How Ants Build Nests With Baby Silk 😮"
   ],
   "ai_playbook": {
-    "why_trending": "The top reel leverages an impossible split-second survival ultimatum combined with a ticking clock and deep-seated familial guilt to trigger high-velocity comment debates.",
+    "why_trending": "The top candidate leverages a high-stakes interactive survival dilemma that forces viewers to comment their choice to resolve the suspense.",
     "hook_templates": [
-      "The [Disaster] just [Action]. You have [Time] to choose: [Option A] or [Option B]?",
-      "Your [Person] is calling, but the [Authority] says they're dead. Who do you trust?",
-      "$[Amount] is yours, but you have to [Moral Sacrifice]. Would you do it?"
+      "His hand is on the door. Do you [Action A] or [Action B]? Your choice is final. 😳",
+      "Dad just looked at his watch and pulled back the rug. Would you let him in? A or B?",
+      "The lifeguard says she's dead, but she's calling you right now. Who do you trust? 💀"
     ],
     "seo_keywords": [
-      "survival choice animation",
-      "what would you do stories",
-      "dark moral dilemmas",
-      "scary animated stories",
-      "interactive horror reels",
-      "stickman plot twists",
-      "high stakes survival pov",
-      "creepy animated choices"
+      "scary choice stories",
+      "dark animated plot twists",
+      "survival dilemma animation",
+      "horror rules stories",
+      "scary story time animation",
+      "what would you do horror",
+      "Indian folklore horror stories",
+      "3D survival explainers"
     ],
     "best_hashtags": [
-      "whatwouldyoudo",
-      "survivalchoice",
-      "moraldilemma",
-      "darkanimation",
-      "plottwist",
-      "horrorstory",
-      "interactivefiction",
-      "3danimation",
+      "horrorstories",
+      "animatedhorror",
+      "scarystories",
       "storytime",
-      "survivalchallenge",
-      "creepycontent",
-      "mysteryvideo",
-      "tickingclock",
-      "shortstories",
-      "viralreels",
-      "trendingnow",
-      "reelsvideo",
-      "explainer",
-      "instadaily",
-      "foryoupage"
+      "plotwist",
+      "whatwouldyoudo",
+      "stickmananimation",
+      "creepypasta",
+      "survivaltips",
+      "darkchoices",
+      "urbanlegends",
+      "indianhorror",
+      "pisachini",
+      "mystery",
+      "supernatural",
+      "reelsindia",
+      "trendinghorror",
+      "scaryreels",
+      "darktales",
+      "horrorcommunity"
     ]
   },
   "seen_reel_ids": {
@@ -932,12 +1123,18 @@
     "18093017141300668": "2026-12-24T09:26:10+00:00",
     "18134002321632115": "2026-12-24T09:26:10+00:00",
     "18367187509218099": "2026-12-24T09:26:10+00:00",
-    "17882535498650970": "2026-12-24T09:26:10+00:00"
+    "17882535498650970": "2026-12-24T09:26:10+00:00",
+    "17907725205374383": "2026-12-24T09:56:30+00:00",
+    "18186466849429195": "2026-12-24T09:56:30+00:00",
+    "18428515174159405": "2026-12-24T09:56:30+00:00",
+    "18062993381567881": "2026-12-24T09:56:30+00:00",
+    "18122422472626233": "2026-12-24T09:56:30+00:00",
+    "18071837618716784": "2026-12-24T09:56:30+00:00"
   },
-  "unseen_remaining": 8,
-  "run_seq": 7,
+  "unseen_remaining": 5,
+  "run_seq": 8,
   "ai_discovery_at": "2026-12-24T00:30:39.791547+00:00",
-  "fresh_qualified_count": 40,
+  "fresh_qualified_count": 42,
   "own_winners": [
     {
       "id": "17952823011072507",
@@ -950,20 +1147,20 @@
       "comments": 0,
       "saves": 3,
       "shares": 0,
-      "perf_score": 256.95
+      "perf_score": 254.89
     },
     {
       "id": "18237318394331257",
       "permalink": "https://www.instagram.com/reel/DhSwZXXsdpj/",
       "hook": "Mom is calling you, but the lifeguard says she’s dead. Who do you trust? 💀",
-      "views": 1729,
+      "views": 1731,
       "reach": 1322,
       "replay_x": 1.31,
       "likes": 20,
-      "comments": 2,
+      "comments": 3,
       "saves": 2,
       "shares": 1,
-      "perf_score": 251.09
+      "perf_score": 252.85
     },
     {
       "id": "17934025092181602",
@@ -976,7 +1173,7 @@
       "comments": 0,
       "saves": 3,
       "shares": 11,
-      "perf_score": 159.05
+      "perf_score": 157.7
     },
     {
       "id": "18119715704332455",
@@ -989,7 +1186,7 @@
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "perf_score": 45.03
+      "perf_score": 44.22
     }
   ],
   "favourites": {
@@ -1002,7 +1199,41 @@
       "https://www.instagram.com/reel/DhUGgVbOUSO/": 1676.039,
       "https://www.instagram.com/reel/DhTVE-RoRKE/": 166.897,
       "https://www.instagram.com/reel/DhTAgs-nnZn/": 88.912,
-      "https://www.instagram.com/reel/DhSjjc1uzwb/": 1419.993
+      "https://www.instagram.com/reel/DhSjjc1uzwb/": 1419.993,
+      "https://www.instagram.com/reel/DhTrj7dulmf/": 772.614,
+      "https://www.instagram.com/reel/DhSmdb4OScz/": 697.414,
+      "https://www.instagram.com/reel/DhNpMqvK7v3/": 88.164,
+      "https://www.instagram.com/reel/DhQwRedB32O/": 84.605,
+      "https://www.instagram.com/reel/DhUSioLugUV/": 180.016,
+      "https://www.instagram.com/reel/DhN2_MPI6T4/": 84.586
     }
-  }
+  },
+  "dynamic_seeds": [
+    "pisachini",
+    "chudail",
+    "bhoot",
+    "storytime",
+    "creepy",
+    "survival",
+    "stickman",
+    "suspense",
+    "folklore",
+    "dilemma",
+    "horror",
+    "animation",
+    "decisions",
+    "daayan",
+    "supernatural"
+  ],
+  "dynamic_queries": [
+    "viral Indian supernatural folklore animation reels",
+    "trending horror dilemma stickman story instagram",
+    "interactive choice horror animation video trends",
+    "scary night shift rules animated reels",
+    "rising survival horror animation creators instagram",
+    "dark plot twist stickman story reels",
+    "trending Pisachini and Chudail animated stories",
+    "viral money vs life dilemma animations"
+  ],
+  "dynamic_seeds_at": "2026-12-24T09:56:30.830953+00:00"
 }
