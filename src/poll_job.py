@@ -407,46 +407,66 @@ def handle_post(ctx: Context, cb: dict, page: PageConfig, file_id: str, item: di
 
 
 def _run_publish_guarded(ctx: Context, page: PageConfig, file_id: str, item: dict,
-                         auto_posted: bool = False) -> str:
-    kb = approval_keyboard(page.key, file_id)
+                         auto_posted: bool = False, autonomous: bool = False) -> str:
+    kb = None if autonomous else approval_keyboard(page.key, file_id)
     try:
-        return publish_item(ctx, page, file_id, item, auto_posted=auto_posted)
+        return publish_item(ctx, page, file_id, item, auto_posted=auto_posted, autonomous=autonomous)
     except QuotaExceeded as exc:
-        mid = ctx.notify(f"⏳ <b>{esc(page.name)}</b>: {esc(str(exc))}\nTap ✅ Post below to retry later.", buttons=kb)
-        ctx.state.mark(file_id, AWAITING, error=str(exc), **({"message_id": mid} if mid else {}))
+        if autonomous:
+            ctx.notify(f"⏳ <b>{esc(page.name)}</b>: {esc(str(exc))}")
+            ctx.state.mark(file_id, AWAITING, error=str(exc), autonomous=True)
+        else:
+            mid = ctx.notify(f"⏳ <b>{esc(page.name)}</b>: {esc(str(exc))}\nTap ✅ Post below to retry later.", buttons=kb)
+            ctx.state.mark(file_id, AWAITING, error=str(exc), **({"message_id": mid} if mid else {}))
         return "quota"
     except ValidationFailed as exc:
-        ctx.state.mark(file_id, INVALID, error=str(exc))
+        ctx.state.mark(file_id, INVALID, error=str(exc), **({"autonomous": True} if autonomous else {}))
         try:
             _move_item(ctx, page, file_id, item, "invalid", force_move=True)
         except Exception:  # noqa: BLE001
             log.warning("could not move invalid file %s to invalid/", item["name"])
-        ctx.edit(item, f"🚫 <b>{esc(page.name)}</b>: {esc(item['name'])} moved to invalid/")
+        if not autonomous:
+            ctx.edit(item, f"🚫 <b>{esc(page.name)}</b>: {esc(item['name'])} moved to invalid/")
         ctx.notify(
-            f"🚫 <b>{esc(item['name'])}</b> failed validation and was moved to <code>invalid/</code>:\n"
-            f"{esc(str(exc))}\nOffering the next reel…"
+            f"🚫 <b>{esc(page.name)}</b>: <code>{esc(item['name'])}</code> failed validation and was moved to <code>invalid/</code>:\n"
+            f"{esc(str(exc))}\nTrying next reel…"
         )
         ctx.save()
         _queue_next_for_page(ctx, page)
         return "invalid"
     except UncertainPublishError as exc:
-        mid = ctx.notify(
-            f"⚠️ <b>{esc(page.name)}</b>: final publish status is <b>UNCERTAIN</b> for {esc(item['name'])}:\n"
-            f"<code>{esc(str(exc))[:800]}</code>\n"
-            "Check your Instagram profile first to avoid double-posting. "
-            "Tapping ✅ Post below checks your recent posts automatically before retrying.",
-            buttons=kb,
-        )
-        ctx.state.mark(file_id, UNCERTAIN, error=str(exc), **({"message_id": mid} if mid else {}))
+        if autonomous:
+            ctx.notify(
+                f"⚠️ <b>{esc(page.name)}</b>: publish status is <b>UNCERTAIN</b> for <code>{esc(item['name'])}</code>:\n"
+                f"<code>{esc(str(exc))[:800]}</code>\n"
+                "Stopped to avoid double-posting."
+            )
+            ctx.state.mark(file_id, UNCERTAIN, error=str(exc), autonomous=True)
+        else:
+            mid = ctx.notify(
+                f"⚠️ <b>{esc(page.name)}</b>: final publish status is <b>UNCERTAIN</b> for {esc(item['name'])}:\n"
+                f"<code>{esc(str(exc))[:800]}</code>\n"
+                "Check your Instagram profile first to avoid double-posting. "
+                "Tapping ✅ Post below checks your recent posts automatically before retrying.",
+                buttons=kb,
+            )
+            ctx.state.mark(file_id, UNCERTAIN, error=str(exc), **({"message_id": mid} if mid else {}))
         return "uncertain"
     except Exception as exc:  # noqa: BLE001
         log.exception("publish failed")
-        mid = ctx.notify(
-            f"❌ <b>{esc(page.name)}</b>: publishing {esc(item['name'])} failed:\n"
-            f"<code>{esc(str(exc))[:1500]}</code>\nTap below to retry, skip, or rewrite:",
-            buttons=kb,
-        )
-        ctx.state.mark(file_id, FAILED, error=str(exc), **({"message_id": mid} if mid else {}))
+        if autonomous:
+            ctx.notify(
+                f"❌ <b>{esc(page.name)}</b>: auto-publish failed for <code>{esc(item['name'])}</code>:\n"
+                f"<code>{esc(str(exc))[:1500]}</code>"
+            )
+            ctx.state.mark(file_id, FAILED, error=str(exc), autonomous=True)
+        else:
+            mid = ctx.notify(
+                f"❌ <b>{esc(page.name)}</b>: publishing {esc(item['name'])} failed:\n"
+                f"<code>{esc(str(exc))[:1500]}</code>\nTap below to retry, skip, or rewrite:",
+                buttons=kb,
+            )
+            ctx.state.mark(file_id, FAILED, error=str(exc), **({"message_id": mid} if mid else {}))
         return "failed"
 
 
@@ -471,7 +491,7 @@ def _find_recent_post(ig, caption: str, now: datetime, window_minutes: int = 20)
 
 
 def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
-                 auto_posted: bool = False) -> str:
+                 auto_posted: bool = False, autonomous: bool = False) -> str:
     page.require("ig_id", "token", "folder_id")
     ig = ctx.ig_factory(page)
     drive = ctx.drive
@@ -487,16 +507,16 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
         st = ctx.retry(lambda: ig.container_status(cid), "check container status")
         if st.startswith("PUBLISHED"):
             log.warning("container %s already PUBLISHED – finalizing without re-posting", cid)
-            return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted)
+            return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted, autonomous=autonomous)
         found = _find_recent_post(ig, caption, ctx.now_fn())
         if found:
             log.warning("matching recent post %s found on IG – finalizing without double-post", found[0])
-            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted)
+            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted, autonomous=autonomous)
 
     posted_folder = ctx.retry(lambda: drive.ensure_subfolder(page.folder_id, "posted"), "find posted folder")
     if posted_folder in ctx.retry(lambda: drive.get_parents(file_id), "read file parents"):
         log.warning("%s is already in posted/ – marking as posted", item["name"])
-        return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted)
+        return finalize(ctx, page, file_id, item, item.get("media_id"), auto_posted=auto_posted, autonomous=autonomous)
 
     errs = video.validate_caption(caption, ctx.cfg.video)
 
@@ -530,9 +550,19 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
             raise ValidationFailed("; ".join(errs))
 
         if ctx.cfg.dry_run:
-            ctx.state.mark(file_id, DRY_RUN_OK)
-            ctx.notify(f"🧪 DRY RUN – <b>{esc(page.name)}</b>: {esc(item['name'])} is valid "
-                       f"({esc(info.summary())}) and would be published now. Nothing was posted.")
+            ctx.state.mark(file_id, DRY_RUN_OK, **({"autonomous": True} if autonomous else {}))
+            if autonomous:
+                from .growth import format_growth_telegram, update_growth_file
+                try:
+                    snap = update_growth_file(ctx.cfg, page, ig, drive, ctx.state,
+                                              item.get("queued_day") or ctx.local_now().date().isoformat())
+                    ctx.notify(format_growth_telegram(page.name, item["name"], "", snap, dry_run=True))
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("[%s] dry-run growth update failed: %s", page.key, exc)
+                    ctx.notify(f"🧪 DRY RUN – <b>{esc(page.name)}</b>: <code>{esc(item['name'])}</code> is valid ({esc(info.summary())}). Nothing was posted.")
+            else:
+                ctx.notify(f"🧪 DRY RUN – <b>{esc(page.name)}</b>: {esc(item['name'])} is valid "
+                           f"({esc(info.summary())}) and would be published now. Nothing was posted.")
             return "dry_run"
 
         used, total = ctx.retry(ig.publishing_limit, "check publishing limit")
@@ -590,21 +620,21 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
                 found = _find_recent_post(ig, caption, ctx.now_fn())
                 return finalize(ctx, page, file_id, item,
                                 found[0] if found else "", permalink=found[1] if found else "",
-                                auto_posted=auto_posted)
+                                auto_posted=auto_posted, autonomous=autonomous)
         except Exception:  # noqa: BLE001
             pass
         found = _find_recent_post(ig, caption, ctx.now_fn())
         if found:
-            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted)
+            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted, autonomous=autonomous)
         raise UncertainPublishError(f"media_publish failed/timed out for container {cid}: {exc}") from exc
 
     ctx.state.mark(file_id, PUBLISHING, media_id=media_id)
     ctx.save()
-    return finalize(ctx, page, file_id, item, media_id, auto_posted=auto_posted)
+    return finalize(ctx, page, file_id, item, media_id, auto_posted=auto_posted, autonomous=autonomous)
 
 
 def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id: str | None,
-             permalink: str = "", auto_posted: bool = False) -> str:
+             permalink: str = "", auto_posted: bool = False, autonomous: bool = False) -> str:
     """Telegram-first finalization: notify immediately, THEN clean up Drive & pre-convert upcoming reels."""
     now = ctx.now_fn()
     link = permalink
@@ -618,7 +648,9 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
     post_day = item.get("queued_day") or ctx.local_now().date().isoformat()
     ctx.state.inc_posts(page.key, post_day)
     extra: dict = {"media_id": media_id, "permalink": link}
-    if auto_posted:
+    if autonomous:
+        extra["autonomous"] = True
+    elif auto_posted:
         extra.update({
             "auto_posted_at": _iso(now),
             "last_autopost_alert_at": _iso(now),
@@ -631,7 +663,16 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
     prep.discard(file_id)
 
     # 2. PUSH TELEGRAM MESSAGE FIRST!
-    if auto_posted:
+    if autonomous:
+        from .growth import format_growth_telegram, update_growth_file
+        try:
+            snap = update_growth_file(ctx.cfg, page, ctx.ig_factory(page), ctx.drive, ctx.state, post_day)
+            msg = format_growth_telegram(page.name, item["name"], link, snap)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[%s] growth meter failed (non-fatal): %s", page.key, exc)
+            msg = f"✅ <b>Posted on {esc(page.name)}</b>\n🎬 <code>{esc(item['name'])}</code>" + (f"\n🔗 {esc(link)}" if link else "")
+        ctx.notify(msg)
+    elif auto_posted:
         ctx.edit(item, f"🤖 <b>{esc(page.name)}</b>: auto-posted {esc(item['name'])} (no reply in {ctx.cfg.approval_timeout_minutes}m)")
         ctx.notify(
             f"🤖 <b>Posted without your approval</b> – <b>{esc(page.name)}</b>: {esc(item['name'])}\n"
@@ -640,7 +681,7 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
     else:
         ctx.edit(item, f"✅ <b>{esc(page.name)}</b>: posted {esc(item['name'])}")
         ctx.notify(f"Posted ✅ <b>{esc(page.name)}</b>: {esc(item['name'])}\n{esc(link) if link else ''}")
-    log.info("[%s] posted %s media_id=%s auto=%s %s", page.key, item["name"], media_id, auto_posted, link)
+    log.info("[%s] posted %s media_id=%s auto=%s autonomous=%s %s", page.key, item["name"], media_id, auto_posted, autonomous, link)
 
     # 3. Complete background housekeeping AFTER Telegram notification is sent
     try:
@@ -793,6 +834,8 @@ def has_active(state: State, now: datetime | None = None) -> bool:
         if st == POSTED and it.get("auto_posted_at") and not it.get("autopost_alerts_done"):
             return True
         if st in (FAILED, UNCERTAIN):
+            if it.get("autonomous") is True:
+                continue
             upd = _parse_iso(it.get("updated_at"))
             if upd and (now - upd) <= timedelta(minutes=30):
                 return True

@@ -274,6 +274,17 @@
       <div class="slots" id="slotsStrip"><span class="muted">Loading today's slots…</span></div>
     </div>
 
+    <div class="card" id="jerseyCard">
+      <h2>
+        <span>🏏 Jersey Unfolded — Autonomous Growth Meter</span>
+        <div class="row">
+          <span class="badge b-ok">🤖 Auto-Publish ON</span>
+          <button class="sm primary" onclick="triggerWorkflow('queue.yml', {page: 'page2', force: true})">▶ Post Next (page2)</button>
+        </div>
+      </h2>
+      <div id="jerseyGrowthBox" class="muted">Loading @jersey_unfolded growth meter…</div>
+    </div>
+
     <div class="bots" id="botCards">
       <div class="bot-card"><div class="muted">Loading Reel Picker…</div></div>
       <div class="bot-card"><div class="muted">Loading Telegram Auto-Poster…</div></div>
@@ -453,6 +464,7 @@ function isHousekeepingStep(raw) {
 
 let stateData = {};
 let trendsData = {};
+let growthData = {};
 let postedLinks = {};
 let allRuns = [];
 let runsError = "";
@@ -1127,13 +1139,14 @@ function renderReels() {
     body.innerHTML = `<tr><td colspan="5" class="muted">No reels in this category.</td></tr>`;
     return;
   }
+  const pName = (k) => k === "page2" ? "Jersey Unfolded" : k === "page1" ? "StickMan Dimension" : k;
   body.innerHTML = filtered.map(([fid, it]) => {
     const showErr = it.error && it.status !== "posted";
     const plain = showErr ? friendlyError(it.error) : "";
     const igUrl = it.permalink || postedLinks[fid];
     return `
       <tr>
-        <td><b>${esc(it.name)}</b><div class="muted">${esc(it.page)} · attempts: ${it.attempts ?? 0}</div></td>
+        <td><b>${esc(it.name)}</b><div class="muted">${esc(pName(it.page))} · attempts: ${it.attempts ?? 0}</div></td>
         <td>${reelStatusBadge(it.status)}</td>
         <td><div>${fmtIST(it.updated_at)}</div><div class="muted">${fmtAgo(it.updated_at)}</div></td>
         <td>
@@ -1201,6 +1214,58 @@ async function loadPosted() {
     });
   } catch {}
 }
+function renderJerseyGrowth() {
+  const box = document.getElementById("jerseyGrowthBox");
+  if (!box) return;
+  const g = growthData?.pages?.page2;
+  const ist = istNowParts();
+  const d2 = stateData?.daily?.page2?.[ist.day] || { posts: 0 };
+  if (!g) {
+    box.innerHTML = `<span class="muted">No growth snapshot yet — auto-updates right after the next @jersey_unfolded post (13:00 / 21:00 IST).</span>`;
+    return;
+  }
+  const m = g.milestone || { pct: 0, target_label: "100", stage: "🌱 Warm-Up" };
+  const delta = Number(g.followers_delta || 0);
+  const deltaTxt = delta ? ` (${delta > 0 ? "+" : ""}${delta})` : "";
+  const best = g.best_reel || {};
+  const qRem = Number(g.queue_remaining ?? 0);
+  const qCls = qRem <= 1 ? "b-bad" : qRem <= 2 ? "b-warn" : "b-ok";
+  box.innerHTML = `
+    <div class="kpis" style="margin-bottom:10px">
+      <div class="kpi" style="background:#0c1322">
+        <div class="lbl">Followers</div>
+        <div class="val">${Number(g.followers_count || 0).toLocaleString()}${esc(deltaTxt)}</div>
+        <div class="sub">${esc(m.stage)} · ${m.pct}% → ${esc(m.target_label)}</div>
+        <div class="prog-track sm"><div class="prog-fill prog-ok" style="width:${m.pct}%"></div></div>
+      </div>
+      <div class="kpi" style="background:#0c1322">
+        <div class="lbl">Posts (Total / Today)</div>
+        <div class="val">${Number(g.media_count || 0)} <span class="muted" style="font-size:14px">/ ${d2.posts || 0} of ${g.daily_quota || 2}</span></div>
+        <div class="sub">Slots: 13:00 &amp; 21:00 IST</div>
+      </div>
+      <div class="kpi" style="background:#0c1322">
+        <div class="lbl">Recent Performance</div>
+        <div class="val" style="font-size:18px">${Number(g.views || 0).toLocaleString()} views</div>
+        <div class="sub">🔁 ${Number(g.avg_replay_x || 0).toFixed(2)}x · 🔖 ${Number(g.saves || 0)} · ✈️ ${Number(g.shares || 0)}</div>
+      </div>
+      <div class="kpi" style="background:#0c1322">
+        <div class="lbl">Drive Queue Runway</div>
+        <div class="val"><span class="badge ${qCls}">${qRem} reel(s)</span></div>
+        <div class="sub">~${Number(g.runway_days || 0).toFixed(1)} days buffered</div>
+      </div>
+    </div>
+    ${best.hook ? `<div class="muted">🏆 <b>Top Hook:</b> ${esc(best.hook)} (${Number(best.views || 0).toLocaleString()} views)</div>` : `<div class="muted">Updated ${fmtIST(g.updated_at)} · @${esc(g.username || "jersey_unfolded")}</div>`}
+  `;
+}
+
+async function loadGrowth() {
+  try {
+    growthData = await fetchJson(`${RAW}/growth.json?t=${Date.now()}`);
+  } catch {
+    growthData = {};
+  }
+}
+
 async function loadTrends() {
   trendsData = await fetchJson(`${RAW}/trends.json?t=${Date.now()}`);
 }
@@ -1316,9 +1381,10 @@ function scheduleNextRefresh() {
 
 async function loadAll(showToast = false) {
   updateLockUI();
-  await Promise.allSettled([loadState(), loadPosted(), loadTrends(), loadConfig(), loadRuns()]);
+  await Promise.allSettled([loadState(), loadPosted(), loadTrends(), loadGrowth(), loadConfig(), loadRuns()]);
   lastRefreshAt = new Date().toISOString();
   renderSpotlightAndKPIs();
+  renderJerseyGrowth();
   renderBotCards();
   renderRuns();
   renderReels();

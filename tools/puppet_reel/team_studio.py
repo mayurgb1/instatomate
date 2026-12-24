@@ -1,0 +1,383 @@
+"""Multi-Agent Editorial & Production Studio CLI for @jersey_unfolded (page2).
+
+Coordinates the 5-agent workflow:
+  1. Growth Analyst (`status`)         -> reads growth.json + channel_memory.json, calculates buffer deficit
+  2. Scriptwriter (`write-script`)     -> writes viral Hinglish delayed-reveal script + caption
+  3. Retention Critic (`write-script`) -> scores 0-100 across 5 rubrics, rewrites up to 3x until >= 88
+  4. Voice & Puppet Art                -> plan_and_voice.py + gen_grids_wf.py (called by orchestrator)
+  5. QA & Publisher (`qa-and-record`)  -> ffprobe validation, standardized naming, memory update
+
+Usage:
+    python tools/puppet_reel/team_studio.py status [--queue-count 2]
+    python tools/puppet_reel/team_studio.py write-script --hero "MS Dhoni" --out tools/puppet_reel/out_ep03
+    python tools/puppet_reel/team_studio.py qa-and-record --mp4 ... --caption ... --hero "MS Dhoni" --episode 3 --hook "..." --out-dir ...
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import requests
+from dotenv import load_dotenv
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+MEMORY_PATH = HERE / "channel_memory.json"
+GROWTH_PATH = REPO_ROOT / "growth.json"
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def _load_json(path: Path, default: dict) -> dict:
+    if not path.exists():
+        return dict(default)
+    txt = path.read_text(encoding="utf-8").strip()
+    return json.loads(txt) if txt else dict(default)
+
+
+def _save_json(path: Path, data: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _safe_slug(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", name.strip()).strip("_") or "Hero"
+
+
+def compute_buffer_plan(memory: dict, queue_count: int) -> dict:
+    target = int(memory.get("target_queue_buffer", 4))
+    max_batch = int(memory.get("max_reels_per_batch", 2))
+    deficit = max(0, target - max(0, int(queue_count)))
+    needed = min(max_batch, deficit)
+
+    produced_heroes = {str(p.get("hero", "")).strip().lower() for p in memory.get("produced") or []}
+    backlog = sorted(memory.get("backlog") or [], key=lambda x: int(x.get("priority", 999)))
+    available = [b for b in backlog if str(b.get("hero", "")).strip().lower() not in produced_heroes]
+    return {
+        "queue_count": int(queue_count),
+        "target_queue_buffer": target,
+        "deficit": deficit,
+        "needed_now": needed,
+        "next_episode_number": int(memory.get("next_episode_number", len(produced_heroes) + 1)),
+        "recommended": available[:needed],
+        "remaining_backlog_count": len(available),
+    }
+
+
+def _sync_growth_into_memory(memory: dict, growth: dict) -> None:
+    p2 = (growth.get("pages") or {}).get(memory.get("page_key", "page2")) or {}
+    recent = p2.get("recent_reels") or []
+    if not recent:
+        return
+    for prod in memory.get("produced") or []:
+        hook_words = set(re.findall(r"[a-z0-9]+", str(prod.get("hook", "")).lower()))
+        for r in recent:
+            r_words = set(re.findall(r"[a-z0-9]+", str(r.get("hook", "")).lower()))
+            if hook_words and r_words and len(hook_words & r_words) >= 3:
+                prod["views"] = int(r.get("views") or 0)
+                prod["replay_x"] = float(r.get("replay_x") or 0.0)
+                prod["shares"] = int(r.get("shares") or 0)
+                prod["saves"] = int(r.get("saves") or 0)
+                break
+
+
+def _gemini_json(api_key: str, prompt: str, schema: dict, timeout: int = 55) -> dict:
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+    last_err = ""
+    for model in ("gemini-3-flash-preview", "gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"):
+        for _ in range(2):
+            body = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {
+                    "maxOutputTokens": 4096,
+                    "responseMimeType": "application/json",
+                    "responseSchema": schema,
+                },
+            }
+            if "3-flash" in model:
+                body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 512}
+            r = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers=headers, json=body, timeout=timeout,
+            )
+            if r.status_code == 200:
+                cands = r.json().get("candidates") or [{}]
+                tparts = cands[0].get("content", {}).get("parts") or []
+                txt = "\n".join(p["text"] for p in tparts if "text" in p and not p.get("thought")).strip()
+                m = re.search(r"\{.*\}", txt, re.DOTALL)
+                if m:
+                    return json.loads(m.group(0), strict=False)
+            last_err = f"{model} HTTP {r.status_code}: {r.text[:200]}"
+            if r.status_code in (429, 503):
+                time.sleep(2)
+                continue
+            break
+    raise RuntimeError(f"Gemini call failed: {last_err}")
+
+
+def cmd_status(args) -> int:
+    memory = _load_json(MEMORY_PATH, {})
+    growth = _load_json(GROWTH_PATH, {"pages": {}})
+    _sync_growth_into_memory(memory, growth)
+    _save_json(MEMORY_PATH, memory)
+
+    p2 = (growth.get("pages") or {}).get(memory.get("page_key", "page2")) or {}
+    q_count = args.queue_count if args.queue_count is not None else int(p2.get("queue_remaining", 0))
+    plan = compute_buffer_plan(memory, q_count)
+    out = {
+        "channel": memory.get("channel", "@jersey_unfolded"),
+        "drive_folder_id": memory.get("drive_folder_id", ""),
+        "voice": memory.get("voice", "Charon"),
+        "followers": int(p2.get("followers_count") or 0),
+        "avg_replay_x": float(p2.get("avg_replay_x") or 0.0),
+        "top_hooks": (p2.get("top_hooks") or [])[:3],
+        **plan,
+    }
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_write_script(args) -> int:
+    load_dotenv(REPO_ROOT / ".env")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("GEMINI_API_KEY is not set")
+
+    memory = _load_json(MEMORY_PATH, {})
+    growth = _load_json(GROWTH_PATH, {"pages": {}})
+    p2 = (growth.get("pages") or {}).get(memory.get("page_key", "page2")) or {}
+    top_hooks = (p2.get("top_hooks") or [])[:3]
+    produced_hooks = [p.get("hook", "") for p in (memory.get("produced") or [])[-3:] if p.get("hook")]
+
+    hero = args.hero.strip()
+    angle = (args.angle or "").strip()
+    if not angle:
+        for b in memory.get("backlog") or []:
+            if str(b.get("hero", "")).strip().lower() == hero.lower():
+                angle = str(b.get("hook_seed", ""))
+                break
+
+    writer_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "title": {"type": "STRING"},
+            "hook_line": {"type": "STRING"},
+            "script": {"type": "STRING"},
+            "caption": {"type": "STRING"},
+            "word_count": {"type": "INTEGER"},
+        },
+        "required": ["title", "hook_line", "script", "caption", "word_count"],
+    }
+    critic_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "total_score": {"type": "INTEGER"},
+            "hook_score": {"type": "INTEGER"},
+            "reveal_score": {"type": "INTEGER"},
+            "pacing_score": {"type": "INTEGER"},
+            "emotion_score": {"type": "INTEGER"},
+            "callback_score": {"type": "INTEGER"},
+            "feedback": {"type": "STRING"},
+        },
+        "required": ["total_score", "hook_score", "reveal_score", "pacing_score", "emotion_score", "callback_score", "feedback"],
+    }
+
+    feedback = ""
+    best_draft = None
+    best_score = -1
+
+    for rnd in range(1, 4):
+        ref_hooks = "\n".join(f"- {h}" for h in (top_hooks or produced_hooks))
+        fb_block = f"\nPREVIOUS CRITIC FEEDBACK TO FIX:\n{feedback}\n" if feedback else ""
+        writer_prompt = (
+            "You are Agent 2 (Viral Hinglish Cricket Scriptwriter) for @jersey_unfolded.\n"
+            f"Write ONE explosive, emotionally gripping 2D paper-cutout puppet theater Reel script about: {hero}\n"
+            + (f"Core struggle / hook seed: {angle}\n" if angle else "")
+            + (f"Style reference hooks (match rhythm, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
+            + fb_block
+            + "\nSTRICT VIRAL RULES (must pass Retention Critic >= 88/100):\n"
+            "1. WORD COUNT: strictly 112 to 138 words (42–48 seconds in natural Charon voice).\n"
+            "2. BEAT 1 (0–2.5s): Start with a shocking, unfair, high-contrast real struggle image in Roman Hinglish. "
+            f"DO NOT mention '{hero}' or any nickname in the first 75% of the script!\n"
+            "3. RHYTHM: Fast staccato short sentences (1 punchy beat per sentence), factual Indian cricket origin story "
+            "(hometown, humble family background, rejection/pain, turning point, iconic match climax).\n"
+            f"4. DELAYED REVEAL (~75–82% mark): Drop the punchy line 'Naam — {hero}!' followed by 1 line of triumph.\n"
+            "5. CLOSING PROVERB: End with one goosebumps Hindi proverb calling straight back to the opening hook image.\n"
+            "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
+            "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish:\n"
+            "   - Line 1 (<=105 chars, NO spoiler of player name): scroll-stopping curiosity hook (max 1 emoji)\n"
+            "   - Line 2: short searchable Reels SEO sentence\n"
+            "   - Line 3: ONE high-intent engagement trigger (either comment debate OR 'Send this to a true cricket fan')\n"
+            "   - Blank line + exactly 14 tiered Indian cricket hashtags (no spam like #f4f/#l4l)."
+        )
+        draft = _gemini_json(api_key, writer_prompt, writer_schema)
+        wc = len(draft["script"].split())
+        draft["word_count"] = wc
+
+        critic_prompt = (
+            "You are Agent 3 (Ruthless Viral Retention Critic) for @jersey_unfolded.\n"
+            f"Score this script about {hero} strictly out of 100 across 5 rubrics (20 points each):\n"
+            "1. hook_score (0-20): Instant scroll-stop shock/contrast in the first 2.5 seconds?\n"
+            "2. reveal_score (0-20): Hero's name kept completely hidden until >=75% mark, then crisp 'Naam — ...!' reveal?\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (target 112-138). Short punchy staccato beats?\n"
+            "4. emotion_score (0-20): Authentic hardship, pain, sacrifice, and roaring triumph?\n"
+            "5. callback_score (0-20): Closing proverb calls back directly to the opening beat?\n"
+            "Set total_score = sum of the 5 scores. Give sharp, concrete feedback for improvement.\n\n"
+            f"SCRIPT:\n{draft['script']}\n\nCAPTION:\n{draft['caption']}"
+        )
+        crit = _gemini_json(api_key, critic_prompt, critic_schema)
+        score = int(crit.get("total_score", 0))
+        print(f"Round {rnd}: words={wc} score={score}/100 ({crit.get('feedback', '')[:120]})")
+        if score > best_score:
+            best_score = score
+            best_draft = {**draft, "critic": crit, "round": rnd}
+        if score >= 88 and 105 <= wc <= 148:
+            break
+        feedback = crit.get("feedback", "")
+
+    out_dir = Path(args.out).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "script.txt").write_text(best_draft["script"].strip() + "\n", encoding="utf-8")
+    (out_dir / "caption.txt").write_text(best_draft["caption"].strip() + "\n", encoding="utf-8")
+    (out_dir / "brief.json").write_text(
+        json.dumps(
+            {
+                "hero": hero,
+                "title": best_draft["title"],
+                "hook_line": best_draft["hook_line"],
+                "word_count": best_draft["word_count"],
+                "score": best_score,
+                "critic": best_draft["critic"],
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"SAVED SCRIPT ({best_score}/100, {best_draft['word_count']}w) -> {out_dir}")
+    return 0
+
+
+def probe_video(mp4_path: Path) -> dict:
+    cmd = [
+        "ffprobe", "-v", "error", "-print_format", "json",
+        "-show_streams", "-show_format", str(mp4_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    info = json.loads(res.stdout)
+    v = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
+    a = next((s for s in info.get("streams", []) if s.get("codec_type") == "audio"), None)
+    if not v or not a:
+        raise RuntimeError("Missing video or audio stream")
+    dur = float(info.get("format", {}).get("duration", 0.0))
+    return {
+        "width": int(v.get("width", 0)),
+        "height": int(v.get("height", 0)),
+        "vcodec": v.get("codec_name", ""),
+        "acodec": a.get("codec_name", ""),
+        "duration_s": round(dur, 2),
+        "size_bytes": mp4_path.stat().st_size,
+    }
+
+
+def cmd_qa_and_record(args) -> int:
+    mp4 = Path(args.mp4).resolve()
+    cap = Path(args.caption).resolve()
+    out_dir = Path(args.out_dir).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    meta = probe_video(mp4)
+    errs = []
+    if (meta["width"], meta["height"]) != (1080, 1920):
+        errs.append(f"expected 1080x1920, got {meta['width']}x{meta['height']}")
+    if meta["vcodec"] not in ("h264", "hevc"):
+        errs.append(f"unexpected video codec {meta['vcodec']}")
+    if meta["acodec"] != "aac":
+        errs.append(f"unexpected audio codec {meta['acodec']}")
+    if not (34.0 <= meta["duration_s"] <= 58.0):
+        errs.append(f"duration {meta['duration_s']}s out of 34-58s range")
+    if meta["size_bytes"] < 500_000:
+        errs.append(f"file too small ({meta['size_bytes']} bytes)")
+    if errs:
+        raise SystemExit("QA FAILED: " + "; ".join(errs))
+
+    stem = f"Jersey_Unfolded_{int(args.episode):02d}_{_safe_slug(args.hero)}"
+    dst_mp4 = out_dir / f"{stem}.mp4"
+    dst_txt = out_dir / f"{stem}.txt"
+    shutil.copy2(mp4, dst_mp4)
+    if cap.exists():
+        shutil.copy2(cap, dst_txt)
+
+    memory = _load_json(MEMORY_PATH, {})
+    memory.setdefault("produced", []).append(
+        {
+            "episode": int(args.episode),
+            "hero": args.hero.strip(),
+            "filename": dst_mp4.name,
+            "hook": args.hook.strip(),
+            "produced_at": datetime.now().date().isoformat(),
+            "duration_s": meta["duration_s"],
+            "views": 0,
+            "replay_x": 0.0,
+            "shares": 0,
+            "saves": 0,
+        }
+    )
+    memory["backlog"] = [
+        b for b in (memory.get("backlog") or [])
+        if str(b.get("hero", "")).strip().lower() != args.hero.strip().lower()
+    ]
+    memory["next_episode_number"] = max(int(memory.get("next_episode_number", 1)), int(args.episode) + 1)
+    _save_json(MEMORY_PATH, memory)
+
+    result = {
+        "status": "QA_PASSED",
+        "stem": stem,
+        "mp4_path": str(dst_mp4),
+        "caption_path": str(dst_txt) if dst_txt.exists() else "",
+        "meta": meta,
+        "drive_folder_id": memory.get("drive_folder_id", "1PZZG-gBa0lS_3FwnY2SigK1B1LYoF10F"),
+    }
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Multi-Agent Studio CLI for @jersey_unfolded")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p_st = sub.add_parser("status", help="Agent 1 (Growth Analyst): buffer status & next recommended heroes")
+    p_st.add_argument("--queue-count", type=int, default=None, help="Live unposted reel count from Drive")
+    p_st.set_defaults(fn=cmd_status)
+
+    p_ws = sub.add_parser("write-script", help="Agent 2 & 3 (Scriptwriter + Critic): generate & score script + caption")
+    p_ws.add_argument("--hero", required=True)
+    p_ws.add_argument("--angle", default="")
+    p_ws.add_argument("--out", required=True)
+    p_ws.set_defaults(fn=cmd_write_script)
+
+    p_qa = sub.add_parser("qa-and-record", help="Agent 5 (QA): probe MP4, copy standard filenames, update memory")
+    p_qa.add_argument("--mp4", required=True)
+    p_qa.add_argument("--caption", default="")
+    p_qa.add_argument("--hero", required=True)
+    p_qa.add_argument("--episode", type=int, required=True)
+    p_qa.add_argument("--hook", default="")
+    p_qa.add_argument("--out-dir", required=True)
+    p_qa.set_defaults(fn=cmd_qa_and_record)
+
+    args = ap.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

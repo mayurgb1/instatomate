@@ -35,6 +35,7 @@ class PageConfig:
     seed_hashtags: list[str] = field(default_factory=list)
     use_trends: bool = False
     voice: str = "Charon"
+    auto_publish: bool = False
 
     def require(self, *attrs: str) -> None:
         missing = [getattr(self, f"{a}_env") or a for a in attrs if not getattr(self, a)]
@@ -49,6 +50,7 @@ class Config:
     dry_run: bool = False
     state_file: str = "state.json"
     posted_log: str = "posted.txt"
+    growth_file: str = "growth.json"
     drive_cleanup: str = "delete"   # "delete" (free Drive space) or "move" (keep in posted/ folder)
     graph_host: str = "https://graph.facebook.com"
     graph_version: str = "v21.0"
@@ -137,6 +139,7 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
             seed_hashtags=[str(t).lstrip("#").lower() for t in (p.get("seed_hashtags") or []) if str(t).strip()],
             use_trends=bool(p["use_trends"]) if "use_trends" in p else (key == trends_page),
             voice=str(p.get("voice", "Charon")).strip() or "Charon",
+            auto_publish=bool(p.get("auto_publish", False)),
         )
         pc.ig_id = env.get(pc.ig_id_env, "").strip() or str(secret_entry.get("ig_id", "")).strip()
         pc.token = env.get(pc.token_env, "").strip() or str(secret_entry.get("token", "")).strip()
@@ -165,6 +168,7 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
         dry_run=dry,
         state_file=raw.get("state_file", "state.json"),
         posted_log=raw.get("posted_log", "posted.txt"),
+        growth_file=raw.get("growth_file", "growth.json"),
         drive_cleanup=str(raw.get("drive_cleanup", "delete")).strip().lower(),
         graph_host=raw.get("graph_api_host", "https://graph.facebook.com").rstrip("/"),
         graph_version=raw.get("graph_api_version", "v21.0"),

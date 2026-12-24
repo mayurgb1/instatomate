@@ -45,6 +45,7 @@ pages:
   # Week 1 warm-up: daily_post_quota: 2, times: ["13:00", "21:00"]. On Day 8, ramp to 4/day (e.g. ["10:30", "13:00", "18:15", "21:00"]).
   page2:
     enabled: true
+    auto_publish: true
     name: "Jersey Unfolded"
     ig_id_env: IG_PAGE2_ID
     token_env: IG_PAGE2_TOKEN

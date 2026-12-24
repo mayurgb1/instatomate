@@ -32,9 +32,12 @@ log = logging.getLogger("queue")
 
 def trend_context(cfg: Config, page: PageConfig | None = None) -> dict:
     """Pull live winning hashtags, opening hooks, and SEO keywords from trends.json
-    (only for pages opted into Trend Radar via `use_trends: true`)."""
+    (only for pages opted into Trend Radar via `use_trends: true`).
+    Non-trend pages still inherit their own winning hooks from growth.json."""
     if page is not None and not page.use_trends:
-        return {}
+        from .growth import growth_hooks_for_page
+        hooks = growth_hooks_for_page(cfg, page.key)
+        return {"top_hooks": hooks} if hooks else {}
     if not cfg.trends.get("use_in_captions", True):
         return {}
     try:
@@ -120,6 +123,7 @@ def queue_one(
     force: bool = False,
     on_empty_trends=None,
     prepare_video: bool = False,
+    ig_factory=None,
 ) -> bool:
     tz = ZoneInfo(cfg.timezone)
     now = now or datetime.now(tz)
@@ -184,8 +188,8 @@ def queue_one(
     else:
         pool, is_older = older_vids, bool(any(f.get("createdTime") for f in older_vids))
 
-    # Prefer already H.264-ready files first so zero time is wasted converting
-    pool_sorted = sorted(pool, key=lambda x: (0 if x["id"] in ready_set else 1))
+    # Prefer already H.264-ready files first, then deterministic filename order (01_ before 02_)
+    pool_sorted = sorted(pool, key=lambda x: (0 if x["id"] in ready_set else 1, (x.get("name") or "").lower()))
     f = pool_sorted[0]
 
     txt_id, caption = drive.find_caption(page.folder_id, f["name"])
@@ -231,6 +235,28 @@ def queue_one(
                 ready_note = (f"\n🎞 <b>Video ready:</b> {esc(summary)}" if prepared
                               else f"\n⚠️ <b>Video check:</b> {esc(summary)}")
                 log.info("[%s] prepared %s: %s (%s)", page.key, f["name"], prepared, summary)
+
+    if page.auto_publish:
+        from .instagram import InstagramClient
+        from .poll_job import Context, _run_publish_guarded
+
+        state.add_awaiting(
+            page.key, f["id"], f["name"], txt_id, None,
+            caption=caption if (not txt_id and caption) else None,
+            queued_day=day_str,
+        )
+        state.begin_publish(f["id"])
+        state.mark(f["id"], "publishing", autonomous=True)
+        factory = ig_factory or (lambda p: InstagramClient(p.ig_id, p.token, cfg.graph_version, host=cfg.graph_host))
+        ctx = Context(
+            cfg=cfg, state=state, telegram=tg, drive=drive,
+            ig_factory=factory,
+            save=lambda: state.save(cfg.state_file),
+            prepare_videos=prepare_video,
+        )
+        res = _run_publish_guarded(ctx, page, f["id"], state.get(f["id"]), autonomous=True)
+        log.info("[%s] autonomous publish %s (%s) -> %s", page.key, f["name"], f["id"], res)
+        return res in ("posted", "dry_run")
 
     size_mb = int(f.get("size", 0)) / 1_048_576
     text = format_approval_text(cfg, page, f["name"], f["id"], caption, size_mb, ai_note, older=is_older)
@@ -287,9 +313,13 @@ def run_queue(cfg: Config, state: State, tg, drive, now: datetime, force: bool =
                 quota = cfg.quota_for(page)
                 log.info("[%s] slot %s triggered by scheduler", page.key, key)
                 if state.posts_today(page.key, day_str) >= quota:
-                    tg.send_message(cfg.telegram_user_id,
-                                    f"✅ <b>{esc(page.name)}</b>: daily goal reached "
-                                    f"({quota}/{quota}) – skipping the {now:%H:%M} slot.")
+                    if page.auto_publish:
+                        log.info("[%s] daily goal reached (%d/%d) – skipping %s slot silently",
+                                 page.key, quota, quota, now.strftime("%H:%M"))
+                    else:
+                        tg.send_message(cfg.telegram_user_id,
+                                        f"✅ <b>{esc(page.name)}</b>: daily goal reached "
+                                        f"({quota}/{quota}) – skipping the {now:%H:%M} slot.")
                 elif state.has_open_prompt(page.key):
                     tg.send_message(cfg.telegram_user_id,
                                     f"⏳ <b>{esc(page.name)}</b>: {now:%H:%M} slot skipped – a reel is "

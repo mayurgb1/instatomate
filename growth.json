@@ -1,0 +1,52 @@
+{
+  "updated_at": "2026-12-24T15:04:20+00:00",
+  "pages": {
+    "page2": {
+      "updated_at": "2026-12-24T15:04:20+00:00",
+      "page_name": "Jersey Unfolded",
+      "username": "jersey_unfolded",
+      "followers_count": 6,
+      "follows_count": 10,
+      "media_count": 0,
+      "followers_delta": 0,
+      "followers_delta_today": 0,
+      "posts_today": 0,
+      "daily_quota": 2,
+      "queue_remaining": 2,
+      "runway_days": 1.0,
+      "milestone": {
+        "target": 100,
+        "target_label": "100",
+        "pct": 6,
+        "bar": "█░░░░░░░░░",
+        "stage": "🌱 Warm-Up"
+      },
+      "recent_reels_count": 0,
+      "views": 0,
+      "reach": 0,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "avg_replay_x": 0.0,
+      "share_rate_pct": 0.0,
+      "best_reel": null,
+      "top_hooks": [],
+      "recent_reels": [],
+      "history": [
+        {
+          "ts": "2026-12-24T15:04:20+00:00",
+          "day": "2026-12-24",
+          "followers": 6,
+          "media_count": 0,
+          "views": 0,
+          "reach": 0,
+          "avg_replay_x": 0.0,
+          "saves": 0,
+          "shares": 0,
+          "queue_remaining": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,230 @@
+"""Tests for zero-intervention autonomous posting, Growth Meter, and Multi-Agent Studio helpers."""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from src.config import Config, PageConfig
+from src.growth import collect_page_growth, format_growth_telegram, milestone_meter
+from src.poll_job import has_active, tick_timers
+from src.queue_job import queue_one
+from src.state import POSTED, State
+from src.video import VideoInfo
+from tools.puppet_reel.team_studio import compute_buffer_plan
+
+IST = ZoneInfo("Asia/Kolkata")
+
+
+class _FakeTG:
+    def __init__(self):
+        self.sent = []
+        self.edited = []
+
+    def send_message(self, chat_id, text, buttons=None):
+        self.sent.append({"text": text, "buttons": buttons})
+        return len(self.sent)
+
+    def edit_message_text(self, chat_id, msg_id, text, buttons=None):
+        self.edited.append({"msg_id": msg_id, "text": text, "buttons": buttons})
+
+
+class _FakeDrive:
+    def __init__(self, videos, captions=None):
+        self._videos = list(videos)
+        self._captions = captions or {}
+        self.deleted = []
+
+    def list_videos(self, folder_id):
+        return list(self._videos)
+
+    def find_caption(self, folder_id, name):
+        return None, self._captions.get(name, f"Caption for {name}")
+
+    def download(self, file_id, dest):
+        with open(dest, "wb") as f:
+            f.write(b"fake-mp4")
+
+    def ensure_subfolder(self, parent, name):
+        return f"sub_{name}"
+
+    def get_parents(self, file_id):
+        return ["root"]
+
+    def delete(self, file_id):
+        self.deleted.append(file_id)
+        self._videos = [v for v in self._videos if v["id"] != file_id]
+        return True
+
+
+class _FakeIG:
+    def __init__(self, followers=6, media_count=0, reels=None):
+        self.followers = followers
+        self.media_count = media_count
+        self.reels = reels or []
+        self.published = []
+
+    def publishing_limit(self):
+        return 0, 50
+
+    def create_resumable_container(self, caption):
+        return "cid_1", "https://upload.example/cid_1"
+
+    def upload(self, cid, path, uri=None):
+        return None
+
+    def wait_until_finished(self, cid, interval=1, timeout=10, sleep=lambda x: None):
+        return None
+
+    def publish(self, cid):
+        self.published.append(cid)
+        return "mid_99"
+
+    def permalink(self, media_id):
+        return f"https://www.instagram.com/reel/{media_id}/"
+
+    def container_status(self, cid):
+        return "FINISHED"
+
+    def profile_stats(self):
+        return {
+            "id": "ig2",
+            "username": "jersey_unfolded",
+            "followers_count": self.followers,
+            "follows_count": 10,
+            "media_count": self.media_count,
+        }
+
+    def own_reel_insights(self, limit=10):
+        return list(self.reels)
+
+
+def _valid_info():
+    return VideoInfo(
+        size=8_000_000, duration=45.0, width=1080, height=1920,
+        codec="h264", format_name="mov,mp4,m4a,3gp,3g2,mj2", audio_codec="aac",
+    )
+
+
+def test_autonomous_page_publishes_without_approval_and_sends_growth_meter(tmp_path, monkeypatch):
+    import src.poll_job as pj
+    orig_ctx = pj.Context
+    monkeypatch.setattr(pj, "Context", lambda **kw: orig_ctx(probe=lambda p: _valid_info(), **kw))
+    monkeypatch.setattr(pj.time, "sleep", lambda s: None)
+
+    p2 = PageConfig(
+        "page2", "Jersey Unfolded", ["13:00", "21:00"],
+        ig_id="ig2", token="tok2", folder_id="f2",
+        enabled=True, daily_post_quota=2, auto_publish=True,
+    )
+    cfg = Config(
+        pages={"page2": p2},
+        telegram_user_id=1,
+        growth_file=str(tmp_path / "growth.json"),
+        posted_log=str(tmp_path / "posted.txt"),
+        preconvert_ready=0,
+        video={"max_size_mb": 300, "min_duration_s": 3, "max_duration_s": 900,
+               "allowed_codecs": ["h264", "hevc"], "allowed_formats": ["mp4", "mov"],
+               "aspect_ratio": 0.5625, "aspect_tolerance": 0.03, "max_width": 1920,
+               "max_caption_chars": 2200, "max_hashtags": 30},
+    )
+    # Intentionally unsorted order: 02 before 01 to verify deterministic filename sorting!
+    drive = _FakeDrive([
+        {"id": "v2", "name": "02_Harbhajan.mp4", "size": "8000000"},
+        {"id": "v1", "name": "01_Rinku.mp4", "size": "8000000"},
+    ])
+    ig = _FakeIG(
+        followers=14, media_count=1,
+        reels=[{"id": "mid_99", "caption": "Shock hook line!\n#cricket", "views": 1200, "reach": 800,
+                "replay_x": 1.5, "like_count": 120, "comments_count": 15, "saved": 40, "shares": 65,
+                "permalink": "https://www.instagram.com/reel/mid_99/"}],
+    )
+    tg = _FakeTG()
+    state = State()
+    now = datetime(2026, 12, 24, 21, 0, tzinfo=IST)
+
+    ok = queue_one(cfg, state, tg, drive, p2, now=now, ig_factory=lambda p: ig)
+    assert ok is True
+    # Deterministic alphabetical pick: 01_Rinku first!
+    assert state.get("v1")["status"] == POSTED
+    assert state.get("v1")["autonomous"] is True
+    assert state.get("v2") is None
+    assert ig.published == ["cid_1"]
+
+    # Exactly ONE Telegram message sent, ZERO buttons (no approval card!)
+    assert len(tg.sent) == 1
+    assert tg.sent[0]["buttons"] is None
+    msg = tg.sent[0]["text"]
+    assert "Posted on Jersey Unfolded" in msg
+    assert "01_Rinku.mp4" in msg
+    assert "Growth Meter (@jersey_unfolded)" in msg
+    assert "1,200" in msg and "1.50x" in msg
+    assert "Drive queue: <b>1</b>" in msg
+
+    # Zero idle polling / zero 4-min panic alerts!
+    assert has_active(state) is False
+    ctx = pj.Context(cfg=cfg, state=state, telegram=tg, drive=drive, ig_factory=lambda p: ig,
+                     now_fn=lambda: datetime.now(timezone.utc) + timedelta(minutes=20))
+    assert tick_timers(ctx) == []
+    assert len(tg.sent) == 1
+
+    # Verify growth.json persisted cleanly
+    saved = json.loads((tmp_path / "growth.json").read_text(encoding="utf-8"))
+    assert saved["pages"]["page2"]["followers_count"] == 14
+    assert saved["pages"]["page2"]["best_reel"]["hook"] == "Shock hook line!"
+
+
+def test_non_autonomous_page_still_sends_approval_card():
+    p1 = PageConfig("page1", "StickMan Dimension", ["12:00"], folder_id="f1", enabled=True, auto_publish=False)
+    cfg = Config(pages={"page1": p1}, telegram_user_id=1)
+    drive = _FakeDrive([{"id": "a1", "name": "horror.mp4", "size": "1000000"}])
+    tg = _FakeTG()
+    state = State()
+
+    ok = queue_one(cfg, state, tg, drive, p1, now=datetime(2026, 12, 24, 12, 0, tzinfo=IST))
+    assert ok is True
+    assert state.get("a1")["status"] == "awaiting_approval"
+    assert len(tg.sent) == 1
+    assert tg.sent[0]["buttons"] is not None  # approval keyboard preserved!
+
+
+def test_growth_milestone_and_zero_post_edge_case():
+    assert milestone_meter(6)["target"] == 100
+    assert milestone_meter(150)["target"] == 500
+    assert milestone_meter(1200)["target_label"] == "5K"
+
+    p2 = PageConfig("page2", "Jersey Unfolded", ["13:00"], ig_id="ig2", folder_id="f2")
+    st = State()
+    ig = _FakeIG(followers=6, media_count=0, reels=[])
+    dr = _FakeDrive([{"id": "v1", "name": "01.mp4"}, {"id": "v2", "name": "02.mp4"}])
+    snap = collect_page_growth(p2, ig, dr, st, "2026-12-24", quota=2)
+    assert snap["followers_count"] == 6
+    assert snap["followers_delta"] == 0
+    assert snap["avg_replay_x"] == 0.0
+    assert snap["queue_remaining"] == 2
+    assert snap["runway_days"] == 1.0
+    txt = format_growth_telegram("Jersey Unfolded", "01.mp4", "", snap)
+    assert "6" in txt and "2</b> reel(s) left" in txt
+
+
+def test_team_studio_buffer_and_dedup():
+    mem = {
+        "target_queue_buffer": 4,
+        "max_reels_per_batch": 2,
+        "next_episode_number": 3,
+        "produced": [{"hero": "Rinku Singh"}, {"hero": "Harbhajan Singh"}],
+        "backlog": [
+            {"priority": 1, "hero": "Rinku Singh"},       # duplicate -> must exclude
+            {"priority": 2, "hero": "MS Dhoni"},
+            {"priority": 3, "hero": "Yashasvi Jaiswal"},
+            {"priority": 4, "hero": "Mohammed Siraj"},
+        ],
+    }
+    plan = compute_buffer_plan(mem, queue_count=1)
+    assert plan["deficit"] == 3
+    assert plan["needed_now"] == 2  # capped at max_reels_per_batch
+    assert [r["hero"] for r in plan["recommended"]] == ["MS Dhoni", "Yashasvi Jaiswal"]
+
+    full = compute_buffer_plan(mem, queue_count=4)
+    assert full["needed_now"] == 0
+    assert full["recommended"] == []

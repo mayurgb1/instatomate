@@ -84,5 +84,5 @@ jobs:
       - name: Commit state
         if: always()
         env:
-          FILES: "state.json posted.txt trends.json links.txt"
+          FILES: "state.json posted.txt trends.json links.txt growth.json"
         run: bash scripts/commit_state.sh poll

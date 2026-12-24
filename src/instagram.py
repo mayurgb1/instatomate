@@ -151,6 +151,17 @@ class InstagramClient:
                       fields="id,caption,permalink,timestamp,media_type", limit=limit)
         return d.get("data") or []
 
+    def profile_stats(self) -> dict:
+        """Fetch live profile counts (followers, follows, media_count) for the Growth Meter."""
+        d = self._req("GET", self.ig_id, fields="id,username,followers_count,follows_count,media_count")
+        return {
+            "id": str(d.get("id", self.ig_id)),
+            "username": str(d.get("username", "")),
+            "followers_count": int(d.get("followers_count") or 0),
+            "follows_count": int(d.get("follows_count") or 0),
+            "media_count": int(d.get("media_count") or 0),
+        }
+
     def own_reel_insights(self, limit: int = 10) -> list[dict]:
         """Fetch our own published Reels with real Instagram Views, Reach, Saves, Shares & Replay ratio."""
         d = self._req("GET", f"{self.ig_id}/media",
