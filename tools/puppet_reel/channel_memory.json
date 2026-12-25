@@ -6,7 +6,7 @@
   "language": "Hinglish",
   "target_queue_buffer": 6,
   "max_reels_per_batch": 2,
-  "next_episode_number": 5,
+  "next_episode_number": 6,
   "produced": [
     {
       "episode": 1,
@@ -77,14 +77,21 @@
       "replay_x": 0.0,
       "shares": 0,
       "saves": 0
+    },
+    {
+      "episode": 5,
+      "hero": "Rohit Sharma",
+      "filename": "Jersey_Unfolded_05_Rohit_Sharma.mp4",
+      "hook": "School ki fees ke liye jeb mein 50 rupaye nahi the — par aaj wahi hath 50 crore ki trophy uthate hain!",
+      "produced_at": "2026-12-25",
+      "duration_s": 39.77,
+      "views": 0,
+      "replay_x": 0.0,
+      "shares": 0,
+      "saves": 0
     }
   ],
   "backlog": [
-    {
-      "priority": 2,
-      "hero": "Rohit Sharma",
-      "hook_seed": "School ki fees dene ke paise nahi the, Maa-Papa se door dada-dadi ke chhote kamre mein raha — off-spinner banne aaya ladka Hitman aur World Cup captain ban gaya!"
-    },
     {
       "priority": 3,
       "hero": "Sachin Tendulkar",
