@@ -41,6 +41,13 @@ FLECKS = [dict(x=random.uniform(0, W), y=random.uniform(0, H), vx=random.uniform
                s=random.uniform(6, 14), r=random.uniform(0, 6.28), vr=random.uniform(-1.5, 1.5),
                c=random.choice(COLORS), n=random.choice([3, 4])) for _ in range(26)]
 
+# Precompute subtle 1080p cold-pressed paper micro-tooth + soft optical stage vignette (zero per-frame cost!)
+_rng = np.random.default_rng(42)
+_GRAIN = _rng.normal(0.0, 2.6, (H, W, 1)).astype(np.float32)
+_yy = np.linspace(-1.0, 1.0, H, dtype=np.float32)[:, None]
+_xx = np.linspace(-1.0, 1.0, W, dtype=np.float32)[None, :]
+_VIG = (1.0 - 0.14 * np.clip((_xx * _xx * 0.85 + _yy * _yy * 0.65) ** 1.35, 0.0, 1.0))[..., None]
+
 
 def font(sz):
     return ImageFont.truetype(FONT, sz)
@@ -106,7 +113,11 @@ def slice_2x2_grid(grid_path: str, grid_idx: int, panels_dir: str):
 
 
 def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_dir: str):
-    img = Image.open(os.path.join(panels_dir, f"p{panel_idx}.jpg")).convert("RGB")
+    img = cover(Image.open(os.path.join(panels_dir, f"p{panel_idx}.jpg")).convert("RGB"), W, H)
+    # Crisp detail polish + native 1080p cold-pressed paper micro-tooth so upscaled edges look razor-sharp 1080p!
+    img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=95, threshold=2))
+    arr = np.asarray(img, dtype=np.float32) * _VIG + _GRAIN
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     if flip:
         img = img.transpose(Image.FLIP_LEFT_RIGHT)
     if zoom and zoom > 1.01:
@@ -118,14 +129,16 @@ def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_d
         lum = a.mean(axis=2, keepdims=True)
         tint = np.array([0.50, 0.36, 0.95], np.float32)
         img = Image.fromarray(np.clip((0.30 * a + 0.70 * lum * tint * 1.5) * 0.78 * 255, 0, 255).astype(np.uint8))
-    return img.resize((int(W * 1.04) + 2, int(H * 1.04) + 2), Image.LANCZOS)
+    return img.resize((int(W * 1.045) + 2, int(H * 1.045) + 2), Image.LANCZOS)
 
 
 def scene_art(big, t, dur):
-    z = 1.0 + 0.04 * min(1.0, t / max(dur, 0.01))
+    p = min(1.0, t / max(dur, 0.01))
+    # Smooth ease-out camera push-in with BICUBIC resampling (vastly sharper than BILINEAR!)
+    z = 1.0 + 0.045 * (1.0 - (1.0 - p) * (1.0 - p))
     cx, cy = big.width / 2.0, big.height / 2.0
     cw, ch = big.width / z, big.height / z
-    return big.resize((W, H), Image.BILINEAR, box=(cx - cw / 2.0, cy - ch / 2.0, cx + cw / 2.0, cy + ch / 2.0))
+    return big.resize((W, H), Image.BICUBIC, box=(cx - cw / 2.0, cy - ch / 2.0, cx + cw / 2.0, cy + ch / 2.0))
 
 
 def split_rgba(im_rgba):
@@ -334,8 +347,9 @@ def render_one_scene_worker(task: dict) -> str:
     out_clip = os.path.join(clips_dir, f"seg_{i:02d}.mp4")
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
-         "-pix_fmt", "yuv420p", "-profile:v", "high", out_clip],
+         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "16",
+         "-maxrate", "6500k", "-bufsize", "13000k",
+         "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", out_clip],
         stdin=subprocess.PIPE,
     )
     dur = sc["dur"]

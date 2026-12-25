@@ -6,7 +6,7 @@
   "language": "Hinglish",
   "target_queue_buffer": 6,
   "max_reels_per_batch": 2,
-  "next_episode_number": 6,
+  "next_episode_number": 5,
   "produced": [
     {
       "episode": 1,
@@ -65,28 +65,35 @@
       "replay_x": 0.0,
       "shares": 0,
       "saves": 0
+    },
+    {
+      "episode": 4,
+      "hero": "Virat Kohli",
+      "filename": "Jersey_Unfolded_04_Virat_Kohli.mp4",
+      "hook": "Raat teen baje Papa ne aakhri saans li... aur subah nau baje atthaarah saal ka beta batting karne utar gaya!",
+      "produced_at": "2026-12-25",
+      "duration_s": 44.57,
+      "views": 0,
+      "replay_x": 0.0,
+      "shares": 0,
+      "saves": 0
     }
   ],
   "backlog": [
     {
-      "priority": 1,
-      "hero": "Virat Kohli",
-      "hook_seed": "Raat teen baje Papa ka saaya uth gaya... aur subah nau baje 18 saal ka ladka pads pehen ke crease pe khada tha — 90 run maare aur seedha shamshaan gaya!"
-    },
-    {
       "priority": 2,
-      "hero": "Yuvraj Singh",
-      "hook_seed": "World Cup match ke beech maidaan pe khoon ki ulti kar raha tha, fefde mein cancer ka tumor tha — umpire bola bahar chalo, woh bola aaj India jeeta ke hi jaunga!"
+      "hero": "Rohit Sharma",
+      "hook_seed": "School ki fees dene ke paise nahi the, Maa-Papa se door dada-dadi ke chhote kamre mein raha — off-spinner banne aaya ladka Hitman aur World Cup captain ban gaya!"
     },
     {
       "priority": 3,
-      "hero": "Rishabh Pant",
-      "hook_seed": "Subah paanch baje highway pe gaadi chaar baar palti aur aag lag gayi — doctors bole chalna mushkil hai, 454 din baad usne World Cup utha liya!"
+      "hero": "Sachin Tendulkar",
+      "hook_seed": "Sola saal ka bachha, Sialkot mein tezz bouncer naak pe lagi aur jersey khoon se laal ho gayi — stretcher aaya par bachha bola Main khelega!"
     },
     {
       "priority": 4,
       "hero": "Hardik Pandya",
-      "hook_seed": "Bank mein sirf teen sau rupaye the, loan walon ne ghar ke saamne Papa ki gaadi kheench li — teen saal paanch rupaye ki Maggi kha kar World Cup final ka aakhri over jeetaya!"
+      "hook_seed": "Bank mein teen sau rupaye the, loan walon ne ghar ke saamne Papa ki gaadi kheench li — poora stadium boo kar raha tha, aur usi ne World Cup ka aakhri over jeetaya!"
     },
     {
       "priority": 5,
@@ -95,53 +102,53 @@
     },
     {
       "priority": 6,
-      "hero": "Rohit Sharma",
-      "hook_seed": "School fees dene ke paise nahi the, coach ne kaha — tera batting free kar dunga bas khelna mat chhod!"
+      "hero": "Yuvraj Singh",
+      "hook_seed": "World Cup match ke beech maidaan pe khoon ki ulti kar raha tha, fefde mein cancer ka tumor tha — umpire bola bahar chalo, woh bola aaj India jeeta ke hi jaunga!"
     },
     {
       "priority": 7,
-      "hero": "Suryakumar Yadav",
-      "hook_seed": "30 saal ki umar tak log kehte rahe — too late ho gaya! 360 degree ne sabka munh band kar diya!"
+      "hero": "Rishabh Pant",
+      "hook_seed": "Subah paanch baje highway pe gaadi chaar baar palti aur aag lag gayi — doctors bole chalna mushkil hai, 454 din baad usne World Cup utha liya!"
     },
     {
       "priority": 8,
-      "hero": "Ravindra Jadeja",
-      "hook_seed": "Papa security guard the, Maa ki jaan chali gayi — 17 saal ka ladka cricket chhodne hi wala tha!"
+      "hero": "Gautam Gambhir",
+      "hook_seed": "Do-do World Cup final mein jab sab out ho gaye, ek ladka mitti se सनी jersey pehen kar akela deewar ban ke khada raha!"
     },
     {
       "priority": 9,
+      "hero": "Suryakumar Yadav",
+      "hook_seed": "Tees saal ki umar tak darwaza band raha, log bole ab umar nikal gayi — 360 degree shots aur ek impossible catch se itihaas badal diya!"
+    },
+    {
+      "priority": 10,
+      "hero": "Ravindra Jadeja",
+      "hook_seed": "Papa watchman the, Maa ke jaane ke baad 17 saal ka ladka bat tod ke rone laga — phir maidaan ka sabse bada Rockstar bana!"
+    },
+    {
+      "priority": 11,
+      "hero": "Kapil Dev",
+      "hook_seed": "1983 mein duniya has rahi thi, 17 run pe 5 wicket gir gaye the — kaptaan ne akele 175 thok kar poore desh ko cricket sikhaya!"
+    },
+    {
+      "priority": 12,
       "hero": "Tilak Varma",
       "hook_seed": "Papa electrician the, bat khareedne ke paise nahi the — coach ne scooter pe bitha kar future banaya!"
     },
     {
-      "priority": 10,
+      "priority": 13,
       "hero": "Sanju Samson",
       "hook_seed": "10 saal bench pe baitha, baar baar drop hua — jis din mauka mila, record book hi faad di!"
     },
     {
-      "priority": 11,
+      "priority": 14,
       "hero": "Arshdeep Singh",
       "hook_seed": "Ek chhoote hue catch ne poore desh ka gussa iske upar utaar diya — 2 saal baad isi ne World Cup final bachaya!"
     },
     {
-      "priority": 12,
+      "priority": 15,
       "hero": "Shreyas Iyer",
       "hook_seed": "Central contract chheena, kamar ki surgery hui — sab bole career khatm! Agle hi saal sabse bada match-winner bana!"
-    },
-    {
-      "priority": 13,
-      "hero": "Sachin Tendulkar",
-      "hook_seed": "16 saal ka bachha, naak se khoon beh raha tha — bowler bola ghar jao, bachha bola Main khelega!"
-    },
-    {
-      "priority": 14,
-      "hero": "Kapil Dev",
-      "hook_seed": "Angrezi nahi aati thi, 175 pe 5 gir gaye the — team ke kaptaan ne akele itihaas ka sabse bada ulta-pher kar diya!"
-    },
-    {
-      "priority": 15,
-      "hero": "Gautam Gambhir",
-      "hook_seed": "97 pe out hua, 91 wale ko saara credit mil gaya — par asli match-winner ko desh kabhi nahi bhoola!"
     },
     {
       "priority": 16,
