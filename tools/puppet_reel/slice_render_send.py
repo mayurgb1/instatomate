@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import time
+import wave
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -392,6 +393,125 @@ def _upload_to_drive(mp4_path: Path, page_key: str, title: str) -> str:
     return created["id"]
 
 
+def synthesize_emotional_bgm(
+    duration_s: float,
+    out_wav: Path,
+    *,
+    transition_times: list[float] | None = None,
+    sr: int = 44100,
+) -> Path:
+    """Synthesize a warm, copyright-free emotional felt-piano + cello strings bed (Am -> F -> C -> G)
+    plus subtle paper-whoosh SFX on scene transitions so dry voiceovers gain cinematic retention & shares."""
+    total_n = int(math.ceil((max(duration_s, 1.0) + 1.0) * sr))
+    mix = np.zeros(total_n, dtype=np.float32)
+
+    chords = [
+        [110.00, 164.81, 220.00, 261.63, 329.63],  # Am
+        [87.31,  130.81, 174.61, 220.00, 261.63],  # F
+        [130.81, 196.00, 261.63, 329.63, 392.00],  # C
+        [98.00,  146.83, 196.00, 246.94, 293.66],  # G
+    ]
+    bar_s = 2.55
+    n_bars = int(math.ceil((duration_s + 0.5) / bar_s))
+
+    for b in range(n_bars):
+        chord = chords[b % len(chords)]
+        t0 = b * bar_s
+        i0 = int(t0 * sr)
+        bar_n = min(int((bar_s + 0.7) * sr), total_n - i0)
+        if bar_n <= 0:
+            break
+        tb = np.arange(bar_n, dtype=np.float32) / sr
+        pad_env = np.maximum(0.0, np.sin(np.clip(tb / (bar_s + 0.6), 0.0, 1.0) * math.pi)) ** 1.25
+        pad = np.zeros(bar_n, dtype=np.float32)
+        for f_hz, amp in [(chord[0], 0.34), (chord[1], 0.24), (chord[3], 0.18)]:
+            vib = 1.0 + 0.0020 * np.sin(2.0 * math.pi * 4.5 * tb)
+            phase = 2.0 * math.pi * f_hz * np.cumsum(vib) / sr
+            pad += amp * (0.74 * np.sin(phase) + 0.18 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase))
+        swell = 0.72 + 0.44 * min(1.0, max(0.0, (t0 / max(duration_s, 1.0) - 0.42) / 0.45))
+        mix[i0 : i0 + bar_n] += pad * pad_env * 0.30 * swell
+
+        arp = [chord[2], chord[3], chord[4], chord[3]]
+        step_s = bar_s / len(arp)
+        for ni, nf in enumerate(arp):
+            ns = int((t0 + ni * step_s) * sr)
+            nl = min(int(1.6 * sr), total_n - ns)
+            if nl <= 0:
+                continue
+            tn = np.arange(nl, dtype=np.float32) / sr
+            attack = np.minimum(1.0, tn / 0.018)
+            decay = np.exp(-tn * 2.4)
+            tone = (
+                0.76 * np.sin(2 * math.pi * nf * tn)
+                + 0.18 * np.sin(2 * math.pi * (nf * 2.0) * tn) * np.exp(-tn * 4.0)
+                + 0.06 * np.sin(2 * math.pi * (nf * 3.0) * tn) * np.exp(-tn * 6.5)
+            )
+            mix[ns : ns + nl] += tone * attack * decay * 0.22 * swell
+
+    # Gentle warm hall reverb
+    rev = mix.copy()
+    for delay_ms, gain in [(90, 0.24), (185, 0.14), (295, 0.08)]:
+        d = int(sr * delay_ms / 1000.0)
+        if d < total_n:
+            rev[d:] += mix[:-d] * gain
+
+    # Subtle tactile paper-flip whoosh SFX right on scene cuts (keeps viewer alertness high!)
+    if transition_times:
+        rng = np.random.default_rng(1337)
+        w_n = int(0.16 * sr)
+        tw = np.arange(w_n, dtype=np.float32) / sr
+        w_env = np.maximum(0.0, np.sin(math.pi * tw / 0.16)) ** 1.8
+        noise = rng.normal(0.0, 1.0, w_n).astype(np.float32)
+        # Soft low-pass smoothing (3-pass moving average) for warm paper rustle instead of harsh hiss
+        k = np.ones(11, dtype=np.float32) / 11.0
+        for _ in range(3):
+            noise = np.convolve(noise, k, mode="same")
+        whoosh = (noise / (float(np.max(np.abs(noise))) or 1.0)) * w_env * 0.16
+        for ts in transition_times:
+            i0 = max(0, int((ts - 0.04) * sr))
+            i1 = min(total_n, i0 + w_n)
+            if i1 > i0:
+                rev[i0:i1] += whoosh[: i1 - i0]
+
+    peak = float(np.max(np.abs(rev))) or 1.0
+    pcm = np.clip((rev / peak) * 0.85 * 32767.0, -32767, 32767).astype(np.int16)
+    stereo = np.column_stack([pcm, pcm]).ravel()
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(stereo.tobytes())
+    return out_wav
+
+
+def mix_voice_with_bgm(
+    voice_wav: Path,
+    duration_s: float,
+    out_wav: Path,
+    *,
+    transition_times: list[float] | None = None,
+    bgm_volume: float = 0.15,
+) -> Path:
+    """Mix synthesized emotional BGM cleanly at -18 dB underneath the voiceover."""
+    bgm_wav = out_wav.with_name(out_wav.stem + "_bgm_raw.wav")
+    synthesize_emotional_bgm(duration_s, bgm_wav, transition_times=transition_times)
+    fade_out_st = max(0.8, duration_s - 1.5)
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-i", str(voice_wav),
+            "-i", str(bgm_wav),
+            "-filter_complex",
+            f"[0:a]volume=1.05[vo];[1:a]volume={bgm_volume:.2f},afade=t=in:st=0:d=1.0,afade=t=out:st={fade_out_st:.2f}:d=1.4[bg];"
+            "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=0.95[aout]",
+            "-map", "[aout]", "-ar", "48000", "-ac", "2", str(out_wav),
+        ],
+        check=True,
+    )
+    bgm_wav.unlink(missing_ok=True)
+    return out_wav
+
+
 def main(argv=None) -> int:
     t0 = time.time()
     load_dotenv(REPO_ROOT / ".env")
@@ -451,15 +571,23 @@ def main(argv=None) -> int:
     concat_txt = clips_dir / "concat.txt"
     concat_txt.write_text("\n".join(f"file '{sf}'" for sf in seg_files) + "\n", encoding="utf-8")
 
+    total_dur = sum(frame_counts) / float(FPS)
+    trans_times = [sf / float(FPS) for sf in start_frames[1:]]
+    mixed_audio = mix_voice_with_bgm(
+        work_dir / "voice_track.wav",
+        total_dur,
+        work_dir / "voice_with_bgm.wav",
+        transition_times=trans_times,
+    )
+
     out_mp4 = work_dir / "final_puppet_reel.mp4"
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
-         "-i", str(work_dir / "voice_track.wav"),
+         "-i", str(mixed_audio),
          "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4)],
         check=True,
     )
-    total_dur = sum(frame_counts) / float(FPS)
-    print(f"MULTIPROCESS RENDER DONE ({total_dur:.1f}s reel) in {time.time() - t0:.1f}s -> {out_mp4}")
+    print(f"MULTIPROCESS RENDER DONE ({total_dur:.1f}s reel + emotional BGM) in {time.time() - t0:.1f}s -> {out_mp4}")
 
     qa_jpg = work_dir / "qa_strip.jpg"
     tot_f = sum(frame_counts)

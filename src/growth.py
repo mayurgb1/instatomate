@@ -79,6 +79,62 @@ def milestone_meter(followers: int) -> dict:
     }
 
 
+def diagnose_growth(
+    avg_watch_time_s: float,
+    like_rate_pct: float,
+    share_rate_pct: float,
+    total_shares: int,
+    total_views: int,
+) -> dict:
+    """Self-improving Growth Brain: turns live Meta metrics into concrete adaptive rules for the next Reel."""
+    if total_views <= 0:
+        return {
+            "status": "collecting",
+            "bottleneck": "Need first post insights",
+            "next_action": "Publish 25s tight mystery hook + emotional BGM",
+            "target_words_min": 72,
+            "target_words_max": 88,
+            "target_duration_s": "24-29s",
+            "anti_cliche_mystery": True,
+            "bgm_enabled": True,
+            "comment_cta_mode": "1-word YES/NO debate",
+        }
+
+    low_watch = 0.0 < avg_watch_time_s < 18.0
+    low_shares = total_shares == 0 or share_rate_pct < 0.8
+    strong_likes = like_rate_pct >= 3.0
+
+    if low_watch and low_shares:
+        bottleneck = f"Avg watch {avg_watch_time_s:.1f}s + {total_shares} shares"
+        next_action = "Tighten to 24-28s + Anti-cliché mystery hook + Emotional BGM + 1-word debate CTA"
+        w_min, w_max, dur_lbl = 70, 86, "23-28s"
+    elif low_watch:
+        bottleneck = f"Avg watch {avg_watch_time_s:.1f}s (early drop-off)"
+        next_action = "Cut to 23-27s fast 1.8s panel cuts + hide obvious cliché clues"
+        w_min, w_max, dur_lbl = 68, 84, "23-27s"
+    elif low_shares:
+        bottleneck = f"Low shares ({share_rate_pct:.2f}%)"
+        next_action = "Boost emotional BGM climax + spoken DM-share trigger + 1-word debate comment"
+        w_min, w_max, dur_lbl = 78, 96, "26-32s"
+    else:
+        bottleneck = "None — scaling breakout formula"
+        next_action = "Double down on winning hook cadence & upload mega-superstars"
+        w_min, w_max, dur_lbl = 78, 102, "26-35s"
+
+    return {
+        "status": "optimizing" if (low_watch or low_shares) else "scaling",
+        "art_validated": strong_likes,
+        "bottleneck": bottleneck,
+        "next_action": next_action,
+        "target_words_min": w_min,
+        "target_words_max": w_max,
+        "target_duration_s": dur_lbl,
+        "anti_cliche_mystery": True,
+        "bgm_enabled": True,
+        "comment_cta_mode": "1-word YES/NO debate",
+    }
+
+
 def _extract_hook(caption: str) -> str:
     for ln in (caption or "").splitlines():
         s = ln.strip()
@@ -150,7 +206,11 @@ def collect_page_growth(
 
     replay_vals = [float(m.get("replay_x") or 0.0) for m in reels if float(m.get("replay_x") or 0.0) > 0]
     avg_replay_x = round(sum(replay_vals) / len(replay_vals), 2) if replay_vals else 0.0
+    watch_vals = [float(m.get("avg_watch_time_s") or 0.0) for m in reels if float(m.get("avg_watch_time_s") or 0.0) > 0]
+    avg_watch_time_s = round(sum(watch_vals) / len(watch_vals), 2) if watch_vals else 0.0
+    like_rate_pct = round((total_likes / total_reach) * 100.0, 2) if total_reach > 0 else 0.0
     share_rate_pct = round((total_shares / total_reach) * 100.0, 2) if total_reach > 0 else 0.0
+    brain = diagnose_growth(avg_watch_time_s, like_rate_pct, share_rate_pct, total_shares, total_views)
 
     best_reel = None
     top_hooks: list[str] = []
@@ -190,6 +250,7 @@ def collect_page_growth(
         "views": total_views,
         "reach": total_reach,
         "avg_replay_x": avg_replay_x,
+        "avg_watch_time_s": avg_watch_time_s,
         "saves": total_saves,
         "shares": total_shares,
         "queue_remaining": queue_remaining,
@@ -220,7 +281,10 @@ def collect_page_growth(
         "saves": total_saves,
         "shares": total_shares,
         "avg_replay_x": avg_replay_x,
+        "avg_watch_time_s": avg_watch_time_s,
+        "like_rate_pct": like_rate_pct,
         "share_rate_pct": share_rate_pct,
+        "growth_brain": brain,
         "best_reel": best_reel,
         "top_hooks": top_hooks,
         "recent_reels": [
@@ -230,6 +294,7 @@ def collect_page_growth(
                 "views": int(m.get("views") or 0),
                 "reach": int(m.get("reach") or 0),
                 "replay_x": float(m.get("replay_x") or 0.0),
+                "avg_watch_time_s": float(m.get("avg_watch_time_s") or 0.0),
                 "saves": int(m.get("saved") or 0),
                 "shares": int(m.get("shares") or 0),
                 "permalink": str(m.get("permalink") or ""),
@@ -298,12 +363,17 @@ def format_growth_telegram(
         views = int(snap.get("views") or 0)
         reach = int(snap.get("reach") or 0)
         replay = float(snap.get("avg_replay_x") or 0.0)
+        avg_wt = float(snap.get("avg_watch_time_s") or 0.0)
         saves = int(snap.get("saves") or 0)
         shares = int(snap.get("shares") or 0)
+        wt_txt = f" · ⏱ {avg_wt:.1f}s" if avg_wt > 0 else ""
         lines.append(
             f"📊 Last {recent_n} reels: <b>{views:,}</b> views · {reach:,} reach · "
-            f"🔁 {replay:.2f}x · 🔖 {saves:,} · ✈️ {shares:,}"
+            f"🔁 {replay:.2f}x{wt_txt} · 🔖 {saves:,} · ✈️ {shares:,}"
         )
+        brain = snap.get("growth_brain") or {}
+        if brain.get("next_action"):
+            lines.append(f"🧠 Auto-Tune: <i>{esc(brain['next_action'])}</i>")
         best = snap.get("best_reel") or {}
         if best.get("hook"):
             lines.append(f"🏆 Top hook: <i>{esc(best['hook'])}</i> ({int(best.get('views') or 0):,} views)")

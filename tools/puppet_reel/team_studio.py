@@ -240,6 +240,17 @@ def cmd_write_script(args) -> int:
     p2 = (growth.get("pages") or {}).get(memory.get("page_key", "page2")) or {}
     top_hooks = (p2.get("top_hooks") or [])[:3]
     produced_hooks = [p.get("hook", "") for p in (memory.get("produced") or [])[-3:] if p.get("hook")]
+    brain = p2.get("growth_brain") or {}
+    w_min = int(brain.get("target_words_min") or 70)
+    w_max = int(brain.get("target_words_max") or 86)
+    dur_lbl = str(brain.get("target_duration_s") or "23-28s")
+    live_avg_wt = float(p2.get("avg_watch_time_s") or 0.0)
+    live_shares = int(p2.get("shares") or 0)
+    brain_note = (
+        f"LIVE GROWTH BRAIN DIRECTIVE (avg_watch={live_avg_wt:.1f}s, shares={live_shares}): "
+        f"Bottleneck = {brain.get('bottleneck', 'tighten retention')}. "
+        f"Target strictly {w_min}-{w_max} words ({dur_lbl}) so viewers reach 75%+ watch completion!\n"
+    )
 
     hero = args.hero.strip()
     min_score = int(getattr(args, "min_score", 90))
@@ -307,24 +318,24 @@ def cmd_write_script(args) -> int:
         writer_prompt = (
             "You are Agent 2 (Viral Hinglish Cricket Scriptwriter) for @jersey_unfolded.\n"
             f"Write ONE explosive, emotionally gripping 2D paper-cutout puppet theater Reel script about: {hero}\n"
+            + brain_note
             + (f"Core struggle / hook seed: {angle}\n" if angle else "")
             + (f"Proven channel hooks (match their violent-contrast punch, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
             + revision_block
             + f"\nSTRICT 1-MILLION-VIEW BLUEPRINT (must pass Retention Critic >= {min_score}/100):\n"
-            "1. WORD COUNT: strictly 106 to 124 words (razor-tight 37–42 seconds in Charon voice for >1.35x replay ratio!).\n"
-            "2. BEAT 1 (0–2.2s VIOLENT CONTRAST HOOK): Never open with calm scenery! Open with an impossible, shocking real truth "
-            "like 'Jis ladke ke Papa raat teen baje guzar gaye, woh subah nau baje batting karne utar gaya!' "
-            f"STRICT MYSTERY: NEVER mention '{hero}' or any nickname anywhere in the first 78% of the script!\n"
-            "3. MID-VIDEO GOOSEBUMPS SPIKE (~20s mark): Put the single rawest, most tear-jerking real sacrifice right in the middle "
-            "using crisp staccato sentences with ' — ' and '!'.\n"
-            f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 roaring triumph sentence.\n"
-            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' directly reusing the exact physical noun/image "
-            "from Beat 1 so the 60ms loop cut snaps seamlessly back into Sentence 1!\n"
+            f"1. WORD COUNT: strictly {w_min} to {w_max} words (razor-tight {dur_lbl} in Charon voice with rapid 1.8s cuts for >80% watch completion!).\n"
+            "2. BEAT 1 (0–2.0s ANTI-CLICHÉ UNSOLVED MYSTERY HOOK): NEVER open with an instantly guessable Wikipedia cliché "
+            "(like 'railway TTE + 2011 six' or '5 sixes in an over' that lets fans guess the player at Second 2 and swipe!). "
+            "Instead open with a SHOCKING, LESSER-KNOWN raw human dilemma or hidden moment that forces viewers to stay until Second 20 to discover WHO it is! "
+            f"STRICT MYSTERY: NEVER mention '{hero}' or any obvious nickname/jersey-number anywhere in the first 78% of the script!\n"
+            "3. MID-VIDEO GOOSEBUMPS SPIKE (~12-15s mark): Drop the rawest family sacrifice or rock-bottom moment in crisp staccato sentences with ' — ' and '!'.\n"
+            f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 roaring stadium triumph punch.\n"
+            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' reusing the exact physical object/number from Beat 1 so the 60ms loop snaps seamlessly back into Sentence 1!\n"
             "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
-            "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish engineered for DM SHARES + COMMENTS:\n"
+            "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish engineered for DM SHARES + 1-WORD COMMENTS:\n"
             "   - Line 1 (<=100 chars, ZERO player-name spoiler): scroll-stopping curiosity hook (max 1 emoji)\n"
-            "   - Line 2 (ZERO player-name spoiler): short searchable Reels SEO sentence\n"
-            "   - Line 3: High-velocity IDENTITY DM-SHARE + CLUE trigger: 'Kis clue pe naam pakda? Comment karo aur apne sabse bade cricket dost ko bhejo! 🏏'\n"
+            "   - Line 2 (ZERO player-name spoiler): short searchable Indian cricket Reels SEO sentence\n"
+            "   - Line 3: High-velocity 1-WORD DEBATE + DM-SHARE CTA (e.g. 'Sach batao — kya aap aisi halat mein haar maante? YES ya NO comment karo aur apne best cricket dost ko bhejo! 🏏')\n"
             "   - Blank line + exactly 14 tiered Indian cricket hashtags (no spam like #f4f/#l4l)."
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
@@ -335,15 +346,15 @@ def cmd_write_script(args) -> int:
         critic_prompt = (
             "You are Agent 3 (Ruthless Viral Retention Critic) for @jersey_unfolded.\n"
             f"Score this script about {hero} strictly out of 100 across 5 rubrics (0-20 each):\n"
-            "1. hook_score (0-20): Violent-contrast scroll-stop shock in Sentence 1 (not slow scenery)?\n"
+            "1. hook_score (0-20): Violent-contrast UNSOLVED MYSTERY in Sentence 1? Penalize <=12 if fans can trivially guess the player at Second 2 from an overused cliché!\n"
             f"2. reveal_score (0-20): Actual first name appearance is at {int(reveal_pct * 100)}% of words "
-            f"({'EARLY LEAK — penalize <=10!' if leaked else 'great timing >=70%!'}). Crisp 'Naam — ...!' reveal?\n"
-            f"3. pacing_score (0-20): Actual word count is {wc} words (ideal 115-136). Crisp staccato sentences with '—' and '!'?\n"
-            "4. emotion_score (0-20): Specific real struggle, family sacrifice, rock-bottom pain, and electric stadium climax?\n"
-            "5. callback_score (0-20): Closing 'Kehte hain...' proverb directly echoes the exact physical noun/image of Sentence 1?\n"
+            f"({'EARLY LEAK — penalize <=10!' if leaked else 'great timing >=75%!'}). Crisp 'Naam — ...!' reveal?\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT ideal {w_min}-{w_max} words for {dur_lbl} high retention!). Penalize <=12 if > {w_max + 10} words!\n"
+            "4. emotion_score (0-20): Specific lesser-known real struggle, goosebumps climax, and 1-word YES/NO debate comment trigger in caption?\n"
+            "5. callback_score (0-20): Closing 'Kehte hain...' proverb directly echoes the exact physical image/number of Sentence 1 for seamless looping?\n"
             "Compute total_score = exact sum of the 5 scores.\n"
-            "Also write `suggested_hook` (a 19-20/20 Roman Hinglish opening sentence) and `suggested_closing` "
-            "(a 19-20/20 Roman Hinglish 'Kehte hain...' callback sentence echoing Sentence 1) so the writer can hit >=92/100 next round!\n\n"
+            "Also write `suggested_hook` (19-20/20 Roman Hinglish anti-cliché mystery opening) and `suggested_closing` "
+            "(19-20/20 'Kehte hain...' callback echoing Sentence 1) so the writer hits >=92/100 next round!\n\n"
             f"SCRIPT:\n{draft['script']}\n\nCAPTION:\n{draft['caption']}"
         )
         crit = _gemini_json(api_key, critic_prompt, critic_schema)
@@ -365,7 +376,7 @@ def cmd_write_script(args) -> int:
         if score > best_score:
             best_score = score
             best_draft = {**draft, "critic": crit, "round": rnd}
-        if score >= min_score and not leaked and 100 <= wc <= 132:
+        if score >= min_score and not leaked and (w_min - 6) <= wc <= (w_max + 8):
             break
 
     out_dir = Path(args.out).resolve()
@@ -428,8 +439,8 @@ def cmd_qa_and_record(args) -> int:
         errs.append(f"unexpected video codec {meta['vcodec']}")
     if meta["acodec"] != "aac":
         errs.append(f"unexpected audio codec {meta['acodec']}")
-    if not (34.0 <= meta["duration_s"] <= 58.0):
-        errs.append(f"duration {meta['duration_s']}s out of 34-58s range")
+    if not (20.0 <= meta["duration_s"] <= 58.0):
+        errs.append(f"duration {meta['duration_s']}s out of 20-58s range")
     if meta["size_bytes"] < 500_000:
         errs.append(f"file too small ({meta['size_bytes']} bytes)")
     if errs:

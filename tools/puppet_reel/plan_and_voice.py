@@ -402,14 +402,15 @@ def main(argv=None) -> int:
     all_clips = [c for sub in split_acts for c in sub]
     sr = all_clips[0][1]
 
-    est_pauses = sum(0.06 if i == len(scenes) - 1 else (0.24 if scenes[i].get("dramatic_pause") else 0.15) for i in range(len(scenes)))
+    est_pauses = sum(0.06 if i == len(scenes) - 1 else (0.18 if scenes[i].get("dramatic_pause") else 0.11) for i in range(len(scenes)))
     raw_speech_s = sum(len(c[0]) / float(sr) for c in all_clips)
     est_total = raw_speech_s + est_pauses
-    tempo = 1.0
-    if est_total > 44.5:
-        tempo = min(1.10, raw_speech_s / max(10.0, 42.5 - est_pauses))
-    elif est_total < 34.5 and len(scenes) >= 15:
-        tempo = max(0.94, raw_speech_s / max(10.0, 36.5 - est_pauses))
+    # Keep Reels crisp & snappy (target 24-34s for maximum Watch-Time % completion — NEVER stretch short scripts!)
+    tempo = 1.05
+    if est_total > 34.0:
+        tempo = min(1.16, raw_speech_s / max(10.0, 31.5 - est_pauses))
+    elif est_total < 20.0:
+        tempo = 1.0
 
     full_pieces = []
     timeline = []
@@ -425,7 +426,7 @@ def main(argv=None) -> int:
             ti.unlink(missing_ok=True); to.unlink(missing_ok=True)
 
         # 60ms invisible loop tail on final beat so Instagram snaps straight back into Beat 1!
-        pad_s = 0.06 if idx == len(scenes) - 1 else (0.24 if sc.get("dramatic_pause") else 0.15)
+        pad_s = 0.06 if idx == len(scenes) - 1 else (0.18 if sc.get("dramatic_pause") else 0.11)
         if idx == len(scenes) - 1:
             sc = {**sc, "top_strip": "CRICKET DOST KO BHEJO \u2014 SHARE KARO"}
         block = np.concatenate([seg, np.zeros(int(sr * pad_s), dtype=np.int16)])

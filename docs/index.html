@@ -1246,7 +1246,7 @@ function renderJerseyGrowth() {
       <div class="kpi" style="background:#0c1322">
         <div class="lbl">Recent Performance</div>
         <div class="val" style="font-size:18px">${Number(g.views || 0).toLocaleString()} views</div>
-        <div class="sub">🔁 ${Number(g.avg_replay_x || 0).toFixed(2)}x · 🔖 ${Number(g.saves || 0)} · ✈️ ${Number(g.shares || 0)}</div>
+        <div class="sub">⏱ ${Number(g.avg_watch_time_s || 0).toFixed(1)}s watch · ❤️ ${Number(g.like_rate_pct || 0).toFixed(1)}% · ✈️ ${Number(g.shares || 0)} shares</div>
       </div>
       <div class="kpi" style="background:#0c1322">
         <div class="lbl">Drive Queue Runway</div>
@@ -1254,6 +1254,7 @@ function renderJerseyGrowth() {
         <div class="sub">~${Number(g.runway_days || 0).toFixed(1)} days buffered</div>
       </div>
     </div>
+    ${g.growth_brain?.next_action ? `<div class="muted" style="margin-bottom:4px">🧠 <b>Growth Brain:</b> ${esc(g.growth_brain.next_action)} <span style="opacity:.7">(${esc(g.growth_brain.bottleneck || "")})</span></div>` : ""}
     ${best.hook ? `<div class="muted">🏆 <b>Top Hook:</b> ${esc(best.hook)} (${Number(best.views || 0).toLocaleString()} views)</div>` : `<div class="muted">Updated ${fmtIST(g.updated_at)} · @${esc(g.username || "jersey_unfolded")}</div>`}
   `;
 }

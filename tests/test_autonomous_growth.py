@@ -391,3 +391,44 @@ def test_auto_first_comment_and_story_teaser_boosters(tmp_path, monkeypatch):
     assert ig.comments == [("mid_99", "75% se pehle naam guess kiya? 👇")]
     assert "First comment posted" in tg.sent[0]["text"]
     assert "12s Story teaser live" in tg.sent[0]["text"]
+
+
+def test_self_improving_growth_brain_and_bgm(tmp_path):
+    import wave
+    import numpy as np
+    from src.growth import diagnose_growth, format_growth_telegram
+    from tools.puppet_reel.slice_render_send import synthesize_emotional_bgm
+
+    brain = diagnose_growth(avg_watch_time_s=11.9, like_rate_pct=3.9, share_rate_pct=0.0, total_shares=0, total_views=2344)
+    assert brain["status"] == "optimizing"
+    assert brain["art_validated"] is True
+    assert brain["target_words_max"] <= 88
+    assert brain["anti_cliche_mystery"] is True and brain["bgm_enabled"] is True
+
+    snap = {
+        "username": "jersey_unfolded",
+        "followers_count": 5,
+        "followers_delta": 0,
+        "posts_today": 1,
+        "daily_quota": 2,
+        "media_count": 2,
+        "recent_reels_count": 2,
+        "views": 2344,
+        "reach": 2027,
+        "avg_replay_x": 1.16,
+        "avg_watch_time_s": 11.9,
+        "saves": 3,
+        "shares": 0,
+        "queue_remaining": 4,
+        "runway_days": 2.0,
+        "growth_brain": brain,
+    }
+    msg = format_growth_telegram("Jersey Unfolded", "04_Virat.mp4", "", snap)
+    assert "11.9s" in msg and "Auto-Tune:" in msg
+
+    bgm = tmp_path / "bgm.wav"
+    synthesize_emotional_bgm(5.0, bgm, transition_times=[1.5, 3.2], sr=22050)
+    with wave.open(str(bgm), "rb") as wf:
+        assert wf.getnchannels() == 2
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+    assert len(pcm) > 44100 and int(np.max(np.abs(pcm))) > 5000

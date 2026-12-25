@@ -177,23 +177,35 @@ class InstagramClient:
         }
 
     def own_reel_insights(self, limit: int = 10) -> list[dict]:
-        """Fetch our own published Reels with real Instagram Views, Reach, Saves, Shares & Replay ratio."""
+        """Fetch our own published Reels with Views, Reach, Saves, Shares, Replay ratio & Avg Watch Time."""
         d = self._req("GET", f"{self.ig_id}/media",
                       fields="id,caption,like_count,comments_count,permalink,timestamp,media_product_type,media_type",
                       limit=limit)
         out: list[dict] = []
         for m in d.get("data") or []:
             item = dict(m)
+            ins = None
             try:
-                ins = self._req("GET", f"{m['id']}/insights", metric="views,reach,saved,shares")
+                ins = self._req(
+                    "GET", f"{m['id']}/insights",
+                    metric="views,reach,saved,shares,ig_reels_avg_watch_time,ig_reels_video_view_total_time",
+                )
+            except Exception:  # noqa: BLE001
+                try:
+                    ins = self._req("GET", f"{m['id']}/insights", metric="views,reach,saved,shares")
+                except Exception:  # noqa: BLE001
+                    ins = None
+            if ins:
                 for metric in ins.get("data") or []:
                     vals = metric.get("values") or [{}]
                     item[metric.get("name", "")] = int(vals[0].get("value") or 0)
-            except Exception:  # noqa: BLE001
-                pass
             views = int(item.get("views") or 0)
             reach = int(item.get("reach") or 0)
             item["replay_x"] = round(views / reach, 2) if views and reach else 0.0
+            avg_ms = int(item.get("ig_reels_avg_watch_time") or 0)
+            tot_ms = int(item.get("ig_reels_video_view_total_time") or 0)
+            item["avg_watch_time_s"] = round(avg_ms / 1000.0, 2) if avg_ms > 0 else 0.0
+            item["total_watch_time_s"] = round(tot_ms / 1000.0, 1) if tot_ms > 0 else 0.0
             out.append(item)
         return out
 

@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-25T07:32:30+00:00",
+  "updated_at": "2026-12-25T13:55:13+00:00",
   "pages": {
     "page2": {
-      "updated_at": "2026-12-25T07:32:30+00:00",
+      "updated_at": "2026-12-25T13:55:13+00:00",
       "page_name": "Jersey Unfolded",
       "username": "jersey_unfolded",
       "followers_count": 5,
@@ -12,8 +12,8 @@
       "followers_delta_today": 0,
       "posts_today": 1,
       "daily_quota": 2,
-      "queue_remaining": 2,
-      "runway_days": 1.0,
+      "queue_remaining": 4,
+      "runway_days": 2.0,
       "milestone": {
         "target": 100,
         "target_label": "100",
@@ -22,19 +22,33 @@
         "stage": "🌱 Warm-Up"
       },
       "recent_reels_count": 2,
-      "views": 1197,
-      "reach": 1031,
-      "likes": 40,
-      "comments": 1,
-      "saves": 1,
+      "views": 2354,
+      "reach": 2037,
+      "likes": 80,
+      "comments": 2,
+      "saves": 3,
       "shares": 0,
-      "avg_replay_x": 1.16,
+      "avg_replay_x": 1.15,
+      "avg_watch_time_s": 11.86,
+      "like_rate_pct": 3.93,
       "share_rate_pct": 0.0,
+      "growth_brain": {
+        "status": "optimizing",
+        "art_validated": true,
+        "bottleneck": "Avg watch 11.9s + 0 shares",
+        "next_action": "Tighten to 24-28s + Anti-cliché mystery hook + Emotional BGM + 1-word debate CTA",
+        "target_words_min": 70,
+        "target_words_max": 86,
+        "target_duration_s": "23-28s",
+        "anti_cliche_mystery": true,
+        "bgm_enabled": true,
+        "comment_cta_mode": "1-word YES/NO debate"
+      },
       "best_reel": {
         "id": "18007704920805667",
         "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-        "views": 1197,
-        "reach": 1031,
+        "views": 1203,
+        "reach": 1036,
         "replay_x": 1.16,
         "shares": 0,
         "saves": 1,
@@ -48,9 +62,10 @@
         {
           "id": "18007704920805667",
           "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-          "views": 1197,
-          "reach": 1031,
+          "views": 1203,
+          "reach": 1036,
           "replay_x": 1.16,
+          "avg_watch_time_s": 13.8,
           "saves": 1,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/"
@@ -58,10 +73,11 @@
         {
           "id": "18080278979782637",
           "hook": "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏",
-          "views": 0,
-          "reach": 0,
-          "replay_x": 0.0,
-          "saves": 0,
+          "views": 1151,
+          "reach": 1001,
+          "replay_x": 1.15,
+          "avg_watch_time_s": 9.91,
+          "saves": 2,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhXPveBArxf/"
         }
@@ -114,6 +130,19 @@
           "saves": 1,
           "shares": 0,
           "queue_remaining": 2
+        },
+        {
+          "ts": "2026-12-25T13:55:13+00:00",
+          "day": "2026-12-25",
+          "followers": 5,
+          "media_count": 2,
+          "views": 2354,
+          "reach": 2037,
+          "avg_replay_x": 1.15,
+          "avg_watch_time_s": 11.86,
+          "saves": 3,
+          "shares": 0,
+          "queue_remaining": 4
         }
       ]
     }
