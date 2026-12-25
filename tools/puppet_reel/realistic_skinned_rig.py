@@ -845,7 +845,7 @@ def _pose_for_scene(scene_idx: int, t: float, dur: float) -> tuple[str, str, dic
             "kotla_day", "young",
             {
                 "x": W * 0.50, "y": H * 0.86, "scale": 1.05,
-                "abs_shL": 100.0 - 210.0 * lift, "elL": 10.0, "prop": "bat_L", "bat_angle": 16.0 - 155.0 * lift,
+                "abs_shL": 102.0 + 133.0 * lift, "elL": 10.0, "prop": "bat_L", "bat_angle": 16.0 - 155.0 * lift,
                 "abs_shR": 76.0, "elR": 10.0,
             },
             "",
@@ -896,7 +896,7 @@ def _pose_for_scene(scene_idx: int, t: float, dur: float) -> tuple[str, str, dic
             {
                 "x": W * 0.50, "y": H * 0.86, "scale": 1.08,
                 "tears": 0.45, "roar": 0.25,
-                "abs_shL": 100.0 - 205.0 * sw, "elL": 12.0, "prop": "bat_L", "bat_angle": 15.0 - 150.0 * sw,
+                "abs_shL": 102.0 + 133.0 * sw, "elL": 12.0, "prop": "bat_L", "bat_angle": 15.0 - 150.0 * sw,
                 "abs_shR": 76.0 - 92.0 * sw, "elR": -18.0 * sw,
             },
             "PAPA KA SAPNA", {},
@@ -929,8 +929,8 @@ def _pose_for_scene(scene_idx: int, t: float, dur: float) -> tuple[str, str, dic
             {
                 "x": W * 0.50, "y": H * 0.86, "scale": 1.07,
                 "tears": 0.4, "roar": 0.4,
-                "abs_shL": 100.0 - 210.0 * lift, "elL": 10.0, "prop": "bat_L", "bat_angle": 16.0 - 162.0 * lift,
-                "abs_shR": 76.0 - 146.0 * lift, "elR": -10.0,
+                "abs_shL": 102.0 + 133.0 * lift, "elL": 10.0, "prop": "bat_L", "bat_angle": 16.0 - 162.0 * lift,
+                "abs_shR": 76.0 - 134.0 * lift, "elR": -10.0,
             },
             "",
             {"scoreboard": (f"{runs}", "RUNS • SAVED DELHI", "HEROIC INNINGS" if runs >= 90 else "", (102, 245, 140))},
@@ -971,7 +971,7 @@ def _pose_for_scene(scene_idx: int, t: float, dur: float) -> tuple[str, str, dic
             {
                 "x": W * 0.50, "y": H * 0.87, "scale": 1.07,
                 "head_tilt": -5.0 * sky,
-                "abs_shL": 102.0 - 226.0 * sky, "elL": 6.0 * sky,
+                "abs_shL": 102.0 + 132.0 * sky, "elL": 6.0 * sky,
                 "abs_shR": 78.0 - 134.0 * sky, "elR": -6.0 * sky,
             },
             "",
@@ -998,7 +998,7 @@ def _pose_for_scene(scene_idx: int, t: float, dur: float) -> tuple[str, str, dic
         {
             "x": W * 0.44, "y": H * 0.88, "scale": 1.05,
             "roar": 0.35,
-            "abs_shL": 98.0 - 216.0 * lift_e, "elL": -18.0 + 26.0 * lift_e,
+            "abs_shL": 98.0 + 144.0 * lift_e, "elL": -18.0 + 26.0 * lift_e,
             "abs_shR": 82.0 - 144.0 * lift_e, "elR": 18.0 - 26.0 * lift_e,
             "prop": "trophy",
         },
