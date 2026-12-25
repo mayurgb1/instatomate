@@ -98,6 +98,14 @@ class _FakeIG:
     def own_reel_insights(self, limit=10):
         return list(self.reels)
 
+    def post_comment(self, media_id, message):
+        self.comments = getattr(self, "comments", [])
+        self.comments.append((media_id, message))
+        return "cmt_1"
+
+    def create_resumable_story_container(self):
+        return "story_cid_1", "https://upload.example/story_1"
+
 
 def _valid_info():
     return VideoInfo(
@@ -339,3 +347,47 @@ def test_script_delayed_reveal_leak_detector():
     delayed = ("Ek ladka station pe ticket check karta tha " * 10) + "Naam MS Dhoni aur itihaas badal gaya!"
     leaked2, pct2 = _check_name_leak(delayed, "MS Dhoni")
     assert leaked2 is False and pct2 >= 0.75
+
+
+def test_auto_first_comment_and_story_teaser_boosters(tmp_path, monkeypatch):
+    import src.poll_job as pj
+
+    orig_ctx = pj.Context
+    monkeypatch.setattr(pj, "Context", lambda **kw: orig_ctx(probe=lambda p: _valid_info(), **kw))
+    monkeypatch.setattr(pj.time, "sleep", lambda s: None)
+    monkeypatch.setattr(
+        pj.video, "make_story_teaser",
+        lambda src, dst, max_seconds=12.0: open(dst, "wb").write(b"fake-story-12s"),
+    )
+
+    p2 = PageConfig(
+        "page2", "Jersey Unfolded", ["13:00", "21:00"],
+        ig_id="ig2", token="tok2", folder_id="f2",
+        enabled=True, daily_post_quota=2, auto_publish=True,
+        auto_story=True, auto_first_comment=True,
+        first_comment_template="75% se pehle naam guess kiya? 👇",
+    )
+    cfg = Config(
+        pages={"page2": p2},
+        telegram_user_id=1,
+        state_file=str(tmp_path / "state.json"),
+        growth_file=str(tmp_path / "growth.json"),
+        posted_log=str(tmp_path / "posted.txt"),
+        preconvert_ready=0,
+        video={"max_size_mb": 300, "min_duration_s": 3, "max_duration_s": 900,
+               "allowed_codecs": ["h264", "hevc"], "allowed_formats": ["mp4", "mov"],
+               "aspect_ratio": 0.5625, "aspect_tolerance": 0.03, "max_width": 1920,
+               "max_caption_chars": 2200, "max_hashtags": 30},
+    )
+    drive = _FakeDrive([{"id": "v3", "name": "03_Dhoni.mp4", "size": "8000000"}])
+    ig = _FakeIG(followers=15, media_count=2)
+    tg = _FakeTG()
+    state = State()
+
+    ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 25, 13, 0, tzinfo=IST), ig_factory=lambda p: ig)
+    assert ok is True
+    # Both Reel ("cid_1") AND 12s Story Teaser ("story_cid_1") published!
+    assert ig.published == ["cid_1", "story_cid_1"]
+    assert ig.comments == [("mid_99", "75% se pehle naam guess kiya? 👇")]
+    assert "First comment posted" in tg.sent[0]["text"]
+    assert "12s Story teaser live" in tg.sent[0]["text"]

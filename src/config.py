@@ -36,6 +36,9 @@ class PageConfig:
     use_trends: bool = False
     voice: str = "Charon"
     auto_publish: bool = False
+    auto_story: bool = False
+    auto_first_comment: bool = False
+    first_comment_template: str = ""
 
     def require(self, *attrs: str) -> None:
         missing = [getattr(self, f"{a}_env") or a for a in attrs if not getattr(self, a)]
@@ -140,6 +143,9 @@ def load_config(path: str = "config.yaml", env: Mapping[str, str] | None = None)
             use_trends=bool(p["use_trends"]) if "use_trends" in p else (key == trends_page),
             voice=str(p.get("voice", "Charon")).strip() or "Charon",
             auto_publish=bool(p.get("auto_publish", False)),
+            auto_story=bool(p.get("auto_story", False)),
+            auto_first_comment=bool(p.get("auto_first_comment", False)),
+            first_comment_template=str(p.get("first_comment_template", "")).strip(),
         )
         pc.ig_id = env.get(pc.ig_id_env, "").strip() or str(secret_entry.get("ig_id", "")).strip()
         pc.token = env.get(pc.token_env, "").strip() or str(secret_entry.get("token", "")).strip()

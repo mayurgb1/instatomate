@@ -107,3 +107,51 @@ def validate_caption(caption: str, rules: dict) -> list[str]:
     if tags > rules.get("max_hashtags", 30):
         errs.append(f"caption has {tags} hashtags (max {rules.get('max_hashtags', 30)})")
     return errs
+
+
+def make_story_teaser(src: str, dst: str, max_seconds: float = 12.0) -> None:
+    """Cut a 12-second cliffhanger Story teaser with a clean 'NEW REEL ON PROFILE' CTA pill."""
+    import tempfile
+    from pathlib import Path
+
+    overlay_png = ""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        font_path = Path(__file__).resolve().parents[1] / "tools" / "puppet_reel" / "BebasNeue.ttf"
+        f_big = ImageFont.truetype(str(font_path), 60) if font_path.exists() else ImageFont.load_default()
+        # Clean pill near top safe zone (y=130..230) so it never clashes with top_strip (y=412) or karaoke (y=1440)
+        bx0, by0, bx1, by1 = 150, 128, 930, 226
+        d.rounded_rectangle([bx0 + 4, by0 + 6, bx1 + 4, by1 + 6], radius=24, fill=(0, 0, 0, 130))
+        d.rounded_rectangle([bx0, by0, bx1, by1], radius=24, fill=(246, 198, 60, 248), outline=(27, 38, 70, 255), width=5)
+        d.text(((bx0 + bx1) / 2, (by0 + by1) / 2 + 2), "NEW REEL LIVE — POORI KAHANI PROFILE MEIN!", font=f_big, fill=(27, 38, 70, 255), anchor="mm")
+        fd, overlay_png = tempfile.mkstemp(prefix="story_ov_", suffix=".png")
+        os.close(fd)
+        ov.save(overlay_png)
+    except Exception:  # noqa: BLE001
+        overlay_png = ""
+
+    try:
+        if overlay_png and os.path.exists(overlay_png):
+            cmd = [
+                "ffmpeg", "-y", "-v", "error", "-t", f"{max_seconds:.1f}", "-i", src, "-i", overlay_png,
+                "-filter_complex", "[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30[base];[base][1:v]overlay=0:0",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-profile:v", "high", "-level", "4.0",
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                "-movflags", "+faststart", dst,
+            ]
+        else:
+            cmd = [
+                "ffmpeg", "-y", "-v", "error", "-t", f"{max_seconds:.1f}", "-i", src,
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-profile:v", "high", "-level", "4.0",
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                "-movflags", "+faststart", dst,
+            ]
+        subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300)
+    finally:
+        if overlay_png and os.path.exists(overlay_png):
+            try:
+                os.remove(overlay_png)
+            except OSError:
+                pass

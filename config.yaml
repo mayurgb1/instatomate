@@ -46,6 +46,9 @@ pages:
   page2:
     enabled: true
     auto_publish: true
+    auto_story: true
+    auto_first_comment: true
+    first_comment_template: "75% se pehle naam guess kar liya tha kya? 👇 Agli kahani kis cricketer ki banayein?"
     name: "Jersey Unfolded"
     ig_id_env: IG_PAGE2_ID
     token_env: IG_PAGE2_TOKEN

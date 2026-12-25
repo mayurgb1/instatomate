@@ -83,6 +83,20 @@ class InstagramClient:
                       video_url=video_url, caption=caption, share_to_feed="true")
         return d["id"]
 
+    def create_story_url_container(self, video_url: str) -> str:
+        """Create an async Video Story container from a public video URL."""
+        d = self._req("POST", f"{self.ig_id}/media", media_type="STORIES", video_url=video_url)
+        return d["id"]
+
+    def create_resumable_story_container(self) -> tuple[str, str | None]:
+        d = self._req("POST", f"{self.ig_id}/media", media_type="STORIES", upload_type="resumable")
+        return d["id"], d.get("uri")
+
+    def post_comment(self, media_id: str, message: str) -> str:
+        """Post the first engagement comment on a newly published Reel."""
+        d = self._req("POST", f"{media_id}/comments", message=message)
+        return str(d.get("id", ""))
+
     def create_resumable_container(self, caption: str) -> tuple[str, str | None]:
         d = self._req("POST", f"{self.ig_id}/media", media_type="REELS",
                       upload_type="resumable", caption=caption, share_to_feed="true")

@@ -617,31 +617,82 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
 
             cid = ctx.retry(create_upload_wait, "create/upload reel container")
 
-    # --- Stage 2: Final media_publish (never blindly retry — check status & recent posts!) ---
-    try:
-        media_id = ig.publish(cid)
-    except Exception as exc:  # noqa: BLE001
-        log.warning("media_publish threw (%s) – checking container & recent posts before deciding", exc)
+        # --- Stage 2: Final media_publish (never blindly retry — check status & recent posts!) ---
         try:
-            if ig.container_status(cid).startswith("PUBLISHED"):
-                found = _find_recent_post(ig, caption, ctx.now_fn())
-                return finalize(ctx, page, file_id, item,
-                                found[0] if found else "", permalink=found[1] if found else "",
-                                auto_posted=auto_posted, autonomous=autonomous)
-        except Exception:  # noqa: BLE001
-            pass
-        found = _find_recent_post(ig, caption, ctx.now_fn())
-        if found:
-            return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted, autonomous=autonomous)
-        raise UncertainPublishError(f"media_publish failed/timed out for container {cid}: {exc}") from exc
+            media_id = ig.publish(cid)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("media_publish threw (%s) – checking container & recent posts before deciding", exc)
+            try:
+                if ig.container_status(cid).startswith("PUBLISHED"):
+                    found = _find_recent_post(ig, caption, ctx.now_fn())
+                    return finalize(ctx, page, file_id, item,
+                                    found[0] if found else "", permalink=found[1] if found else "",
+                                    auto_posted=auto_posted, autonomous=autonomous)
+            except Exception:  # noqa: BLE001
+                pass
+            found = _find_recent_post(ig, caption, ctx.now_fn())
+            if found:
+                return finalize(ctx, page, file_id, item, found[0], permalink=found[1], auto_posted=auto_posted, autonomous=autonomous)
+            raise UncertainPublishError(f"media_publish failed/timed out for container {cid}: {exc}") from exc
 
-    ctx.state.mark(file_id, PUBLISHING, media_id=media_id)
-    ctx.save()
-    return finalize(ctx, page, file_id, item, media_id, auto_posted=auto_posted, autonomous=autonomous)
+        ctx.state.mark(file_id, PUBLISHING, media_id=media_id)
+        ctx.save()
+
+        # --- Stage 2b: Optional Viral Boosters (First Comment + 12s Story Teaser — strictly best-effort!) ---
+        boosters = _run_post_publish_boosters(ctx, page, ig, media_id, path, tmp, stager)
+
+    return finalize(ctx, page, file_id, item, media_id, auto_posted=auto_posted,
+                    autonomous=autonomous, booster_note=boosters)
+
+
+def _run_post_publish_boosters(ctx: Context, page: PageConfig, ig, media_id: str | None,
+                               video_path: str, tmp_dir: str, stager) -> str:
+    """Best-effort auto first comment + 12s cliffhanger Story teaser. Never raises."""
+    done_notes: list[str] = []
+
+    if page.auto_first_comment and media_id and hasattr(ig, "post_comment"):
+        msg = (page.first_comment_template
+               or "75% se pehle naam guess kar liya tha kya? 👇 Agli kahani kis cricketer ki banayein?")
+        try:
+            cid_c = ig.post_comment(media_id, msg)
+            done_notes.append("💬 First comment posted")
+            log.info("[%s] posted first comment %s on media %s", page.key, cid_c, media_id)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[%s] auto_first_comment failed (non-fatal): %s", page.key, exc)
+
+    if page.auto_story and video_path and os.path.exists(video_path):
+        try:
+            story_path = os.path.join(tmp_dir, "story_teaser.mp4")
+            video.make_story_teaser(video_path, story_path, max_seconds=12.0)
+            story_cid = None
+            if stager is not None and hasattr(ig, "create_story_url_container"):
+                try:
+                    with stager(story_path) as s_url:
+                        story_cid = ig.create_story_url_container(s_url)
+                        ig.wait_until_finished(story_cid, ctx.cfg.publish_poll_interval,
+                                               min(ctx.cfg.publish_timeout, 240), sleep=ctx.sleep)
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("[%s] story url staging failed (%s) – falling back to resumable", page.key, exc)
+                    story_cid = None
+            if story_cid is None and hasattr(ig, "create_resumable_story_container"):
+                story_cid, s_uri = ig.create_resumable_story_container()
+                ctx.sleep(3)
+                ig.upload(story_cid, story_path, s_uri)
+                ig.wait_until_finished(story_cid, ctx.cfg.publish_poll_interval,
+                                       min(ctx.cfg.publish_timeout, 240), sleep=ctx.sleep)
+            if story_cid:
+                s_mid = ig.publish(story_cid)
+                done_notes.append("📖 12s Story teaser live")
+                log.info("[%s] published 12s Story teaser media_id=%s", page.key, s_mid)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[%s] auto_story failed (non-fatal): %s", page.key, exc)
+
+    return " · ".join(done_notes)
 
 
 def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id: str | None,
-             permalink: str = "", auto_posted: bool = False, autonomous: bool = False) -> str:
+             permalink: str = "", auto_posted: bool = False, autonomous: bool = False,
+             booster_note: str = "") -> str:
     """Telegram-first finalization: notify immediately, THEN clean up Drive & pre-convert upcoming reels."""
     now = ctx.now_fn()
     link = permalink
@@ -678,6 +729,8 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
         except Exception as exc:  # noqa: BLE001
             log.warning("[%s] growth meter failed (non-fatal): %s", page.key, exc)
             msg = f"✅ <b>Posted on {esc(page.name)}</b>\n🎬 <code>{esc(item['name'])}</code>" + (f"\n🔗 {esc(link)}" if link else "")
+        if booster_note:
+            msg += f"\n🚀 {esc(booster_note)}"
         ctx.notify(msg)
     elif auto_posted:
         ctx.edit(item, f"🤖 <b>{esc(page.name)}</b>: auto-posted {esc(item['name'])} (no reply in {ctx.cfg.approval_timeout_minutes}m)")

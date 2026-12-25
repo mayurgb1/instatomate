@@ -66,7 +66,7 @@ trends:
     assert cfg.quota_for("page3") == 5  # falls back to global default
 
 
-def test_caption_and_trend_isolation_for_non_trend_page(monkeypatch):
+def test_caption_and_trend_isolation_for_non_trend_page(tmp_path, monkeypatch):
     import src.trends as tr
     monkeypatch.setattr(tr, "load_trends", lambda: {
         "suggested_hashtags": ["pisachini", "stickmanhorror"],
@@ -82,7 +82,7 @@ def test_caption_and_trend_isolation_for_non_trend_page(monkeypatch):
         seed_hashtags=["indiancricket", "teamindia"],
         use_trends=False,
     )
-    cfg = Config(pages={"page1": p1, "page2": p2}, trends={"use_in_captions": True})
+    cfg = Config(pages={"page1": p1, "page2": p2}, trends={"use_in_captions": True}, growth_file=str(tmp_path / "growth.json"))
     assert trend_context(cfg, p1)["trending_hashtags"] == ["pisachini", "stickmanhorror"]
     assert trend_context(cfg, p2) == {}
 
