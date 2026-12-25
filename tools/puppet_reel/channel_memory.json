@@ -6,7 +6,7 @@
   "language": "Hinglish",
   "target_queue_buffer": 6,
   "max_reels_per_batch": 2,
-  "next_episode_number": 5,
+  "next_episode_number": 6,
   "produced": [
     {
       "episode": 1,
@@ -53,14 +53,21 @@
       "replay_x": 0.0,
       "shares": 0,
       "saves": 0
+    },
+    {
+      "episode": 5,
+      "hero": "Mohammed Siraj",
+      "filename": "Jersey_Unfolded_05_Mohammed_Siraj.mp4",
+      "hook": "Jis ladke ne apne Papa ke janaze ko chhod kar desh ki jersey chuni, usne Gabba ka battis saal ka ghamand tod diya!",
+      "produced_at": "2026-12-25",
+      "duration_s": 45.22,
+      "views": 0,
+      "replay_x": 0.0,
+      "shares": 0,
+      "saves": 0
     }
   ],
   "backlog": [
-    {
-      "priority": 3,
-      "hero": "Mohammed Siraj",
-      "hook_seed": "Papa auto chalate the, ek din auto chhod ke bete ne kaha — ab India kheloonga!"
-    },
     {
       "priority": 4,
       "hero": "Jasprit Bumrah",
