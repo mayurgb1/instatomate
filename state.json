@@ -18,8 +18,8 @@
       },
       "2026-12-25": {
         "empty_alerted": true,
-        "posts": 3,
-        "prompts": 3
+        "posts": 4,
+        "prompts": 4
       }
     },
     "page2": {
@@ -405,6 +405,23 @@
       "txt_id": null,
       "updated_at": "2026-12-24T06:33:10+00:00"
     },
+    "1SssQ9BKOOLHr6ACUHWvZ1IotqvMn6RhC": {
+      "attempts": 1,
+      "caption": "Her head is on backward, but her eyes are watching your every move... 💀\n\nIndian folklore horror story: A sister-in-law returns with a dark secret and a twisted neck.\n\nShould he tell her the truth or keep his mouth shut to survive? Comment below! 👇\n\n#indianfolklore #horrorstories #pishachini #hindihorror #bhootkikahani #3danimation #scarytwist #darkanimator #urbanlegends #supernatural #reelsindia #hindikahani #trendingreels #viralhorror #mysteryunsolved",
+      "container_id": "18124392752098148",
+      "last_heartbeat": "2026-12-25T14:47:41+00:00",
+      "listen_since": "2026-12-25T14:46:01+00:00",
+      "media_id": "18195846061404437",
+      "message_id": 186,
+      "name": "2026-12-25_0642.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhYB2HGtdd8/",
+      "queued_at": "2026-12-25T14:46:00+00:00",
+      "queued_day": "2026-12-25",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-25T14:49:49+00:00"
+    },
     "1Wmo0N-_n8EwcHkGZhbfnWA-W1HqVgXKm": {
       "attempts": 1,
       "caption": "He’s about to write his wife’s name to save himself... or is he? 💀\n\nThe ultimate test of survival in a haunted mortuary with a supernatural plot twist.\n\nOption A: Save Sunita and die. Option B: Save yourself and live. What’s your move? 👇\n\n#kathalok #hindihorrorstories #pishachini #darkanimator #scarytwist #horrortales #3danimation #survivaltips #mysteryunsolved #supernatural #indianfolklore #viralhorror #reels #explorepage #trendingreels",
@@ -712,7 +729,8 @@
       "2026-12-25 02:00",
       "2026-12-25 12:00",
       "2026-12-25 17:45",
-      "2026-12-25 19:00"
+      "2026-12-25 19:00",
+      "2026-12-25 20:15"
     ],
     "page2": [
       "2026-12-24 20:23",
@@ -721,5 +739,5 @@
       "2026-12-25 13:00"
     ]
   },
-  "telegram_offset": 131109097
+  "telegram_offset": 131109098
 }
