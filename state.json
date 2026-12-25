@@ -18,8 +18,8 @@
       },
       "2026-12-25": {
         "empty_alerted": true,
-        "posts": 0,
-        "prompts": 0
+        "posts": 1,
+        "prompts": 1
       }
     },
     "page2": {
@@ -348,6 +348,23 @@
       "txt_id": null,
       "updated_at": "2026-12-24T06:33:10+00:00"
     },
+    "1Wmo0N-_n8EwcHkGZhbfnWA-W1HqVgXKm": {
+      "attempts": 1,
+      "caption": "He’s about to write his wife’s name to save himself... or is he? 💀\n\nThe ultimate test of survival in a haunted mortuary with a supernatural plot twist.\n\nOption A: Save Sunita and die. Option B: Save yourself and live. What’s your move? 👇\n\n#kathalok #hindihorrorstories #pishachini #darkanimator #scarytwist #horrortales #3danimation #survivaltips #mysteryunsolved #supernatural #indianfolklore #viralhorror #reels #explorepage #trendingreels",
+      "container_id": "18124319366098148",
+      "last_heartbeat": "2026-12-25T06:31:40+00:00",
+      "listen_since": "2026-12-25T06:31:15+00:00",
+      "media_id": "18124520728983354",
+      "message_id": 166,
+      "name": "2026-12-25_0634.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhXJCk4MLdE/",
+      "queued_at": "2026-12-25T06:31:14+00:00",
+      "queued_day": "2026-12-25",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-25T06:33:19+00:00"
+    },
     "1Wq8RihJYQp_bRcsJdCKQOUrvBvjt6W94": {
       "attempts": 1,
       "caption": "Day 2. 12:08 AM. An unknown number says “Turn off your light… they can see you.” 📱\nThen someone knocks — and it sounds just like Mom. 🚪\n\nWhat do you do? A) Trust your mom or B) Trust the stranger 👇 Comment A or B\n\n#stickman #stickmananimation #horrorstory #scarystories #creepy #horrortok #whatwouldyoudo #choosewisely #storytime #animation #reels #reelsinstagram",
@@ -609,7 +626,10 @@
     "1X3oT69Tpwps_3fBWTH8FJobNHmf6M1Nk",
     "11LTIGUejwGbGbbRS99hi-abD76Jb3mwq",
     "1gU5Kd9AFhjEc36OI7BB9lr1fqtjl75BD",
-    "19WsELp9E-Xx6RVQr5hHC-Du6c9iKVgG9"
+    "19WsELp9E-Xx6RVQr5hHC-Du6c9iKVgG9",
+    "17ntm66lli3npqUPumJh6XImud901NT3t",
+    "1489WSG2Wa6ck66wxU0ucMX2mESjleJmS",
+    "1SssQ9BKOOLHr6ACUHWvZ1IotqvMn6RhC"
   ],
   "slots_done": {
     "page1": [
@@ -628,7 +648,8 @@
       "2026-12-24 17:45",
       "2026-12-24 19:00",
       "2026-12-24 20:15",
-      "2026-12-25 02:00"
+      "2026-12-25 02:00",
+      "2026-12-25 12:00"
     ],
     "page2": [
       "2026-12-24 20:23",
@@ -636,5 +657,5 @@
       "2026-12-24 21:00"
     ]
   },
-  "telegram_offset": 131109093
+  "telegram_offset": 131109094
 }
