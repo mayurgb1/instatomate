@@ -30,7 +30,7 @@
       },
       "2026-12-25": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 0
       }
     }
@@ -405,6 +405,22 @@
       "txt_id": null,
       "updated_at": "2026-12-24T06:33:10+00:00"
     },
+    "1SMuc2D4EsSjzCoWwJq19GmpaWayLOJGn": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17932250322220975",
+      "media_id": "18126844249988201",
+      "message_id": null,
+      "name": "Jersey_Unfolded_20_Yashasvi_Jaiswal.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhYGrNUhepm/",
+      "queued_at": "2026-12-25T15:30:40+00:00",
+      "queued_day": "2026-12-25",
+      "status": "posted",
+      "txt_id": "1NKkFn-_5fOqiSsgovPhqKItWHToMGVkf",
+      "updated_at": "2026-12-25T15:32:43+00:00"
+    },
     "1SssQ9BKOOLHr6ACUHWvZ1IotqvMn6RhC": {
       "attempts": 1,
       "caption": "Her head is on backward, but her eyes are watching your every move... 💀\n\nIndian folklore horror story: A sister-in-law returns with a dark secret and a twisted neck.\n\nShould he tell her the truth or keep his mouth shut to survive? Comment below! 👇\n\n#indianfolklore #horrorstories #pishachini #hindihorror #bhootkikahani #3danimation #scarytwist #darkanimator #urbanlegends #supernatural #reelsindia #hindikahani #trendingreels #viralhorror #mysteryunsolved",
@@ -707,7 +723,9 @@
     "1SMuc2D4EsSjzCoWwJq19GmpaWayLOJGn",
     "15B3T_vv-0gHsWjaKgSQHC1Tw5n9SGPK1",
     "1FwljUwoG0DKHctNNN3hyqhozK7pMo4xN",
-    "1OrgOFCI3bqbgrW1-4GkRTAjv9hm0AJIH"
+    "1OrgOFCI3bqbgrW1-4GkRTAjv9hm0AJIH",
+    "1fjYKKigZTTFTNNpn3I3clEkfu83JWk05",
+    "1fzvq8uBYzxynVfAcBJaC2dMfkZDG5xAh"
   ],
   "slots_done": {
     "page1": [
@@ -736,7 +754,8 @@
       "2026-12-24 20:23",
       "2026-12-24 20:25",
       "2026-12-24 21:00",
-      "2026-12-25 13:00"
+      "2026-12-25 13:00",
+      "2026-12-25 21:00"
     ]
   },
   "telegram_offset": 131109098
