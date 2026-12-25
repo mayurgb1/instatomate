@@ -89,10 +89,20 @@ def slice_2x2_grid(grid_path: str, grid_idx: int, panels_dir: str):
     ]
     for q_idx, (x0, y0, x1, y1) in enumerate(quads):
         qw, qh = x1 - x0, y1 - y0
-        ix, iy = int(qw * 0.038), int(qh * 0.032)
+        ix, iy = int(qw * 0.042), int(qh * 0.036)
         sub = im.crop((x0 + ix, y0 + iy, x1 - ix, y1 - iy))
-        panel = cover(sub, W, H).filter(ImageFilter.UnsharpMask(radius=1.3, percent=75, threshold=2))
-        panel.save(os.path.join(panels_dir, f"p{grid_idx * 4 + q_idx}.jpg"), quality=94)
+        # Trim any residual bright white gutter pixels on outer edges
+        s_arr = np.asarray(sub)
+        while s_arr.shape[1] > 80 and s_arr[:, 0].mean() > 242:
+            s_arr = s_arr[:, 1:]
+        while s_arr.shape[1] > 80 and s_arr[:, -1].mean() > 242:
+            s_arr = s_arr[:, :-1]
+        while s_arr.shape[0] > 80 and s_arr[0, :].mean() > 242:
+            s_arr = s_arr[1:, :]
+        while s_arr.shape[0] > 80 and s_arr[-1, :].mean() > 242:
+            s_arr = s_arr[:-1, :]
+        panel = cover(Image.fromarray(s_arr), W, H).filter(ImageFilter.UnsharpMask(radius=1.4, percent=85, threshold=2))
+        panel.save(os.path.join(panels_dir, f"p{grid_idx * 4 + q_idx}.jpg"), quality=96)
 
 
 def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_dir: str):
@@ -324,7 +334,7 @@ def render_one_scene_worker(task: dict) -> str:
     out_clip = os.path.join(clips_dir, f"seg_{i:02d}.mp4")
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
          "-pix_fmt", "yuv420p", "-profile:v", "high", out_clip],
         stdin=subprocess.PIPE,
     )

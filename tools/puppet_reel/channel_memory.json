@@ -4,7 +4,7 @@
   "drive_folder_id": "1PZZG-gBa0lS_3FwnY2SigK1B1LYoF10F",
   "voice": "Charon",
   "language": "Hinglish",
-  "target_queue_buffer": 4,
+  "target_queue_buffer": 6,
   "max_reels_per_batch": 2,
   "next_episode_number": 5,
   "produced": [

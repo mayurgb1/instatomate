@@ -101,10 +101,11 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
         "STRICT RULES:\n"
         "1. Keep EVERY sentence of the user's script in exact order without dropping or rewriting their words! "
         "Split naturally into ~16 to 22 short punchy beats (1 short sentence per beat).\n"
-        "2. `hero_desc`: Describe the main character as a stylized flat front-facing cardstock marionette puppet — "
-        "ALWAYS state explicit gender ('young Indian MALE boy/man with masculine boyish features' or 'young Indian FEMALE girl/woman') "
-        "matching the script ('ladka'/'beta' = male, 'ladki'/'beti' = female), plus hair/turban/stubble and outfit "
-        "(NEVER put real celebrity/player names inside `hero_desc` or `panels` so safety filters never trigger!).\n"
+        "2. `hero_desc`: Write a STRICT VISUAL CHARACTER SHEET (45-70 words) for a flat front-facing cardstock marionette puppet — "
+        "ALWAYS lock: (a) explicit gender & age ('young Indian MALE cricketer, ~20 years old' or 'young Indian FEMALE cricketer'), "
+        "(b) exact face shape, warm medium-brown skin tone, thick eyebrows, dark dot eyes, and exact hair/facial-hair/turban silhouette, "
+        "(c) exact Act-1 humble outfit colors & Act-2 plain cricket jersey colors, (d) round gold brass split-pin brad rivets at shoulders, elbows, knees "
+        "(NEVER put real player/team names or logos in `hero_desc` or `panels`!).\n"
         "3. `panels`: Exactly 16 visual scene descriptions (indices 0..15). Each panel MUST describe a flat front-facing "
         "paper-cutout puppet scene with iconic theatrical poses (arms raised in triumph, head bowed in grief, etc.), "
         "NO text/letters/numbers/logos in the art, and set `mood` to one of:\n"
@@ -166,8 +167,19 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
     while len(panels) < 16:
         panels.append(dict(panels[-1], idx=len(panels)))
     plan["panels"] = panels[:16]
-    for sc in plan["scenes"]:
-        sc["panel_idx"] = max(0, min(15, int(sc["panel_idx"])))
+    n_sc = max(1, len(plan["scenes"]))
+    used_panels: set[int] = set()
+    for idx_s, sc in enumerate(plan["scenes"]):
+        # Smooth monotonic mapping across all 16 panels (0..15) so climax panels are never skipped!
+        ideal_p = min(15, int(round(idx_s * 15.0 / max(1, n_sc - 1))))
+        raw_p = max(0, min(15, int(sc.get("panel_idx", ideal_p))))
+        p_final = ideal_p if abs(raw_p - ideal_p) > 1 else raw_p
+        if idx_s > 0:
+            prev_p = plan["scenes"][idx_s - 1]["panel_idx"]
+            p_final = max(prev_p, min(prev_p + 1, p_final))
+        sc["panel_idx"] = p_final
+        sc["zoom"] = 1.16 if p_final in used_panels else 1.0
+        used_panels.add(p_final)
         st = sc["top_strip"].upper().replace(" - ", " \u2014 ").replace("--", "\u2014").strip(" \u2014-")
         parts_st = [p.strip(" \u2014-") for p in st.split("\u2014") if p.strip(" \u2014-")]
         if len(parts_st) >= 2:
