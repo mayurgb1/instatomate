@@ -97,7 +97,6 @@ def generate_one_panel(
     payload = {
         "prompt": build_panel_prompt(hero_desc, panel),
         "steps": steps,
-        "seed": 100 + idx,
     }
     s = session or requests.Session()
     last_err = ""
