@@ -391,3 +391,64 @@ def test_auto_first_comment_and_story_teaser_boosters(tmp_path, monkeypatch):
     assert ig.comments == [("mid_99", "75% se pehle naam guess kiya? 👇")]
     assert "First comment posted" in tg.sent[0]["text"]
     assert "12s Story teaser live" in tg.sent[0]["text"]
+
+
+def test_animated_puppet_chroma_key_pose_registration_and_word_sync(tmp_path):
+    import wave
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from tools.puppet_reel.animate_puppet_reel import (
+        _select_pose_and_pop,
+        compute_audio_envelope,
+        extract_two_poses,
+        key_chroma_green_to_rgba,
+    )
+
+    # Build synthetic 16:9 #00FF00 2-pose sprite sheet where Pose B raises a bat high overhead!
+    sheet = Image.new("RGB", (640, 360), (0, 255, 0))
+    d = ImageDraw.Draw(sheet)
+    # Pose A (Left): cream paper border + blue jersey body (y=110..320)
+    d.rectangle([120, 110, 220, 320], fill=(246, 240, 224))
+    d.rectangle([130, 120, 210, 310], fill=(35, 95, 190))
+    # Pose B (Right): same body (y=110..320) + tall raised bat overhead (y=40..120)!
+    d.rectangle([420, 110, 520, 320], fill=(246, 240, 224))
+    d.rectangle([430, 120, 510, 310], fill=(35, 95, 190))
+    d.rectangle([395, 40, 425, 130], fill=(210, 165, 110))
+
+    sheet_path = tmp_path / "kohli_sheet.jpg"
+    sheet.save(sheet_path, quality=95)
+
+    # 1. Single crop chroma-key removes #00FF00 cleanly while keeping cream-white border opaque
+    single_rgba = key_chroma_green_to_rgba(sheet.crop((0, 0, 320, 360)))
+    arr_s = np.asarray(single_rgba)
+    assert arr_s[0, 0, 3] == 0  # outer corner transparent
+    assert arr_s[arr_s.shape[0] // 2, arr_s.shape[1] // 2, 3] > 245  # body center opaque
+
+    # 2. extract_two_poses registers Pose A & Pose B onto IDENTICAL canvas dimensions so body never shrinks!
+    pa_path, pb_path = extract_two_poses(sheet_path, tmp_path, "sp_test")
+    pa = Image.open(pa_path)
+    pb = Image.open(pb_path)
+    assert pa.size == pb.size
+    assert pa.mode == "RGBA" and pb.mode == "RGBA"
+
+    # 3. Word-synced pose switching alternates Pose 0 <-> Pose 1 and triggers squash-and-stretch pop
+    words = [[0.02, 0.35, "Raat"], [0.35, 0.78, "teen"], [0.78, 1.25, "baje"], [1.25, 1.85, "Papa"], [1.85, 2.5, "gaye"]]
+    p0, sx0, sy0 = _select_pose_and_pop(0.10, 2.7, words, 0)
+    p1, sx1, sy1 = _select_pose_and_pop(0.37, 2.7, words, 0)  # right after word[1] switch at 0.35s!
+    assert p0 == 0 and (sx0, sy0) == (1.0, 1.0)
+    assert p1 == 1 and sx1 > 1.03 and sy1 < 0.97  # squash-and-stretch pop active!
+
+    # 4. Audio RMS envelope rises on loud speech samples and drops to 0 on silence
+    wav_p = tmp_path / "voice.wav"
+    sr = 24000
+    t = np.arange(sr) / float(sr)
+    pcm = np.zeros(sr, dtype=np.int16)
+    pcm[sr // 4 : (3 * sr) // 4] = (np.sin(2 * np.pi * 220 * t[: sr // 2]) * 18000).astype(np.int16)
+    with wave.open(str(wav_p), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+    env = compute_audio_envelope(wav_p, fps=30)
+    assert env[2] < 0.05  # silent start
+    assert max(env[10:20]) > 0.75  # loud speech middle

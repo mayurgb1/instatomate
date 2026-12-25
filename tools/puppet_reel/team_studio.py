@@ -392,6 +392,126 @@ def cmd_write_script(args) -> int:
     return 0
 
 
+def cmd_build_anim_spec(args) -> int:
+    """Agent 4B (Puppet Animation & Caricature Likeness Director):
+    Reads `<work_dir>/timeline.json` and writes `<work_dir>/anim_spec.json` with:
+      - Unmistakable stylized 2D paper-cutout caricature facial likeness landmarks of `--hero`
+      - 5 empty 9:16 paper-theater diorama stages (`st0`..`st4`)
+      - 6 two-pose `#00FF00` chroma-green 16:9 sprite sheets (`sp0`..`sp5`) with distinct Pose A <-> Pose B movement
+      - 1-to-1 `scene_bindings` mapping every scene in `timeline.json` to `{stage, sprite, swap_poses, scale}`
+    """
+    load_dotenv(REPO_ROOT / ".env")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("GEMINI_API_KEY is not set")
+
+    work_dir = Path(args.work_dir).resolve()
+    tl_path = work_dir / "timeline.json"
+    if not tl_path.exists():
+        raise SystemExit(f"timeline.json not found in {work_dir}")
+    tl = json.loads(tl_path.read_text(encoding="utf-8"))
+    scenes = tl.get("scenes") or []
+    hero = args.hero.strip()
+
+    numbered_beats = "\n".join(
+        f"{idx}: ({sc.get('dur', 3.0):.2f}s) [{sc.get('top_strip', '')}] {sc.get('roman', '')}"
+        for idx, sc in enumerate(scenes)
+    )
+    spec_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "likeness_desc": {"type": "STRING"},
+            "stages": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "id": {"type": "STRING"},
+                        "mood": {"type": "STRING"},
+                        "desc": {"type": "STRING"},
+                    },
+                    "required": ["id", "mood", "desc"],
+                },
+            },
+            "sprites": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "id": {"type": "STRING"},
+                        "outfit_age": {"type": "STRING"},
+                        "pose_a": {"type": "STRING"},
+                        "pose_b": {"type": "STRING"},
+                    },
+                    "required": ["id", "outfit_age", "pose_a", "pose_b"],
+                },
+            },
+            "scene_bindings": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "stage": {"type": "STRING"},
+                        "sprite": {"type": "STRING"},
+                        "swap_poses": {"type": "BOOLEAN"},
+                        "scale": {"type": "NUMBER"},
+                    },
+                    "required": ["stage", "sprite", "swap_poses", "scale"],
+                },
+            },
+        },
+        "required": ["likeness_desc", "stages", "sprites", "scene_bindings"],
+    }
+    prompt = (
+        f"You are the Lead 2D Paper-Marionette Animation & Caricature Likeness Director for @jersey_unfolded.\n"
+        f"Design a complete multi-pose 2.5D animated puppet specification (`anim_spec.json`) for Indian cricketer: {hero}\n\n"
+        f"TIMELINE SCENES ({len(scenes)} beats):\n{numbered_beats}\n\n"
+        "STRICT REQUIREMENTS:\n"
+        f"1. `likeness_desc` (45-70 words): Describe the UNMISTAKABLE stylized 2D paper-cutout caricature facial landmarks of {hero} "
+        "(exact face shape, jawline/cheeks, signature haircut/curls/turban, eyebrows, eyes, nose bridge, exact beard/mustache/stubble silhouette, "
+        "warm Indian skin tone). Explicitly end with: 'NO helmet covering the head or face so facial likeness is 100% visible!'\n"
+        "2. `stages`: Exactly 5 EMPTY vertical 9:16 paper-theater stage backdrops (`st0`..`st4`) covering the story's locations "
+        "(childhood/struggle room or street, training/dressing room, dramatic stadium pitch, emotional rock-bottom/turning point, "
+        "grand golden victory podium). ZERO people/characters/text in any stage!\n"
+        f"3. `sprites`: Exactly 6 two-pose 16:9 `#00FF00` chroma-green sprite sheets (`sp0`..`sp5`) of {hero} across the story arc "
+        "(early humble youth/struggle outfits -> plain domestic kit -> plain royal-blue national jersey, zero logos/numbers/text, NO helmet!). "
+        "In EVERY sprite, `pose_a` (Left half) and `pose_b` (Right half) MUST have DRAMATICALLY DIFFERENT arm, prop, head, and facial-expression "
+        "positions so switching `Pose A <-> Pose B` produces vivid stop-motion puppet acting! Describe pure physical postures & gestures only "
+        "(e.g. 'hands folded in namaste', 'pointing both index fingers up to the sky', 'wiping cheek with forearm') — NEVER put death/funeral/medical words in sprite prompts!\n"
+        f"4. `scene_bindings`: Exactly {len(scenes)} items (one per timeline beat 0..{len(scenes)-1}) referencing valid `stage` IDs (`st0`..`st4`) "
+        "and `sprite` IDs (`sp0`..`sp5`), setting `swap_poses` (`true`/`false`) to vary starting pose across consecutive beats, and `scale` (`0.98`..`1.06`)."
+    )
+    raw = _gemini_json(api_key, prompt, spec_schema, timeout=70)
+    stage_ids = {s["id"] for s in raw["stages"]}
+    sprite_ids = {s["id"] for s in raw["sprites"]}
+    def_stage = raw["stages"][0]["id"]
+    def_sprite = raw["sprites"][0]["id"]
+
+    bindings = list(raw.get("scene_bindings") or [])
+    while len(bindings) < len(scenes):
+        bindings.append(dict(bindings[-1]) if bindings else {"stage": def_stage, "sprite": def_sprite, "swap_poses": False, "scale": 1.0})
+    bindings = bindings[: len(scenes)]
+    for b in bindings:
+        if b.get("stage") not in stage_ids:
+            b["stage"] = def_stage
+        if b.get("sprite") not in sprite_ids:
+            b["sprite"] = def_sprite
+        b["scale"] = round(max(0.92, min(1.10, float(b.get("scale", 1.0)))), 3)
+
+    anim_spec = {
+        "cricketer_name": hero,
+        "likeness_desc": raw["likeness_desc"],
+        "anchor_sprite": (args.anchor_sprite or "").strip(),
+        "stages": raw["stages"],
+        "sprites": raw["sprites"],
+        "scene_bindings": bindings,
+    }
+    out_p = work_dir / "anim_spec.json"
+    out_p.write_text(json.dumps(anim_spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"SAVED ANIM_SPEC ({len(raw['stages'])} stages, {len(raw['sprites'])} 2-pose sprites, {len(bindings)} bindings) -> {out_p}")
+    return 0
+
+
 def probe_video(mp4_path: Path) -> dict:
     cmd = [
         "ffprobe", "-v", "error", "-print_format", "json",
@@ -491,6 +611,12 @@ def main(argv=None) -> int:
     p_ws.add_argument("--min-score", type=int, default=90)
     p_ws.add_argument("--max-rounds", type=int, default=5)
     p_ws.set_defaults(fn=cmd_write_script)
+
+    p_as = sub.add_parser("build-anim-spec", help="Agent 4B (Animation & Likeness Director): build multi-pose anim_spec.json")
+    p_as.add_argument("--hero", required=True)
+    p_as.add_argument("--work-dir", required=True)
+    p_as.add_argument("--anchor-sprite", default="")
+    p_as.set_defaults(fn=cmd_build_anim_spec)
 
     p_qa = sub.add_parser("qa-and-record", help="Agent 5 (QA): probe MP4, copy standard filenames, update memory")
     p_qa.add_argument("--mp4", required=True)
