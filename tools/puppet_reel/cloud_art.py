@@ -54,7 +54,7 @@ def build_panel_prompt(hero_desc: str, panel: dict) -> str:
         "with a soft dark edge vignette. Every character is a flat front-facing cardstock marionette with thin "
         "cream die-cut outlines, soft drop shadows, and visible round gold brass split-pin brad rivets at shoulders, "
         "elbows, and knees. Crisp foreground puppet; softly blurred paper buildings, cobblestone ground, and bushes behind. "
-        "Simple stylized cute face with dot eyes. "
+        "Simple stylized cute face with expressive caricature likeness (NOT generic dot eyes!). "
         "Tall vertical framing: keep the entire puppet and key props tightly centered inside the middle 50% width "
         "and middle 34%-70% height band with generous open sky above and ground below. "
         "No text, no letters, no numbers, no logos, no watermarks. "

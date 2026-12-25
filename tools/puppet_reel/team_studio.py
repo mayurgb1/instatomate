@@ -154,8 +154,18 @@ def _sync_growth_into_memory(memory: dict, growth: dict) -> None:
 def _gemini_json(api_key: str, prompt: str, schema: dict, timeout: int = 55) -> dict:
     headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
     last_err = ""
-    for model in ("gemini-3-flash-preview", "gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"):
-        for _ in range(2):
+    models = (
+        "gemini-3-flash-preview",
+        "gemini-4-helium",
+        "gemini-4-hydrogen",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.5-flash-lite",
+    )
+    for model in models:
+        is_g4 = model.startswith("gemini-4-")
+        attempts = 1 if is_g4 else 2
+        req_timeout = 15 if is_g4 else timeout
+        for _ in range(attempts):
             body = {
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {
@@ -169,11 +179,12 @@ def _gemini_json(api_key: str, prompt: str, schema: dict, timeout: int = 55) -> 
             try:
                 r = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    headers=headers, json=body, timeout=timeout,
+                    headers=headers, json=body, timeout=req_timeout,
                 )
             except requests.RequestException as exc:
                 last_err = f"{model} network/timeout: {exc}"
-                time.sleep(2)
+                if not is_g4:
+                    time.sleep(2)
                 continue
             if r.status_code == 200:
                 cands = r.json().get("candidates") or [{}]
@@ -184,7 +195,8 @@ def _gemini_json(api_key: str, prompt: str, schema: dict, timeout: int = 55) -> 
                     return json.loads(m.group(0), strict=False)
             last_err = f"{model} HTTP {r.status_code}: {r.text[:200]}"
             if r.status_code in (429, 503):
-                time.sleep(2)
+                if not is_g4:
+                    time.sleep(2)
                 continue
             break
     raise RuntimeError(f"Gemini call failed: {last_err}")
@@ -310,7 +322,7 @@ def cmd_write_script(args) -> int:
                 f"CRITIC SUGGESTED OPENING HOOK: {c.get('suggested_hook', '')}\n"
                 f"CRITIC SUGGESTED CLOSING CALLBACK: {c.get('suggested_closing', '')}\n"
                 "INSTRUCTION: Keep every strong middle beat that already scored 18-20/20, and surgically upgrade "
-                "ONLY the weak lines (adopt or sharpen the Critic's suggested hook/closing while staying 115-136 words)!\n"
+                f"ONLY the weak lines (adopt or sharpen the Critic's suggested hook/closing while staying strictly {w_min}-{w_max} words)!\n"
             )
         else:
             revision_block = ""
@@ -325,18 +337,18 @@ def cmd_write_script(args) -> int:
             + f"\nSTRICT 1-MILLION-VIEW BLUEPRINT (must pass Retention Critic >= {min_score}/100):\n"
             f"1. WORD COUNT: strictly {w_min} to {w_max} words (razor-tight {dur_lbl} in Charon voice with rapid 1.8s cuts for >80% watch completion!).\n"
             "2. BEAT 1 (0–2.0s ANTI-CLICHÉ UNSOLVED MYSTERY HOOK): NEVER open with an instantly guessable Wikipedia cliché "
-            "(like 'railway TTE + 2011 six' or '5 sixes in an over' that lets fans guess the player at Second 2 and swipe!). "
-            "Instead open with a SHOCKING, LESSER-KNOWN raw human dilemma or hidden moment that forces viewers to stay until Second 20 to discover WHO it is! "
+            "(no '90 runs', no 'ticket collector', no '5 sixes in an over', no player nickname or jersey number that lets fans guess at Second 2 and swipe!). "
+            "Open with a raw, shocking unsolved dilemma or paradox that forces viewers to stay until Second 20 to discover WHO it is! "
             f"STRICT MYSTERY: NEVER mention '{hero}' or any obvious nickname/jersey-number anywhere in the first 78% of the script!\n"
             "3. MID-VIDEO GOOSEBUMPS SPIKE (~12-15s mark): Drop the rawest family sacrifice or rock-bottom moment in crisp staccato sentences with ' — ' and '!'.\n"
             f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 roaring stadium triumph punch.\n"
-            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' reusing the exact physical object/number from Beat 1 so the 60ms loop snaps seamlessly back into Sentence 1!\n"
+            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' reusing the exact distinctive opening phrase, time, or physical object from Beat 1 so the 60ms Instagram loop snaps seamlessly back into Beat 1!\n"
             "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
             "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish engineered for DM SHARES + 1-WORD COMMENTS:\n"
             "   - Line 1 (<=100 chars, ZERO player-name spoiler): scroll-stopping curiosity hook (max 1 emoji)\n"
             "   - Line 2 (ZERO player-name spoiler): short searchable Indian cricket Reels SEO sentence\n"
-            "   - Line 3: High-velocity 1-WORD DEBATE + DM-SHARE CTA (e.g. 'Sach batao — kya aap aisi halat mein haar maante? YES ya NO comment karo aur apne best cricket dost ko bhejo! 🏏')\n"
-            "   - Blank line + exactly 14 tiered Indian cricket hashtags (no spam like #f4f/#l4l)."
+            "   - Line 3 (ZERO player-name spoiler): High-velocity 1-WORD DEBATE + DM-SHARE CTA (e.g. 'Sach batao — kya aap aisi halat mein haar maante? YES ya NO comment karo aur apne best cricket dost ko bhejo! 🏏')\n"
+            "   - Blank line + exactly 14 tiered Indian cricket hashtags (player's name/hashtag may ONLY appear inside these bottom 14 hashtags; no spam like #f4f/#l4l)."
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
         wc = len(draft["script"].split())
@@ -371,7 +383,8 @@ def cmd_write_script(args) -> int:
         print(
             f"Round {rnd}/{max_rounds}: words={wc} reveal={int(reveal_pct*100)}% score={score}/100 "
             f"[H:{crit['hook_score']} R:{crit['reveal_score']} P:{crit['pacing_score']} E:{crit['emotion_score']} C:{crit['callback_score']}] "
-            f"({crit.get('feedback', '')[:110]})"
+            f"({crit.get('feedback', '')[:110]})",
+            flush=True,
         )
         if score > best_score:
             best_score = score

@@ -1,15 +1,25 @@
-"""Step 2 (Antigravity run_workflow script): Full-Resolution Native 9:16 HD Panel Generator (5x sharper than 2x2 grids!).
+"""Step 2 (Antigravity run_workflow script): Quota-Smart Hybrid Paper-Puppet Panel Generator.
 
-Generates each scene as its own standalone 756x1344 (9:16) vertical artwork (5x more real pixels than a 348x624 2x2 tile!):
-  - Phase 1 generates Master Panel 0 (`panels/p0.jpg`) first to lock the hero puppet's exact face, hair, outfit,
-    die-cut border, brass rivets, and watercolor paper grain.
-  - Phase 2 generates ONLY the unique panels actually used in `timeline.json` (in gentle pairs of 2 with backoff retry),
-    passing `p0.jpg` as the strict visual character & style reference into every single panel!
+Cuts daily Nano Banana image quota by ~73% (from 11-16 calls down to 3 sequential calls per Reel!)
+while keeping 100% pure museum-grade MS-Dhoni 2D watercolor cardstock craft & unmistakable likeness:
+  - Phase 1 (1 call, skipped if `existing_anchor` exists): Generate the full-res 9:16 Hero Reveal Anchor
+    inspecting `<work_dir>/ref_portrait.jpg` (+ optional `style_ref`).
+  - Phase 2 (2 sequential 2x2 grid calls, max 3 retries each, hard stop on 2x consecutive 429/RESOURCE_EXHAUSTED):
+    Group remaining needed panels into chunks of up to 4, generate ONE crisp 2x2 vertical storyboard grid
+    per chunk (anchored to `anchor_path` + `ref_portrait.jpg`), save to `<work_dir>/grid_<g>.jpg`, and slice
+    each quadrant cleanly into `<work_dir>/panels/p<panel_idx>.jpg` via gutter detection & white-border trim.
 
-Pass `Args={"work_dir": "<abs path to tools/puppet_reel/out>"}` when invoking via run_workflow.
+Supports:
+  - `mode`: `"hybrid"` (default) or `"single"` (for targeted 1-panel fixes)
+  - `existing_anchor`: abs path to a pre-verified full-res anchor image (skips Phase 1)
+  - `preset_panels`: dict mapping `{"7": "/abs/path.jpg", ...}` (copies verified panels & excludes from gen)
+  - `skip_existing`: bool (skips any `p<idx>.jpg` that already exists in `panels/`)
+  - `panels`: optional list of panel indices to generate
+  - `style_ref`: optional MS-Dhoni craft reference path for Phase 1
 """
 import asyncio
 import json
+import math
 import os
 import shutil
 from pathlib import Path
@@ -19,32 +29,51 @@ plan = json.loads((D / "plan.json").read_text(encoding="utf-8"))
 tl_path = D / "timeline.json"
 tl = json.loads(tl_path.read_text(encoding="utf-8")) if tl_path.exists() else plan
 
+mode = str(args.get("mode") or "hybrid").strip().lower()
+hero_name = str(plan.get("cricketer_name") or "").strip()
 hero = plan["hero_desc"]
+ref_portrait = str(plan.get("ref_portrait") or (D / "ref_portrait.jpg"))
+if not (ref_portrait and os.path.exists(ref_portrait)):
+    ref_portrait = ""
+style_ref = str(args.get("style_ref") or "").strip()
+if not (style_ref and os.path.exists(style_ref)):
+    style_ref = ""
+
 panels = sorted(plan["panels"], key=lambda x: int(x["idx"]))
 panels_dir = D / "panels"
 panels_dir.mkdir(parents=True, exist_ok=True)
 
-# Remove any old grids.json so slice_render_send uses our crisp native full-res panels directly!
+# Remove legacy grids.json so slice_render_send.py uses our exact mapped panels/p<idx>.jpg files directly
 g_json = D / "grids.json"
 if g_json.exists():
     g_json.unlink()
 
 MOOD_TXT = {
-    "NIGHT": "Lighting: deep dramatic indigo-purple starry night sky with tiny cream paper stars, crisp rim-light on puppet edges, emotional tense mood.",
-    "GOLD": "Lighting: rich warm golden-hour amber-yellow sky with layered cream paper clouds and soft warm sunbeams, nostalgic/triumphant mood.",
-    "STADIUM": "Lighting: electric night cricket stadium with glowing floodlight towers and colorful bokeh crowd dots behind, high-contrast blockbuster climax mood.",
+    "NIGHT": "deep dramatic indigo-purple starry night sky with tiny cream paper stars, warm rim-light, tense emotional mood.",
+    "GOLD": "rich warm golden-hour amber-yellow sky with layered cream paper clouds and soft warm sunbeams, nostalgic/triumphant mood.",
+    "STADIUM": "electric night cricket stadium with glowing floodlight towers and colorful bokeh crowd dots behind, dramatic climax mood.",
 }
 
-STYLE = (
-    "Generate ONE standalone full-frame vertical 9:16 illustration (SINGLE full-bleed scene — NOT a grid, NO split panels, NO borders!).\n\n"
-    "ART STYLE (ultra-crisp, high-detail museum-grade craft): handcrafted 2D paper-cutout marionette puppet theater diorama "
+LIKENESS_HEADER = (
+    f"UNMISTAKABLE CARICATURE LIKENESS OF INDIAN CRICKETER {hero_name.upper()}:\n"
+    if hero_name
+    else "UNMISTAKABLE EDITORIAL CARICATURE PORTRAIT LIKENESS:\n"
+)
+
+CRAFT_RULES = (
+    "CRAFT STYLE (exact museum-grade MS-Dhoni paper-puppet theater style): handcrafted 2D paper-cutout marionette puppet theater diorama "
     "built from layered textured heavy cold-pressed watercolor cardstock with crisp clean cream die-cut edges, realistic multi-layer "
-    "paper drop shadows creating deep 3D stage parallax, and shiny round gold brass split-pin (brad) rivets at shoulders, elbows, and knees. "
+    "paper drop shadows creating deep 3D stage depth, and shiny round gold brass split-pin (brad) rivets at shoulders, elbows, and knees. "
     "Ultra-sharp foreground puppet and props in tack-sharp focus; richly layered, softly Gaussian-blurred paper buildings/stadium/trees "
-    "in the background with a gentle cinematic dark edge vignette. "
-    "COMPOSITION: Keep the main puppet and action framed cleanly inside the middle 30%–72% vertical band so top (21%) and bottom (75%) "
+    "in the background with a gentle cinematic dark edge vignette.\n\n"
+    + LIKENESS_HEADER
+    + "- CRITICAL FACE RULE: NEVER draw generic black dot eyes or a generic cartoon face! Paint an expressive, unmistakable "
+    "2D editorial portrait caricature face on watercolor cardstock with accurate real-life eyes (irises + catchlights), exact eyebrow shape, "
+    "exact nose bridge & cheek structure, exact signature hairstyle, and exact beard/mustache silhouette so ANY Indian cricket fan instantly "
+    "recognizes who the cricketer is! NEVER cover the face with a batting helmet grille!\n"
+    "- COMPOSITION: Keep main puppet and props framed cleanly inside the middle 28%-72% vertical band of each frame so top and bottom "
     "caption zones stay unobstructed. ABSOLUTELY NO text, letters, numbers, words, logos, or watermarks anywhere in the art!\n\n"
-    f"LOCKED HERO CHARACTER SHEET (must match in every scene): {hero}\n"
+    f"LOCKED HERO CHARACTER SHEET: {hero}\n"
 )
 
 
@@ -63,7 +92,7 @@ def resolve_saved_path(p: str) -> str:
     return ""
 
 
-def extract_jpg(res_txt):
+def extract_jpg(res_txt: str) -> str:
     for ln in (res_txt or "").splitlines():
         s = ln.strip().strip("`\"'")
         if s.lower().endswith((".jpg", ".jpeg", ".png")) and ("\\" in s or "/" in s):
@@ -73,67 +102,268 @@ def extract_jpg(res_txt):
     return ""
 
 
-def prompt_for_panel(p_idx, anchor_path=""):
+def is_quota_error(res_txt: str) -> bool:
+    t = (res_txt or "").lower()
+    return ("resource_exhausted" in t) or ("http 429" in t) or ("code 429" in t) or ("quota" in t and "exceeded" in t)
+
+
+def slice_grid_to_indices(grid_path: Path, slot_indices: list[int]) -> list[str]:
+    """Auto-detect center vertical & horizontal gutter lines and slice up to 4 borderless 1080x1920 panels."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    W, H = 1080, 1920
+    im = Image.open(str(grid_path)).convert("RGB")
+    gw, gh = im.size
+    arr = np.asarray(im).astype(np.float32)
+
+    x_lo, x_hi = int(gw * 0.44), int(gw * 0.56)
+    col_std = arr[int(gh * 0.1) : int(gh * 0.9), x_lo:x_hi].std(axis=(0, 2))
+    mid_x = x_lo + int(np.argmin(col_std))
+
+    y_lo, y_hi = int(gh * 0.44), int(gh * 0.56)
+    row_std = arr[y_lo:y_hi, int(gw * 0.1) : int(gw * 0.9)].std(axis=(1, 2))
+    mid_y = y_lo + int(np.argmin(row_std))
+
+    quads = [
+        (0, 0, mid_x, mid_y),
+        (mid_x, 0, gw, mid_y),
+        (0, mid_y, mid_x, gh),
+        (mid_x, mid_y, gw, gh),
+    ]
+    saved: list[str] = []
+    for q_idx, p_idx in enumerate(slot_indices):
+        if q_idx >= 4:
+            break
+        x0, y0, x1, y1 = quads[q_idx]
+        qw, qh = x1 - x0, y1 - y0
+        ix, iy = int(qw * 0.044), int(qh * 0.038)
+        sub = im.crop((x0 + ix, y0 + iy, x1 - ix, y1 - iy))
+        s_arr = np.asarray(sub)
+        while s_arr.shape[1] > 80 and s_arr[:, 0].mean() > 240:
+            s_arr = s_arr[:, 1:]
+        while s_arr.shape[1] > 80 and s_arr[:, -1].mean() > 240:
+            s_arr = s_arr[:, :-1]
+        while s_arr.shape[0] > 80 and s_arr[0, :].mean() > 240:
+            s_arr = s_arr[1:, :]
+        while s_arr.shape[0] > 80 and s_arr[-1, :].mean() > 240:
+            s_arr = s_arr[:-1, :]
+        crop_im = Image.fromarray(s_arr)
+        s = max(W / crop_im.width, H / crop_im.height)
+        crop_im = crop_im.resize((math.ceil(crop_im.width * s), math.ceil(crop_im.height * s)), Image.LANCZOS)
+        ox, oy = (crop_im.width - W) // 2, (crop_im.height - H) // 2
+        panel = crop_im.crop((ox, oy, ox + W, oy + H)).filter(ImageFilter.UnsharpMask(radius=1.35, percent=82, threshold=2))
+        out_p = panels_dir / f"p{p_idx}.jpg"
+        panel.save(str(out_p), quality=96)
+        saved.append(str(out_p))
+    return saved
+
+
+def prompt_for_panel(p_idx: int, anchor_path: str = "", is_reveal: bool = False) -> str:
     item = panels[min(p_idx, len(panels) - 1)]
     mood = MOOD_TXT.get(str(item.get("mood", "GOLD")).upper(), MOOD_TXT["GOLD"])
-    ref_block = ""
-    if anchor_path and p_idx != 0:
-        ref_block = (
-            f"\nSTRICT VISUAL REFERENCE: First inspect the master hero reference image at `{anchor_path}` and replicate "
-            "the hero puppet's EXACT face shape, warm skin tone, eyebrows, hair/beard silhouette, cream die-cut outline thickness, "
-            "gold brass rivet size, and textured watercolor cardstock look so both frames look shot on the exact same physical puppet stage!\n"
+    refs = []
+    if ref_portrait:
+        refs.append(
+            f"REAL CRICKETER PORTRAIT REFERENCE: First inspect `{ref_portrait}` — translate this EXACT real person's "
+            "unmistakable facial likeness into 2D watercolor cardstock editorial caricature puppet style!"
         )
+    if anchor_path and os.path.exists(anchor_path):
+        refs.append(
+            f"MASTER PUPPET CRAFT & FACE LOCK: Also inspect `{anchor_path}` and replicate the EXACT same editorial caricature face, "
+            "skin tone, cream die-cut border thickness, gold brass rivet size, and cold-pressed watercolor cardstock texture!"
+        )
+    elif style_ref:
+        refs.append(
+            f"PROVEN CRAFT & LIKENESS STYLE ANCHOR: Also inspect `{style_ref}` and match its exact beloved MS-Dhoni 2D paper-cutout "
+            "marionette craft, cold-pressed watercolor cardstock texture, crisp cream die-cut border thickness, and gold brass rivets!"
+        )
+    ref_block = ("\n" + "\n".join(refs) + "\n") if refs else ""
+    framing_boost = (
+        "\nREVEAL HERO CLOSE-UP BOOST (ADULT ICON STAGE): Frame slightly closer with warm dramatic stadium key-light directly on "
+        f"{hero_name or 'the hero'}'s unmistakable adult caricature face, signature hairstyle, and full iconic beard!\n"
+        if is_reveal
+        else "\nEARLY-CAREER AGE-STAGE LOCK: Keep the exact same facial bone structure, eyes, angled eyebrows, nose, and hair as the reference portrait, "
+        "rendered in his younger early-career look (clean/light youthful stubble, humble Act-1 outfit, NO helmet grille!).\n"
+    )
     return (
-        STYLE
+        "Generate ONE standalone full-frame vertical 9:16 illustration (SINGLE full-bleed scene — NOT a grid, NO borders!).\n\n"
+        + CRAFT_RULES
         + ref_block
-        + f"\nSCENE TO ILLUSTRATE (Panel {p_idx + 1}): {item['scene']}\n{mood}\n\n"
+        + framing_boost
+        + f"\nSCENE TO ILLUSTRATE (Panel {p_idx + 1}): {item['scene']}\nLighting: {mood}\n\n"
         "Reply ONLY with the saved absolute image file path."
     )
 
 
-async def gen_panel_with_retry(p_idx, anchor_path=""):
+def prompt_for_2x2_grid(grid_idx: int, slot_indices: list[int], anchor_path: str, reveal_idx: int) -> str:
+    padded = list(slot_indices)
+    while len(padded) < 4:
+        padded.append(padded[-1])
+    labels = ["TOP-LEFT", "TOP-RIGHT", "BOTTOM-LEFT", "BOTTOM-RIGHT"]
+    q_lines = []
+    for lbl, p_idx in zip(labels, padded):
+        item = panels[min(p_idx, len(panels) - 1)]
+        mood = MOOD_TXT.get(str(item.get("mood", "GOLD")).upper(), MOOD_TXT["GOLD"])
+        age_tag = (
+            f"ADULT ICON STAGE (full sculpted iconic beard, plain solid royal-blue jersey, NO logos/numbers)"
+            if p_idx >= reveal_idx
+            else f"EARLY-CAREER STAGE (younger 18-year-old look with light/clean stubble, exact same bone structure/eyes/brows/nose, humble white kit, NO helmet)"
+        )
+        q_lines.append(f"- {lbl} (Panel {p_idx + 1}): [{age_tag}] {item['scene']} Lighting: {mood}")
+
+    refs = []
+    if ref_portrait:
+        refs.append(
+            f"REAL CRICKETER PORTRAIT REFERENCE: First inspect `{ref_portrait}` for accurate real-life facial anatomy."
+        )
+    if anchor_path and os.path.exists(anchor_path):
+        refs.append(
+            f"MASTER PUPPET CRAFT & STYLE LOCK (CRITICAL): Inspect `{anchor_path}` and make ALL 4 panels match this EXACT "
+            "museum-grade 2D watercolor cardstock marionette puppet craft, cream die-cut outline thickness, gleaming gold brass split-pin "
+            "rivets, paper drop shadows, rich painterly lighting, and unmistakable caricature face quality!"
+        )
+    ref_block = ("\n" + "\n".join(refs) + "\n") if refs else ""
+
+    return (
+        "Generate ONE clean 2x2 vertical storyboard grid (aspect ratio 9:16 overall) containing 4 equal distinct vertical 9:16 "
+        "illustration panels separated by thin crisp uniform pure-white straight gutter borders (NO outer frame text, NO panel numbers, "
+        "NO labels, NO speech bubbles, NO captions inside the image!).\n\n"
+        + CRAFT_RULES
+        + ref_block
+        + "\n4 EXACT PANELS TO PAINT (keep each quadrant completely self-contained and centered):\n"
+        + "\n".join(q_lines)
+        + "\n\nRemember: ZERO text, ZERO letters, ZERO digits, ZERO logos, ZERO watermarks anywhere in any of the 4 panels. "
+        "Reply ONLY with the saved absolute image file path."
+    )
+
+
+async def gen_single_with_retry(p_idx: int, anchor_path: str = "", is_reveal: bool = False) -> tuple[str, bool]:
     dest = panels_dir / f"p{p_idx}.jpg"
-    for attempt in range(1, 6):
+    quota_hits = 0
+    for attempt in range(1, 4):
         r = await agent(
-            prompt_for_panel(p_idx, anchor_path=anchor_path),
+            prompt_for_panel(p_idx, anchor_path=anchor_path, is_reveal=is_reveal),
             schema={"type": "string"},
-            role=f"HD Panel {p_idx:02d} (try {attempt})",
+            role=f"Anchor Panel {p_idx:02d} (try {attempt})",
             type_name="image-generator",
         )
         src = extract_jpg(r)
         if src and os.path.exists(src):
             shutil.copy2(src, dest)
             log(f"PANEL_{p_idx:02d}|{dest}")
-            return str(dest)
-        log(f"PANEL_{p_idx:02d} try {attempt} hit 503/429, cooling {5 * attempt}s...")
-        await asyncio.sleep(5 * attempt)
-    return ""
+            return str(dest), False
+        if is_quota_error(r):
+            quota_hits += 1
+            log(f"PANEL_{p_idx:02d} QUOTA HIT ({quota_hits}/2): {str(r)[:140]}")
+            if quota_hits >= 2:
+                log("QUOTA_EXHAUSTED")
+                return "", True
+        wait_s = 15 * attempt
+        log(f"PANEL_{p_idx:02d} try {attempt} cooling {wait_s}s...")
+        await asyncio.sleep(wait_s)
+    return "", quota_hits >= 2
 
 
-# Determine exact unique panel indices used by timeline scenes (plus 0 as Master Anchor)
-needed = sorted({int(sc.get("panel_idx", 0)) for sc in (tl.get("scenes") or [])})
+async def gen_grid_with_retry(g_idx: int, slot_indices: list[int], anchor_path: str, reveal_idx: int) -> tuple[bool, bool]:
+    dest_grid = D / f"grid_{g_idx}.jpg"
+    quota_hits = 0
+    for attempt in range(1, 4):
+        r = await agent(
+            prompt_for_2x2_grid(g_idx, slot_indices, anchor_path=anchor_path, reveal_idx=reveal_idx),
+            schema={"type": "string"},
+            role=f"2x2 Grid {g_idx} {slot_indices} (try {attempt})",
+            type_name="image-generator",
+        )
+        src = extract_jpg(r)
+        if src and os.path.exists(src):
+            shutil.copy2(src, dest_grid)
+            sliced = slice_grid_to_indices(dest_grid, slot_indices)
+            log(f"GRID_{g_idx}|{dest_grid} -> sliced {len(sliced)} panels: {slot_indices}")
+            return True, False
+        if is_quota_error(r):
+            quota_hits += 1
+            log(f"GRID_{g_idx} QUOTA HIT ({quota_hits}/2): {str(r)[:160]}")
+            if quota_hits >= 2:
+                log("QUOTA_EXHAUSTED")
+                return False, True
+        wait_s = 15 * attempt
+        log(f"GRID_{g_idx} try {attempt} cooling {wait_s}s...")
+        await asyncio.sleep(wait_s)
+    return False, quota_hits >= 2
+
+
+# 1) Apply any pre-verified hero panels immediately so ZERO quota is wasted regenerating them
+preset_raw = args.get("preset_panels") or {}
+preset_done: set[int] = set()
+for k_str, p_path in preset_raw.items():
+    if p_path and os.path.exists(str(p_path)):
+        k_idx = int(k_str)
+        shutil.copy2(str(p_path), panels_dir / f"p{k_idx}.jpg")
+        preset_done.add(k_idx)
+        log(f"PRESET_PANEL_{k_idx:02d}|{p_path}")
+
+# 2) Determine reveal anchor index and needed panel indices
+scenes_list = tl.get("scenes") or []
+reveal_panel_idx = 0
+for sc in scenes_list:
+    rom = str(sc.get("roman") or "").lower()
+    if "naam" in rom or (hero_name and hero_name.split()[0].lower() in rom):
+        reveal_panel_idx = int(sc.get("panel_idx", 0))
+        break
+reveal_panel_idx = int(args.get("anchor_idx", reveal_panel_idx))
+
+needed = sorted({int(sc.get("panel_idx", 0)) for sc in scenes_list})
 if args.get("panels"):
     needed = sorted({int(x) for x in args["panels"]})
-if 0 not in needed:
-    needed = [0] + needed
+needed = [idx for idx in needed if idx not in preset_done]
+if args.get("skip_existing", False):
+    needed = [idx for idx in needed if not (panels_dir / f"p{idx}.jpg").exists()]
 
-phase("Phase 1: Generate Full-Res 9:16 Master Anchor Panel 0")
-anchor_file = panels_dir / "p0.jpg"
-anchor = str(anchor_file) if anchor_file.exists() and not args.get("regen_anchor", True) else ""
-if not anchor:
-    anchor = await gen_panel_with_retry(0, anchor_path="")
-rest = [idx for idx in needed if idx != 0]
+# 3) Phase 1: Master Reveal Anchor (reuse existing_anchor if provided!)
+existing_anchor = str(args.get("existing_anchor") or "").strip()
+anchor = ""
+quota_stopped = False
 
-if rest:
-    phase(f"Phase 2: Generate {len(rest)} Full-Res 9:16 HD Panels locked to Anchor Panel 0")
-    for i in range(0, len(rest), 2):
-        pair = rest[i : i + 2]
-        await parallel(pair, lambda idx: gen_panel_with_retry(idx, anchor_path=anchor))
+if existing_anchor and os.path.exists(existing_anchor):
+    anchor = existing_anchor
+    log(f"REUSING_ANCHOR|{anchor}")
+elif mode == "hybrid" and (reveal_panel_idx in needed or args.get("regen_anchor", False)):
+    phase(f"Phase 1: Generate Full-Res Master Likeness Anchor (Panel {reveal_panel_idx:02d})")
+    anchor, quota_stopped = await gen_single_with_retry(reveal_panel_idx, anchor_path="", is_reveal=True)
+    if anchor:
+        needed = [idx for idx in needed if idx != reveal_panel_idx]
+elif (panels_dir / f"p{reveal_panel_idx}.jpg").exists():
+    anchor = str(panels_dir / f"p{reveal_panel_idx}.jpg")
 
-# Ensure all 0..15 slots exist (fill unused indices from nearest neighbor)
-existing = [k for k in range(16) if (panels_dir / f"p{k}.jpg").exists()]
-for k in range(16):
-    pk = panels_dir / f"p{k}.jpg"
-    if not pk.exists() and existing:
-        nearest = min(existing, key=lambda e: abs(e - k))
-        shutil.copy2(panels_dir / f"p{nearest}.jpg", pk)
+# 4) Phase 2: Sequential 2x2 Grids (hybrid) OR targeted single panels (single)
+if not quota_stopped and needed:
+    if mode == "single":
+        phase(f"Phase 2 (Single): Generate {len(needed)} Targeted Panel(s)")
+        for idx in needed:
+            _, q_hit = await gen_single_with_retry(idx, anchor_path=anchor, is_reveal=(idx >= reveal_panel_idx))
+            if q_hit:
+                quota_stopped = True
+                break
+    else:
+        chunks = [needed[i : i + 4] for i in range(0, len(needed), 4)]
+        phase(f"Phase 2 (Hybrid): Generate {len(chunks)} Sequential 2x2 Storyboard Grid(s) for {len(needed)} Panels")
+        for g_idx, slot_indices in enumerate(chunks):
+            ok, q_hit = await gen_grid_with_retry(g_idx, slot_indices, anchor_path=anchor, reveal_idx=reveal_panel_idx)
+            if q_hit:
+                quota_stopped = True
+                break
+            if g_idx < len(chunks) - 1:
+                await asyncio.sleep(3)
+
+if quota_stopped:
+    log("STATUS=QUOTA_EXHAUSTED")
+else:
+    # Fill any unused indices (> max scene panel_idx) so render loop always has valid files
+    existing = [k for k in range(16) if (panels_dir / f"p{k}.jpg").exists()]
+    for k in range(16):
+        pk = panels_dir / f"p{k}.jpg"
+        if not pk.exists() and existing:
+            nearest = min(existing, key=lambda e: abs(e - k))
+            shutil.copy2(panels_dir / f"p{nearest}.jpg", pk)
+    log(f"STATUS=COMPLETE|unique_or_preset={len(existing)}")

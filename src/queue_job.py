@@ -217,18 +217,24 @@ def queue_one(
             state.mark_empty_alerted(page.key, day_str)
         return False
 
-    # Prefer today's new uploads first; fall back to earlier leftovers marked "(older reel)"
-    today_vids = [f for f in pending if _file_local_day(f, tz) == day_str]
-    older_vids = [f for f in pending if _file_local_day(f, tz) != day_str]
-    ready_set = set(state.data.get("ready_h264", []))
-
-    if today_vids:
-        pool, is_older = today_vids, False
+    if page.auto_publish:
+        # Autonomous episodic channels strictly follow filename order (04_ before 05_ before 20_)
+        # so pre-converted H.264 cache or upload date never jumps a later episode ahead.
+        pool, is_older = pending, False
+        pool_sorted = sorted(pool, key=lambda x: (x.get("name") or "").lower())
     else:
-        pool, is_older = older_vids, bool(any(f.get("createdTime") for f in older_vids))
+        # Prefer today's new uploads first; fall back to earlier leftovers marked "(older reel)"
+        today_vids = [f for f in pending if _file_local_day(f, tz) == day_str]
+        older_vids = [f for f in pending if _file_local_day(f, tz) != day_str]
+        ready_set = set(state.data.get("ready_h264", []))
 
-    # Prefer already H.264-ready files first, then deterministic filename order (01_ before 02_)
-    pool_sorted = sorted(pool, key=lambda x: (0 if x["id"] in ready_set else 1, (x.get("name") or "").lower()))
+        if today_vids:
+            pool, is_older = today_vids, False
+        else:
+            pool, is_older = older_vids, bool(any(f.get("createdTime") for f in older_vids))
+
+        # Prefer already H.264-ready files first, then deterministic filename order (01_ before 02_)
+        pool_sorted = sorted(pool, key=lambda x: (0 if x["id"] in ready_set else 1, (x.get("name") or "").lower()))
     f = pool_sorted[0]
 
     txt_id, caption = drive.find_caption(page.folder_id, f["name"])

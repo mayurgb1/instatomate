@@ -432,3 +432,104 @@ def test_self_improving_growth_brain_and_bgm(tmp_path):
         assert wf.getnchannels() == 2
         pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
     assert len(pcm) > 44100 and int(np.max(np.abs(pcm))) > 5000
+
+
+def test_portrait_fetch_non_spoiler_plan_and_climax_bgm(tmp_path, monkeypatch):
+    import wave
+    import numpy as np
+    from tools.puppet_reel import plan_and_voice as pv
+    from tools.puppet_reel.slice_render_send import synthesize_emotional_bgm
+    from tools.puppet_reel.team_studio import _check_name_leak
+
+    # 1) Mocked Wikipedia portrait fetch
+    fake_bytes = b"\xff\xd8\xff" + b"x" * 9000
+
+    class _MockResp:
+        def __init__(self, status, data=None, content=b""):
+            self.status_code = status
+            self._data = data or {}
+            self.content = content
+
+        def json(self):
+            return self._data
+
+    def _mock_get(url, headers=None, timeout=15):
+        if "summary" in url:
+            return _MockResp(200, {"thumbnail": {"source": "https://upload.wikimedia.org/vk.jpg"}})
+        return _MockResp(200, content=fake_bytes)
+
+    monkeypatch.setattr(pv.requests, "get", _mock_get)
+    dest = tmp_path / "ref_portrait.jpg"
+    got = pv.fetch_cricketer_portrait("Virat Kohli", dest)
+    assert got == dest and dest.exists() and dest.stat().st_size > 8000
+
+    # 2) build_plan 1-to-1 panel mapping & top_strip non-spoiler scrub before reveal
+    fake_plan = {
+        "title": "3 AM Call",
+        "cricketer_name": "Virat Kohli",
+        "hero_desc": "chiseled jaw, sharp beard, brass rivets",
+        "panels": [{"idx": i, "scene": f"s{i}", "mood": "NIGHT"} for i in range(16)],
+        "scenes": [
+            {"devanagari": "क", "roman": "Raat ke teen baje phone baja.", "acting_tag": "[tense]",
+             "top_strip": "VIRAT KOHLI — RAAZ", "bubble": "", "panel_idx": 5, "zoom": 1.0, "dramatic_pause": False},
+            {"devanagari": "ख", "roman": "Naam — Virat Kohli!", "acting_tag": "[reveal]",
+             "top_strip": "VIRAT KOHLI — KING", "bubble": "BOOM", "panel_idx": 14, "zoom": 1.0, "dramatic_pause": True},
+        ],
+    }
+    monkeypatch.setattr(pv, "gemini_json", lambda *a, **kw: fake_plan)
+    out = pv.build_plan({}, "Raat ke teen baje phone baja. Naam — Virat Kohli!")
+    assert [s["panel_idx"] for s in out["scenes"]] == [0, 1]
+    assert "KOHLI" not in out["scenes"][0]["top_strip"] and "VIRAT" not in out["scenes"][0]["top_strip"]
+    assert "VIRAT KOHLI" in out["scenes"][1]["top_strip"]
+
+    # 3) Climax emotional BGM (8.0s crosses 65% lift threshold cleanly without NaN/clipping)
+    bgm = tmp_path / "bgm_climax.wav"
+    synthesize_emotional_bgm(8.0, bgm, transition_times=[2.0, 5.5], sr=22050)
+    with wave.open(str(bgm), "rb") as wf:
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+    assert len(pcm) > 22050 * 8 and int(np.max(np.abs(pcm))) > 8000
+
+    # 4) Growth-brain word bounds check with mystery leak detector
+    tight_script = ("Raat ke teen baje ek phone baja aur zindagi ruk gayi " * 6) + "Naam — Virat Kohli!"
+    assert 60 <= len(tight_script.split()) <= 86
+    leaked, pct = _check_name_leak(tight_script, "Virat Kohli")
+    assert leaked is False and pct >= 0.78
+
+
+def test_auto_publish_strictly_preserves_episode_order(tmp_path, monkeypatch):
+    import src.poll_job as pj
+
+    orig_ctx = pj.Context
+    monkeypatch.setattr(pj, "Context", lambda **kw: orig_ctx(probe=lambda p: _valid_info(), **kw))
+    monkeypatch.setattr(pj.time, "sleep", lambda s: None)
+
+    p2 = PageConfig(
+        "page2", "Jersey Unfolded", ["13:00", "21:00"],
+        ig_id="ig2", token="tok2", folder_id="f2",
+        enabled=True, daily_post_quota=2, auto_publish=True,
+    )
+    cfg = Config(
+        pages={"page2": p2},
+        telegram_user_id=1,
+        state_file=str(tmp_path / "state.json"),
+        growth_file=str(tmp_path / "growth.json"),
+        posted_log=str(tmp_path / "posted.txt"),
+        preconvert_ready=0,
+        video={"max_size_mb": 300, "min_duration_s": 3, "max_duration_s": 900,
+               "allowed_codecs": ["h264", "hevc"], "allowed_formats": ["mp4", "mov"],
+               "aspect_ratio": 0.5625, "aspect_tolerance": 0.03, "max_width": 1920,
+               "max_caption_chars": 2200, "max_hashtags": 30},
+    )
+    # Episode 20 is BOTH newer AND in ready_h264 — auto_publish must STILL pick 04_Virat first!
+    drive = _FakeDrive([
+        {"id": "v20", "name": "Jersey_Unfolded_20_Yashasvi_Jaiswal.mp4", "size": "8000000", "createdTime": "2026-12-25T10:00:00Z"},
+        {"id": "v04", "name": "Jersey_Unfolded_04_Virat_Kohli.mp4", "size": "8000000", "createdTime": "2026-12-24T10:00:00Z"},
+    ])
+    state = State(data={"ready_h264": ["v20"]})
+    ig = _FakeIG(followers=10, media_count=1)
+    tg = _FakeTG()
+
+    ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 25, 21, 0, tzinfo=IST), ig_factory=lambda p: ig)
+    assert ok is True
+    assert state.get("v04")["status"] == POSTED
+    assert state.get("v20") is None

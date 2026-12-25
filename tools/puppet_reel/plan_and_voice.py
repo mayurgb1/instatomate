@@ -54,8 +54,11 @@ def gemini_json(headers: dict, prompt: str, schema: dict, audio_b64: str | None 
     parts.append({"text": prompt})
 
     last_err = ""
-    for model in ("gemini-3-flash-preview", "gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"):
-        for _ in range(2):
+    for model in ("gemini-3-flash-preview", "gemini-4-helium", "gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"):
+        is_g4 = model.startswith("gemini-4-")
+        attempts = 1 if is_g4 else 2
+        req_timeout = 15 if is_g4 else max(timeout, 75)
+        for _ in range(attempts):
             body = {
                 "contents": [{"parts": parts}],
                 "generationConfig": {
@@ -65,15 +68,16 @@ def gemini_json(headers: dict, prompt: str, schema: dict, audio_b64: str | None 
                 },
             }
             if "3-flash" in model:
-                body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 384}
+                body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 512}
             try:
                 r = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    headers=headers, json=body, timeout=max(timeout, 75),
+                    headers=headers, json=body, timeout=req_timeout,
                 )
             except requests.RequestException as exc:
                 last_err = f"{model} timeout/network: {exc}"
-                time.sleep(1.5)
+                if not is_g4:
+                    time.sleep(1.5)
                 continue
             if r.status_code == 200:
                 cands = r.json().get("candidates") or [{}]
@@ -84,10 +88,46 @@ def gemini_json(headers: dict, prompt: str, schema: dict, audio_b64: str | None 
                     return json.loads(m.group(0), strict=False)
             last_err = f"{model} HTTP {r.status_code}: {r.text[:200]}"
             if r.status_code in (429, 503):
-                time.sleep(1.5)
+                if not is_g4:
+                    time.sleep(1.5)
                 continue
             break
     raise RuntimeError(f"gemini_json failed: {last_err}")
+
+
+def fetch_cricketer_portrait(hero_name: str, dest_path: Path) -> Path | None:
+    """Fetch a clean real reference portrait photo of the cricketer from Wikipedia's free public REST API
+    so the paper-puppet caricature generator locks onto accurate real-life facial anatomy ($0, no API key)."""
+    name = (hero_name or "").strip()
+    if not name:
+        return None
+    slug = name.replace(" ", "_")
+    hdr = {"User-Agent": "InstatomateStudio/1.0 (https://github.com/mayurgb1/instatomate)"}
+    for candidate in (slug, f"{slug}_(cricketer)"):
+        try:
+            r = requests.get(
+                f"https://en.wikipedia.org/api/rest_v1/page/summary/{candidate}",
+                headers=hdr,
+                timeout=15,
+            )
+            if r.status_code != 200:
+                continue
+            data = r.json()
+            urls = [
+                (data.get("thumbnail") or {}).get("source") or "",
+                (data.get("originalimage") or {}).get("source") or "",
+            ]
+            for img_url in urls:
+                if not img_url:
+                    continue
+                ir = requests.get(img_url, headers=hdr, timeout=25)
+                if ir.status_code == 200 and len(ir.content) > 8000:
+                    dest_path.parent.mkdir(parents=True, exist_ok=True)
+                    dest_path.write_bytes(ir.content)
+                    return dest_path
+        except Exception:  # noqa: BLE001
+            continue
+    return None
 
 
 def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
@@ -95,40 +135,42 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
     prompt = (
         "You are an elite director for a viral 9:16 2D paper-cutout marionette puppet theater Reel.\n"
         + niche_line +
-        "Convert the user's exact script below into a fast 16-to-22 beat storyboard mapped onto 16 distinct visual panels "
-        "(which will be drawn as 4 x 2x2 storyboard grids).\n\n"
+        "Convert the user's exact script below into a fast 12-to-18 beat storyboard mapped onto distinct visual panels.\n\n"
         f"SCRIPT:\n{raw_script.strip()}\n\n"
         "STRICT RULES:\n"
         "1. Keep EVERY sentence of the user's script in exact order without dropping or rewriting their words! "
-        "Split naturally into ~16 to 22 short punchy beats (1 short sentence per beat).\n"
-        "2. `hero_desc`: Write a STRICT VISUAL CHARACTER SHEET (45-70 words) for a flat front-facing cardstock marionette puppet — "
-        "ALWAYS lock: (a) explicit gender & age ('young Indian MALE cricketer, ~20 years old' or 'young Indian FEMALE cricketer'), "
-        "(b) exact face shape, warm medium-brown skin tone, thick eyebrows, dark dot eyes, and exact hair/facial-hair/turban silhouette, "
-        "(c) exact Act-1 humble outfit colors & Act-2 plain cricket jersey colors, (d) round gold brass split-pin brad rivets at shoulders, elbows, knees "
-        "(NEVER put real player/team names or logos in `hero_desc` or `panels`!).\n"
-        "3. `panels`: Exactly 16 visual scene descriptions (indices 0..15). Each panel MUST describe a flat front-facing "
-        "paper-cutout puppet scene with iconic theatrical poses (arms raised in triumph, head bowed in grief, etc.), "
-        "NO text/letters/numbers/logos in the art, and set `mood` to one of:\n"
+        "Split naturally into crisp punchy beats (1 short sentence per beat).\n"
+        "2. `cricketer_name`: The exact full real name of the cricketer featured in this script (e.g. 'Virat Kohli', 'Rohit Sharma', 'Sachin Tendulkar').\n"
+        "3. `hero_desc`: Write a STRICT HIGH-LIKENESS CARICATURE CHARACTER SHEET (55-80 words) for a flat front-facing "
+        "2D watercolor cardstock marionette puppet of THIS EXACT CRICKETER — NEVER use generic 'dot eyes'! "
+        "Explicitly describe: (a) the cricketer's REAL recognizable facial anatomy (exact jawline/cheeks, exact expressive eyes & "
+        "signature eyebrows, exact nose bridge, exact iconic hairstyle, exact beard/mustache/stubble silhouette of the real player), "
+        "(b) exact Act-1 humble youth outfit colors & Act-2/3 plain India royal-blue cricket jersey colors (zero corporate sponsor logos or text), "
+        "(c) crisp cream die-cut paper outline and visible round gold brass split-pin brad rivets at shoulders, elbows, and knees.\n"
+        "4. `panels`: Exactly 16 visual scene descriptions (indices 0..15). Each panel MUST describe a flat front-facing "
+        "paper-cutout puppet scene with iconic theatrical poses (NO helmet grille covering the cricketer's face! NO text/letters/numbers/logos in the art!), "
+        "explicitly noting when it is the younger early-career version vs the iconic adult hero reveal/climax version, and set `mood` to:\n"
         "   - 'NIGHT' (deep purple starry night sky for tragedy/rejection/struggle)\n"
         "   - 'GOLD' (warm golden-hour yellow sky with soft paper clouds for childhood/family/hope/closure)\n"
         "   - 'STADIUM' (bright stadium floodlights & colorful blurred crowd dots for action/climax/victory).\n"
-        "4. `scenes`: One item per spoken sentence:\n"
+        "5. `scenes`: One item per spoken sentence:\n"
         "   - `devanagari`: Natural Hindi Devanagari script for TTS voiceover (keep crisp English nouns like 'World Cup', "
-        "'hat-trick', 'ticket collector' in English letters if clearer for pronunciation).\n"
+        "'hat-trick', 'pull shot' in English letters if clearer for pronunciation).\n"
         "   - `roman`: Exact Roman Hinglish sentence for the bottom karaoke badge.\n"
         "   - `acting_tag`: Short Gemini TTS bracket cue like '[curious, intriguing hook]', '[warm nostalgia]', "
         "'[sudden shock, tense]', '[hushed, heavy heartbreak]', '[fierce turning point]', '[electric excitement]', "
         "'[curious suspenseful reveal]', '[warm, clever closing punchline]'.\n"
-        "   - `top_strip`: TWO-CLAUSE UPPERCASE Roman Hinglish summary strip separated by ' — ' (e.g. 'KHARAGPUR STATION — TTE KI NAUKRI', max 34 chars, NEVER leave a trailing dash, and NEVER reveal the player's name in `top_strip` before the 'Naam —' reveal sentence!).\n"
+        "   - `top_strip`: TWO-CLAUSE UPPERCASE Roman Hinglish summary strip separated by ' — ' (e.g. 'KHALI JEB — BADA SAPNA', max 34 chars, NEVER leave a trailing dash, and NEVER reveal the player's name in `top_strip` before the 'Naam —' reveal sentence!).\n"
         "   - `bubble`: Empty string '' on most beats, OR a punchy 1-2 word UPPERCASE exclamation on 4-5 peak beats.\n"
         "   - `panel_idx`: Integer 0..15 mapping this beat to its visual panel.\n"
         "   - `zoom`: 1.0 normally, or 1.18 when sharing a panel with the previous beat.\n"
-        "   - `dramatic_pause`: true on major emotional turns/reveals (~5-7 beats), false otherwise."
+        "   - `dramatic_pause`: true on major emotional turns/reveals (~4-6 beats), false otherwise."
     )
     schema = {
         "type": "OBJECT",
         "properties": {
             "title": {"type": "STRING"},
+            "cricketer_name": {"type": "STRING"},
             "hero_desc": {"type": "STRING"},
             "panels": {
                 "type": "ARRAY",
@@ -160,7 +202,7 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
                 },
             },
         },
-        "required": ["title", "hero_desc", "panels", "scenes"],
+        "required": ["title", "cricketer_name", "hero_desc", "panels", "scenes"],
     }
     plan = gemini_json(headers, prompt, schema, timeout=50)
     panels = sorted(plan["panels"], key=lambda x: x["idx"])
@@ -168,18 +210,30 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
         panels.append(dict(panels[-1], idx=len(panels)))
     plan["panels"] = panels[:16]
     n_sc = max(1, len(plan["scenes"]))
+    hero_tokens = [t.lower() for t in re.findall(r"[A-Za-z0-9]+", str(plan.get("cricketer_name") or "")) if len(t) >= 4]
+    reveal_idx = n_sc
+    for idx_s, sc in enumerate(plan["scenes"]):
+        rom_low = str(sc.get("roman") or "").lower()
+        if "naam" in rom_low or any(re.search(rf"\b{re.escape(tok)}\b", rom_low) for tok in hero_tokens):
+            reveal_idx = idx_s
+            break
     used_panels: set[int] = set()
     for idx_s, sc in enumerate(plan["scenes"]):
-        # Smooth monotonic mapping across all 16 panels (0..15) so climax panels are never skipped!
-        ideal_p = min(15, int(round(idx_s * 15.0 / max(1, n_sc - 1))))
-        raw_p = max(0, min(15, int(sc.get("panel_idx", ideal_p))))
-        p_final = ideal_p if abs(raw_p - ideal_p) > 1 else raw_p
-        if idx_s > 0:
-            prev_p = plan["scenes"][idx_s - 1]["panel_idx"]
-            p_final = max(prev_p, min(prev_p + 1, p_final))
-        sc["panel_idx"] = p_final
-        sc["zoom"] = 1.16 if p_final in used_panels else 1.0
-        used_panels.add(p_final)
+        if n_sc <= 16:
+            # Clean 1-to-1 sequential mapping so short 10-12 scene Reels have zero wasted panels!
+            sc["panel_idx"] = idx_s
+            sc["zoom"] = 1.0
+        else:
+            # Smooth monotonic mapping across all 16 panels (0..15) for longer scripts
+            ideal_p = min(15, int(round(idx_s * 15.0 / max(1, n_sc - 1))))
+            raw_p = max(0, min(15, int(sc.get("panel_idx", ideal_p))))
+            p_final = ideal_p if abs(raw_p - ideal_p) > 1 else raw_p
+            if idx_s > 0:
+                prev_p = plan["scenes"][idx_s - 1]["panel_idx"]
+                p_final = max(prev_p, min(prev_p + 1, p_final))
+            sc["panel_idx"] = p_final
+            sc["zoom"] = 1.16 if p_final in used_panels else 1.0
+            used_panels.add(p_final)
         st = sc["top_strip"].upper().replace(" - ", " \u2014 ").replace("--", "\u2014").strip(" \u2014-")
         parts_st = [p.strip(" \u2014-") for p in st.split("\u2014") if p.strip(" \u2014-")]
         if len(parts_st) >= 2:
@@ -190,6 +244,10 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
             st = " ".join(ws[:mid]) + " \u2014 " + " ".join(ws[mid:])
         elif parts_st:
             st = parts_st[0]
+        if idx_s < reveal_idx and hero_tokens:
+            st_low = st.lower()
+            if any(re.search(rf"\b{re.escape(tok)}\b", st_low) for tok in hero_tokens):
+                st = "KAUN HAI YEH \u2014 END TAK DEKHO"
         sc["top_strip"] = st
     return plan
 
@@ -388,6 +446,12 @@ def main(argv=None) -> int:
     raw_script = script_path.read_text(encoding="utf-8").strip()
 
     plan = build_plan(headers, raw_script, niche=niche)
+    hero_name = str(plan.get("cricketer_name") or "").strip()
+    if hero_name:
+        ref_p = fetch_cricketer_portrait(hero_name, work_dir / "ref_portrait.jpg")
+        if ref_p:
+            plan["ref_portrait"] = str(ref_p)
+            print(f"REAL LIKENESS PORTRAIT FETCHED ({hero_name}) -> {ref_p}")
     (work_dir / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     scenes = plan["scenes"]
     print(f"PLAN READY ({len(scenes)} scenes, 16 panels / 4x 2x2 grids) in {time.time() - t0:.1f}s")

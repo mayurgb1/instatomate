@@ -411,12 +411,14 @@ def synthesize_emotional_bgm(
         [130.81, 196.00, 261.63, 329.63, 392.00],  # C
         [98.00,  146.83, 196.00, 246.94, 293.66],  # G
     ]
+    bass_roots = [55.00, 43.65, 65.41, 49.00]
     bar_s = 2.55
     n_bars = int(math.ceil((duration_s + 0.5) / bar_s))
 
     for b in range(n_bars):
         chord = chords[b % len(chords)]
         t0 = b * bar_s
+        progress = t0 / max(duration_s, 1.0)
         i0 = int(t0 * sr)
         bar_n = min(int((bar_s + 0.7) * sr), total_n - i0)
         if bar_n <= 0:
@@ -428,7 +430,7 @@ def synthesize_emotional_bgm(
             vib = 1.0 + 0.0020 * np.sin(2.0 * math.pi * 4.5 * tb)
             phase = 2.0 * math.pi * f_hz * np.cumsum(vib) / sr
             pad += amp * (0.74 * np.sin(phase) + 0.18 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase))
-        swell = 0.72 + 0.44 * min(1.0, max(0.0, (t0 / max(duration_s, 1.0) - 0.42) / 0.45))
+        swell = 0.72 + 0.44 * min(1.0, max(0.0, (progress - 0.42) / 0.45))
         mix[i0 : i0 + bar_n] += pad * pad_env * 0.30 * swell
 
         arp = [chord[2], chord[3], chord[4], chord[3]]
@@ -447,6 +449,26 @@ def synthesize_emotional_bgm(
                 + 0.06 * np.sin(2 * math.pi * (nf * 3.0) * tn) * np.exp(-tn * 6.5)
             )
             mix[ns : ns + nl] += tone * attack * decay * 0.22 * swell
+
+        # Climax emotional lift during final 35% of the Reel (soaring violin/bell + deep bass pulse!)
+        if progress >= 0.65:
+            lift = min(1.0, (progress - 0.65) / 0.22)
+            # Subtle deep cinematic bass pulse (55 -> 43.65 -> 65.41 -> 49 Hz)
+            bf = bass_roots[b % len(bass_roots)]
+            b_env = np.minimum(1.0, tb / 0.08) * np.exp(-tb * 0.75)
+            mix[i0 : i0 + bar_n] += (0.85 * np.sin(2 * math.pi * bf * tb) + 0.15 * np.sin(4 * math.pi * bf * tb)) * b_env * (0.28 * lift)
+            # Soaring octave-higher warm violin/bell counter-melody on beats 1 & 3
+            for beat_i, mf in [(0, chord[4] * 2.0), (2, chord[3] * 2.0)]:
+                ms = int((t0 + beat_i * step_s) * sr)
+                ml = min(int(1.55 * sr), total_n - ms)
+                if ml <= 0:
+                    continue
+                tm = np.arange(ml, dtype=np.float32) / sr
+                m_vib = 1.0 + 0.0028 * np.sin(2.0 * math.pi * 5.2 * tm)
+                m_ph = 2.0 * math.pi * mf * np.cumsum(m_vib) / sr
+                m_env = np.minimum(1.0, tm / 0.09) * np.exp(-tm * 1.45)
+                mel = 0.72 * np.sin(m_ph) + 0.20 * np.sin(2 * m_ph) + 0.08 * np.sin(3 * m_ph)
+                mix[ms : ms + ml] += mel * m_env * (0.16 * lift)
 
     # Gentle warm hall reverb
     rev = mix.copy()
@@ -490,9 +512,9 @@ def mix_voice_with_bgm(
     out_wav: Path,
     *,
     transition_times: list[float] | None = None,
-    bgm_volume: float = 0.15,
+    bgm_volume: float = 0.28,
 ) -> Path:
-    """Mix synthesized emotional BGM cleanly at -18 dB underneath the voiceover."""
+    """Mix synthesized emotional BGM cleanly underneath the voiceover (normalize=0 so BGM stays warm & audible!)."""
     bgm_wav = out_wav.with_name(out_wav.stem + "_bgm_raw.wav")
     synthesize_emotional_bgm(duration_s, bgm_wav, transition_times=transition_times)
     fade_out_st = max(0.8, duration_s - 1.5)
@@ -502,8 +524,8 @@ def mix_voice_with_bgm(
             "-i", str(voice_wav),
             "-i", str(bgm_wav),
             "-filter_complex",
-            f"[0:a]volume=1.05[vo];[1:a]volume={bgm_volume:.2f},afade=t=in:st=0:d=1.0,afade=t=out:st={fade_out_st:.2f}:d=1.4[bg];"
-            "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=0.95[aout]",
+            f"[0:a]volume=1.00[vo];[1:a]volume={bgm_volume:.2f},afade=t=in:st=0:d=0.9,afade=t=out:st={fade_out_st:.2f}:d=1.4[bg];"
+            "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.94[aout]",
             "-map", "[aout]", "-ar", "48000", "-ac", "2", str(out_wav),
         ],
         check=True,
