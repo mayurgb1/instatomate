@@ -53,8 +53,51 @@ def _safe_slug(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", name.strip()).strip("_") or "Hero"
 
 
-def compute_buffer_plan(memory: dict, queue_count: int) -> dict:
-    target = int(memory.get("target_queue_buffer", 4))
+def _detect_live_trending_cricketers(candidates: list[str]) -> list[str]:
+    """Use free SERPER_API_KEY or TAVILY_API_KEY (if present) to detect which backlog heroes
+    are trending in Indian cricket news THIS WEEK so we hijack live national search traffic."""
+    if not candidates:
+        return []
+    load_dotenv(REPO_ROOT / ".env")
+    serper_key = os.environ.get("SERPER_API_KEY", "").strip()
+    tavily_key = os.environ.get("TAVILY_API_KEY", "").strip()
+    blob = ""
+    try:
+        if serper_key:
+            r = requests.post(
+                "https://google.serper.dev/news",
+                headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
+                json={"q": "Indian cricket trending player hero innings news", "gl": "in", "tbs": "qdr:w", "num": 15},
+                timeout=10,
+            )
+            if r.status_code == 200:
+                blob = " ".join(
+                    f"{n.get('title', '')} {n.get('snippet', '')}" for n in (r.json().get("news") or [])
+                ).lower()
+        elif tavily_key:
+            r = requests.post(
+                "https://api.tavily.com/search",
+                json={"api_key": tavily_key, "query": "trending Indian cricket player hero news this week", "days": 7, "max_results": 10},
+                timeout=10,
+            )
+            if r.status_code == 200:
+                blob = " ".join(
+                    f"{n.get('title', '')} {n.get('content', '')}" for n in (r.json().get("results") or [])
+                ).lower()
+    except Exception:  # noqa: BLE001
+        return []
+    if not blob:
+        return []
+    hits = []
+    for hero in candidates:
+        last = hero.strip().split()[-1].lower()
+        if len(last) >= 4 and re.search(rf"\b{re.escape(last)}\b", blob):
+            hits.append(hero)
+    return hits
+
+
+def compute_buffer_plan(memory: dict, queue_count: int, *, check_live_trends: bool = False) -> dict:
+    target = int(memory.get("target_queue_buffer", 6))
     max_batch = int(memory.get("max_reels_per_batch", 2))
     deficit = max(0, target - max(0, int(queue_count)))
     needed = min(max_batch, deficit)
@@ -62,12 +105,24 @@ def compute_buffer_plan(memory: dict, queue_count: int) -> dict:
     produced_heroes = {str(p.get("hero", "")).strip().lower() for p in memory.get("produced") or []}
     backlog = sorted(memory.get("backlog") or [], key=lambda x: int(x.get("priority", 999)))
     available = [b for b in backlog if str(b.get("hero", "")).strip().lower() not in produced_heroes]
+
+    trending_hits: list[str] = []
+    if check_live_trends and available:
+        trending_hits = _detect_live_trending_cricketers([str(b.get("hero", "")) for b in available])
+        if trending_hits:
+            hit_set = {h.lower() for h in trending_hits}
+            available = (
+                [b for b in available if str(b.get("hero", "")).lower() in hit_set]
+                + [b for b in available if str(b.get("hero", "")).lower() not in hit_set]
+            )
+
     return {
         "queue_count": int(queue_count),
         "target_queue_buffer": target,
         "deficit": deficit,
         "needed_now": needed,
         "next_episode_number": int(memory.get("next_episode_number", len(produced_heroes) + 1)),
+        "live_trending_matches": trending_hits,
         "recommended": available[:needed],
         "remaining_backlog_count": len(available),
     }
@@ -137,7 +192,7 @@ def cmd_status(args) -> int:
 
     p2 = (growth.get("pages") or {}).get(memory.get("page_key", "page2")) or {}
     q_count = args.queue_count if args.queue_count is not None else int(p2.get("queue_remaining", 0))
-    plan = compute_buffer_plan(memory, q_count)
+    plan = compute_buffer_plan(memory, q_count, check_live_trends=True)
     out = {
         "channel": memory.get("channel", "@jersey_unfolded"),
         "drive_folder_id": memory.get("drive_folder_id", ""),
@@ -181,7 +236,7 @@ def cmd_write_script(args) -> int:
     produced_hooks = [p.get("hook", "") for p in (memory.get("produced") or [])[-3:] if p.get("hook")]
 
     hero = args.hero.strip()
-    min_score = int(getattr(args, "min_score", 88))
+    min_score = int(getattr(args, "min_score", 90))
     max_rounds = int(getattr(args, "max_rounds", 5))
     angle = (args.angle or "").strip()
     if not angle:
@@ -249,22 +304,21 @@ def cmd_write_script(args) -> int:
             + (f"Core struggle / hook seed: {angle}\n" if angle else "")
             + (f"Proven channel hooks (match their violent-contrast punch, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
             + revision_block
-            + f"\nSTRICT VIRAL BLUEPRINT (must pass Retention Critic >= {min_score}/100):\n"
-            "1. WORD COUNT: strictly 115 to 136 words (43–47 seconds in natural Charon voice).\n"
-            "2. BEAT 1 (0–2.5s VIOLENT CONTRAST HOOK): Never open with calm scenery! Open with a 1-sentence punchy contrast "
-            "like 'Jis ladke ko <humiliating real struggle>, usne <historic cricket miracle>!' "
-            f"STRICT MYSTERY: NEVER mention '{hero}' or any nickname anywhere in the first 75% of the script!\n"
-            "3. STACCATO RHYTHM (~17–20 short sentences): Use crisp em-dashes ' — ' and exclamation marks '!' for natural "
-            "voiceover punch (e.g. '<Hometown> — <vivid humble detail>.', 'Sab bole — khatam!'). Cover: humble roots/family "
-            "sacrifice -> painful rejection/rock-bottom -> fierce turning point -> high-pressure match climax.\n"
-            f"4. DELAYED REVEAL (at ~78–84% word mark): Drop 'Naam — {hero}!' followed by 1 roaring triumph sentence.\n"
-            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' directly reusing the exact physical object/place "
-            "from Beat 1 (e.g. ticket puncher, station, cylinder, tent, truck) so the loop feels goosebumps-worthy.\n"
+            + f"\nSTRICT 1-MILLION-VIEW BLUEPRINT (must pass Retention Critic >= {min_score}/100):\n"
+            "1. WORD COUNT: strictly 106 to 124 words (razor-tight 37–42 seconds in Charon voice for >1.35x replay ratio!).\n"
+            "2. BEAT 1 (0–2.2s VIOLENT CONTRAST HOOK): Never open with calm scenery! Open with an impossible, shocking real truth "
+            "like 'Jis ladke ke Papa raat teen baje guzar gaye, woh subah nau baje batting karne utar gaya!' "
+            f"STRICT MYSTERY: NEVER mention '{hero}' or any nickname anywhere in the first 78% of the script!\n"
+            "3. MID-VIDEO GOOSEBUMPS SPIKE (~20s mark): Put the single rawest, most tear-jerking real sacrifice right in the middle "
+            "using crisp staccato sentences with ' — ' and '!'.\n"
+            f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 roaring triumph sentence.\n"
+            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' directly reusing the exact physical noun/image "
+            "from Beat 1 so the 60ms loop cut snaps seamlessly back into Sentence 1!\n"
             "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
-            "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish:\n"
+            "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish engineered for DM SHARES + COMMENTS:\n"
             "   - Line 1 (<=100 chars, ZERO player-name spoiler): scroll-stopping curiosity hook (max 1 emoji)\n"
             "   - Line 2 (ZERO player-name spoiler): short searchable Reels SEO sentence\n"
-            "   - Line 3: ONE high-intent engagement trigger (e.g. '75% se pehle naam guess kiya tha? Comment mein batao!' OR 'Send this to a true cricket fan!')\n"
+            "   - Line 3: High-velocity IDENTITY DM-SHARE + CLUE trigger: 'Kis clue pe naam pakda? Comment karo aur apne sabse bade cricket dost ko bhejo! 🏏'\n"
             "   - Blank line + exactly 14 tiered Indian cricket hashtags (no spam like #f4f/#l4l)."
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
@@ -305,7 +359,7 @@ def cmd_write_script(args) -> int:
         if score > best_score:
             best_score = score
             best_draft = {**draft, "critic": crit, "round": rnd}
-        if score >= min_score and not leaked and 108 <= wc <= 145:
+        if score >= min_score and not leaked and 100 <= wc <= 132:
             break
 
     out_dir = Path(args.out).resolve()
@@ -428,7 +482,7 @@ def main(argv=None) -> int:
     p_ws.add_argument("--hero", required=True)
     p_ws.add_argument("--angle", default="")
     p_ws.add_argument("--out", required=True)
-    p_ws.add_argument("--min-score", type=int, default=88)
+    p_ws.add_argument("--min-score", type=int, default=90)
     p_ws.add_argument("--max-rounds", type=int, default=5)
     p_ws.set_defaults(fn=cmd_write_script)
 

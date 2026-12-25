@@ -402,14 +402,14 @@ def main(argv=None) -> int:
     all_clips = [c for sub in split_acts for c in sub]
     sr = all_clips[0][1]
 
-    est_pauses = sum(0.38 if i == len(scenes) - 1 else (0.25 if scenes[i].get("dramatic_pause") else 0.16) for i in range(len(scenes)))
+    est_pauses = sum(0.06 if i == len(scenes) - 1 else (0.24 if scenes[i].get("dramatic_pause") else 0.15) for i in range(len(scenes)))
     raw_speech_s = sum(len(c[0]) / float(sr) for c in all_clips)
     est_total = raw_speech_s + est_pauses
     tempo = 1.0
-    if est_total > 47.5:
-        tempo = min(1.10, raw_speech_s / max(10.0, 45.0 - est_pauses))
-    elif est_total < 38.5 and len(scenes) >= 16:
-        tempo = max(0.93, raw_speech_s / max(10.0, 41.5 - est_pauses))
+    if est_total > 44.5:
+        tempo = min(1.10, raw_speech_s / max(10.0, 42.5 - est_pauses))
+    elif est_total < 34.5 and len(scenes) >= 15:
+        tempo = max(0.94, raw_speech_s / max(10.0, 36.5 - est_pauses))
 
     full_pieces = []
     timeline = []
@@ -424,7 +424,10 @@ def main(argv=None) -> int:
             seg, _ = read_pcm(to)
             ti.unlink(missing_ok=True); to.unlink(missing_ok=True)
 
-        pad_s = 0.38 if idx == len(scenes) - 1 else (0.25 if sc.get("dramatic_pause") else 0.16)
+        # 60ms invisible loop tail on final beat so Instagram snaps straight back into Beat 1!
+        pad_s = 0.06 if idx == len(scenes) - 1 else (0.24 if sc.get("dramatic_pause") else 0.15)
+        if idx == len(scenes) - 1:
+            sc = {**sc, "top_strip": "CRICKET DOST KO BHEJO \u2014 SHARE KARO"}
         block = np.concatenate([seg, np.zeros(int(sr * pad_s), dtype=np.int16)])
         full_pieces.append(block)
 

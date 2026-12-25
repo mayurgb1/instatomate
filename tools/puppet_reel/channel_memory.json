@@ -14,7 +14,7 @@
       "filename": "Jersey_Unfolded_01_Rinku_Singh_5_Sixes.mp4",
       "hook": "Jis ladke ko jhaadu-pochhe ki naukri mili thi, usne paanch ball mein itihaas palat diya!",
       "produced_at": "2026-12-24",
-      "views": 1196,
+      "views": 1197,
       "replay_x": 1.16,
       "shares": 0,
       "saves": 1
@@ -69,97 +69,102 @@
   ],
   "backlog": [
     {
+      "priority": 1,
+      "hero": "Virat Kohli",
+      "hook_seed": "Raat teen baje Papa ka saaya uth gaya... aur subah nau baje 18 saal ka ladka pads pehen ke crease pe khada tha — 90 run maare aur seedha shamshaan gaya!"
+    },
+    {
+      "priority": 2,
+      "hero": "Yuvraj Singh",
+      "hook_seed": "World Cup match ke beech maidaan pe khoon ki ulti kar raha tha, fefde mein cancer ka tumor tha — umpire bola bahar chalo, woh bola aaj India jeeta ke hi jaunga!"
+    },
+    {
+      "priority": 3,
+      "hero": "Rishabh Pant",
+      "hook_seed": "Subah paanch baje highway pe gaadi chaar baar palti aur aag lag gayi — doctors bole chalna mushkil hai, 454 din baad usne World Cup utha liya!"
+    },
+    {
       "priority": 4,
-      "hero": "Jasprit Bumrah",
-      "hook_seed": "Ek hi joota aur ek hi t-shirt pehen kar 14 saal ka ladka practice jaata tha — aaj duniya uske yorker se kaampti hai!"
+      "hero": "Hardik Pandya",
+      "hook_seed": "Bank mein sirf teen sau rupaye the, loan walon ne ghar ke saamne Papa ki gaadi kheench li — teen saal paanch rupaye ki Maggi kha kar World Cup final ka aakhri over jeetaya!"
     },
     {
       "priority": 5,
-      "hero": "Hardik Pandya",
-      "hook_seed": "Paanch rupaye ki Maggi kha kar 3 saal cricket khela, log kehte the — shauk hai, future nahi!"
+      "hero": "Jasprit Bumrah",
+      "hook_seed": "Paanch saal ki umar mein Papa chale gaye, ek hi phata joota aur ek hi t-shirt roz raat dho kar pehenta tha — aaj duniya uske yorker se kaampti hai!"
     },
     {
       "priority": 6,
-      "hero": "Virat Kohli",
-      "hook_seed": "Aaj subah Papa guzar gaye... phir bhi 18 saal ka ladka stadium pahuncha aur 90 run maare!"
-    },
-    {
-      "priority": 7,
       "hero": "Rohit Sharma",
       "hook_seed": "School fees dene ke paise nahi the, coach ne kaha — tera batting free kar dunga bas khelna mat chhod!"
     },
     {
-      "priority": 8,
-      "hero": "Yuvraj Singh",
-      "hook_seed": "Match ke beech khoon ki ulti aa rahi thi, doctors bole ruk jao — usne India ko World Cup jeeta diya!"
-    },
-    {
-      "priority": 9,
+      "priority": 7,
       "hero": "Suryakumar Yadav",
       "hook_seed": "30 saal ki umar tak log kehte rahe — too late ho gaya! 360 degree ne sabka munh band kar diya!"
     },
     {
-      "priority": 10,
+      "priority": 8,
       "hero": "Ravindra Jadeja",
       "hook_seed": "Papa security guard the, Maa ki jaan chali gayi — 17 saal ka ladka cricket chhodne hi wala tha!"
     },
     {
-      "priority": 11,
+      "priority": 9,
       "hero": "Tilak Varma",
       "hook_seed": "Papa electrician the, bat khareedne ke paise nahi the — coach ne scooter pe bitha kar future banaya!"
     },
     {
-      "priority": 12,
+      "priority": 10,
       "hero": "Sanju Samson",
       "hook_seed": "10 saal bench pe baitha, baar baar drop hua — jis din mauka mila, record book hi faad di!"
     },
     {
-      "priority": 13,
+      "priority": 11,
       "hero": "Arshdeep Singh",
       "hook_seed": "Ek chhoote hue catch ne poore desh ka gussa iske upar utaar diya — 2 saal baad isi ne World Cup final bachaya!"
     },
     {
-      "priority": 14,
+      "priority": 12,
       "hero": "Shreyas Iyer",
       "hook_seed": "Central contract chheena, kamar ki surgery hui — sab bole career khatm! Agle hi saal sabse bada match-winner bana!"
     },
     {
-      "priority": 15,
+      "priority": 13,
       "hero": "Sachin Tendulkar",
       "hook_seed": "16 saal ka bachha, naak se khoon beh raha tha — bowler bola ghar jao, bachha bola Main khelega!"
     },
     {
-      "priority": 16,
+      "priority": 14,
       "hero": "Kapil Dev",
       "hook_seed": "Angrezi nahi aati thi, 175 pe 5 gir gaye the — team ke kaptaan ne akele itihaas ka sabse bada ulta-pher kar diya!"
     },
     {
-      "priority": 17,
+      "priority": 15,
       "hero": "Gautam Gambhir",
       "hook_seed": "97 pe out hua, 91 wale ko saara credit mil gaya — par asli match-winner ko desh kabhi nahi bhoola!"
     },
     {
-      "priority": 18,
+      "priority": 16,
       "hero": "Axar Patel",
       "hook_seed": "Log use sirf doosra bowler samajhte the — World Cup final mein usne sabse bade stage pe toofan la diya!"
     },
     {
-      "priority": 19,
+      "priority": 17,
       "hero": "Kuldeep Yadav",
       "hook_seed": "Rejection itna toota tha ki cricket chhodne ka soch liya — ek saal ki khamoshi ne India ka sabse khatarnak chinaman bana diya!"
     },
     {
-      "priority": 20,
+      "priority": 18,
       "hero": "Smriti Mandhana",
       "hook_seed": "Bhai ki practice dekhne jaati thi, 11 saal mein ladkiyon ke stage pe aag laga di!"
     },
     {
-      "priority": 21,
+      "priority": 19,
       "hero": "Shashank Singh",
       "hook_seed": "Auction mein galti se khareeda gaya player... 4 mahine baad team ka sabse bada hero ban gaya!"
     },
     {
-      "priority": 22,
+      "priority": 20,
       "hero": "Zaheer Khan",
       "hook_seed": "Papa bole engineering kar le, cricket se ghar nahi chalta — chhote se shehar ka ladka left-arm legend ban gaya!"
     }
