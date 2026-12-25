@@ -475,3 +475,29 @@ def test_storybook_bgm_synthesizer_and_frame_payload(tmp_path):
     assert pl0["inTransition"] is False and pl0["chunkWords"] == ["RAAT", "TEEN"]
     pl1 = build_frame_payload(scenes, env, [0, 60], [60, 60], 1, 3)
     assert pl1["inTransition"] is True and pl1["prev"]["sceneIdx"] == 0
+
+
+def test_realistic_skinned_rig_keying_and_two_bone_warp():
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from tools.puppet_reel.realistic_skinned_rig import key_realistic_rgba, warp_two_bone_limb
+
+    im = Image.new("RGB", (320, 480), (0, 255, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([110, 80, 210, 400], fill=(28, 92, 200))
+    rgba = key_realistic_rgba(im)
+    assert rgba.shape[2] == 4
+    assert rgba[0, 0, 3] == 0
+    assert rgba[rgba.shape[0] // 2, rgba.shape[1] // 2, 3] > 240
+
+    limb_rgba = np.zeros((260, 260, 4), dtype=np.uint8)
+    limb_rgba[40:200, 115:145] = [220, 170, 130, 255]
+    info = {
+        "rgba": limb_rgba,
+        "p1": np.array([130.0, 50.0], dtype=np.float32),
+        "p2": np.array([130.0, 125.0], dtype=np.float32),
+        "p3": np.array([130.0, 195.0], dtype=np.float32),
+    }
+    warped, (rx0, ry0), wr_pos = warp_two_bone_limb(info, -45.0, -35.0, pad=180)
+    assert warped.shape[2] == 4 and int(warped[..., 3].max()) > 200
+    assert rx0 >= 0 and ry0 >= 0 and len(wr_pos) == 2
