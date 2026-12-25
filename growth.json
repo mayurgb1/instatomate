@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-25T06:18:09+00:00",
+  "updated_at": "2026-12-25T07:32:30+00:00",
   "pages": {
     "page2": {
-      "updated_at": "2026-12-25T06:18:09+00:00",
+      "updated_at": "2026-12-25T07:32:30+00:00",
       "page_name": "Jersey Unfolded",
       "username": "jersey_unfolded",
       "followers_count": 5,
       "follows_count": 10,
-      "media_count": 1,
-      "followers_delta": -1,
-      "followers_delta_today": -1,
-      "posts_today": 0,
+      "media_count": 2,
+      "followers_delta": 0,
+      "followers_delta_today": 0,
+      "posts_today": 1,
       "daily_quota": 2,
       "queue_remaining": 2,
       "runway_days": 1.0,
@@ -21,9 +21,9 @@
         "bar": "░░░░░░░░░░",
         "stage": "🌱 Warm-Up"
       },
-      "recent_reels_count": 1,
-      "views": 1196,
-      "reach": 1029,
+      "recent_reels_count": 2,
+      "views": 1197,
+      "reach": 1031,
       "likes": 40,
       "comments": 1,
       "saves": 1,
@@ -33,26 +33,37 @@
       "best_reel": {
         "id": "18007704920805667",
         "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-        "views": 1196,
-        "reach": 1029,
+        "views": 1197,
+        "reach": 1031,
         "replay_x": 1.16,
         "shares": 0,
         "saves": 1,
         "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/"
       },
       "top_hooks": [
-        "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨"
+        "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
+        "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏"
       ],
       "recent_reels": [
         {
           "id": "18007704920805667",
           "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-          "views": 1196,
-          "reach": 1029,
+          "views": 1197,
+          "reach": 1031,
           "replay_x": 1.16,
           "saves": 1,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/"
+        },
+        {
+          "id": "18080278979782637",
+          "hook": "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏",
+          "views": 0,
+          "reach": 0,
+          "replay_x": 0.0,
+          "saves": 0,
+          "shares": 0,
+          "permalink": "https://www.instagram.com/reel/DhXPveBArxf/"
         }
       ],
       "history": [
@@ -87,6 +98,18 @@
           "media_count": 1,
           "views": 1196,
           "reach": 1029,
+          "avg_replay_x": 1.16,
+          "saves": 1,
+          "shares": 0,
+          "queue_remaining": 2
+        },
+        {
+          "ts": "2026-12-25T07:32:30+00:00",
+          "day": "2026-12-25",
+          "followers": 5,
+          "media_count": 2,
+          "views": 1197,
+          "reach": 1031,
           "avg_replay_x": 1.16,
           "saves": 1,
           "shares": 0,

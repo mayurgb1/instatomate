@@ -27,6 +27,11 @@
         "empty_alerted": true,
         "posts": 1,
         "prompts": 0
+      },
+      "2026-12-25": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 0
       }
     }
   },
@@ -106,6 +111,22 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-24T12:18:39+00:00"
+    },
+    "18xJUMji5rsU9pbiP6S9TLpP2nPMbxEZN": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17932147893220975",
+      "media_id": "18080278979782637",
+      "message_id": null,
+      "name": "Jersey_Unfolded_03_MS_Dhoni.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhXPveBArxf/",
+      "queued_at": "2026-12-25T07:30:37+00:00",
+      "queued_day": "2026-12-25",
+      "status": "posted",
+      "txt_id": "1rbymI-EEMx1phVXGick20Cq0n1vfvMyx",
+      "updated_at": "2026-12-25T07:32:28+00:00"
     },
     "19WsELp9E-Xx6RVQr5hHC-Du6c9iKVgG9": {
       "attempts": 1,
@@ -629,7 +650,9 @@
     "19WsELp9E-Xx6RVQr5hHC-Du6c9iKVgG9",
     "17ntm66lli3npqUPumJh6XImud901NT3t",
     "1489WSG2Wa6ck66wxU0ucMX2mESjleJmS",
-    "1SssQ9BKOOLHr6ACUHWvZ1IotqvMn6RhC"
+    "1SssQ9BKOOLHr6ACUHWvZ1IotqvMn6RhC",
+    "1SMuc2D4EsSjzCoWwJq19GmpaWayLOJGn",
+    "15B3T_vv-0gHsWjaKgSQHC1Tw5n9SGPK1"
   ],
   "slots_done": {
     "page1": [
@@ -654,7 +677,8 @@
     "page2": [
       "2026-12-24 20:23",
       "2026-12-24 20:25",
-      "2026-12-24 21:00"
+      "2026-12-24 21:00",
+      "2026-12-25 13:00"
     ]
   },
   "telegram_offset": 131109094
