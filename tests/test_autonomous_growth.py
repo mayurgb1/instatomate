@@ -452,3 +452,26 @@ def test_animated_puppet_chroma_key_pose_registration_and_word_sync(tmp_path):
     env = compute_audio_envelope(wav_p, fps=30)
     assert env[2] < 0.05  # silent start
     assert max(env[10:20]) > 0.75  # loud speech middle
+
+
+def test_storybook_bgm_synthesizer_and_frame_payload(tmp_path):
+    import wave
+    import numpy as np
+    from tools.puppet_reel.render_storybook_reel import build_frame_payload, synthesize_emotional_bgm
+
+    bgm_p = tmp_path / "bgm.wav"
+    synthesize_emotional_bgm(4.0, bgm_p, sr=22050)
+    with wave.open(str(bgm_p), "rb") as wf:
+        assert wf.getnchannels() == 2
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+    assert len(pcm) > 44100 and np.max(np.abs(pcm)) > 5000
+
+    scenes = [
+        {"dur": 2.0, "words": [[0.0, 0.9, "Raat"], [0.9, 1.8, "teen"]]},
+        {"dur": 2.0, "words": [[0.0, 1.0, "Subah"], [1.0, 1.9, "batting"]]},
+    ]
+    env = [0.4] * 130
+    pl0 = build_frame_payload(scenes, env, [0, 60], [60, 60], 0, 10)
+    assert pl0["inTransition"] is False and pl0["chunkWords"] == ["RAAT", "TEEN"]
+    pl1 = build_frame_payload(scenes, env, [0, 60], [60, 60], 1, 3)
+    assert pl1["inTransition"] is True and pl1["prev"]["sceneIdx"] == 0

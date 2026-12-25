@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Jersey Unfolded — 2D Skeletal Paper-Storybook Studio</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #111; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d', { alpha: false });
+const offPrev = document.createElement('canvas'); offPrev.width = W; offPrev.height = H;
+const ctxPrev = offPrev.getContext('2d', { alpha: false });
+const offCurr = document.createElement('canvas'); offCurr.width = W; offCurr.height = H;
+const ctxCurr = offCurr.getContext('2d', { alpha: false });
+
+// --- Deterministic PRNG & Math Helpers ---
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeInOutCubic = t => {
+  t = clamp(t, 0, 1);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const springPop = t => {
+  t = clamp(t, 0, 1);
+  if (t === 0 || t === 1) return t;
+  return 1 - Math.cos(t * Math.PI * 2.2) * Math.exp(-t * 4.5);
+};
+
+// --- Precompute Cold-Pressed Watercolor Paper Grain & Soft Vignette ---
+const paperCanvas = document.createElement('canvas');
+paperCanvas.width = W; paperCanvas.height = H;
+(function buildPaperOverlay() {
+  const pctx = paperCanvas.getContext('2d');
+  const img = pctx.createImageData(W, H);
+  const d = img.data;
+  const rng = mulberry32(10801920);
+  // Multi-scale watercolor paper fiber noise
+  const coarseW = 135, coarseH = 240;
+  const coarse = new Float32Array(coarseW * coarseH);
+  for (let i = 0; i < coarse.length; i++) coarse[i] = (rng() - 0.5) * 26;
+
+  for (let y = 0; y < H; y++) {
+    const gy = (y / H) * (coarseH - 1);
+    const y0 = Math.floor(gy), y1 = Math.min(coarseH - 1, y0 + 1), fy = gy - y0;
+    const ny = (y / H - 0.5) * 2;
+    for (let x = 0; x < W; x++) {
+      const gx = (x / W) * (coarseW - 1);
+      const x0 = Math.floor(gx), x1 = Math.min(coarseW - 1, x0 + 1), fx = gx - x0;
+      const c00 = coarse[y0 * coarseW + x0], c10 = coarse[y0 * coarseW + x1];
+      const c01 = coarse[y1 * coarseW + x0], c11 = coarse[y1 * coarseW + x1];
+      const wave = lerp(lerp(c00, c10, fx), lerp(c01, c11, fx), fy);
+      const fine = (rng() - 0.5) * 18;
+      const nx = (x / W - 0.5) * 2;
+      const vig = Math.pow( clamp(nx * nx * 0.85 + ny * ny * 0.65, 0, 1.4), 1.3 ) * 36;
+      const delta = wave + fine - vig;
+      const idx = (y * W + x) * 4;
+      if (delta >= 0) {
+        d[idx] = 255; d[idx + 1] = 252; d[idx + 2] = 245;
+        d[idx + 3] = clamp(Math.round(delta * 1.15), 0, 38);
+      } else {
+        d[idx] = 32; d[idx + 1] = 26; d[idx + 2] = 22;
+        d[idx + 3] = clamp(Math.round(-delta * 1.35), 0, 62);
+      }
+    }
+  }
+  pctx.putImageData(img, 0, 0);
+})();
+
+// --- Precompute Stadium Crowd Dots ---
+const CROWD_COLORS = ['#E84A3C', '#3478E6', '#F4C430', '#48B868', '#F28C28', '#FAF6EE', '#9B59B6', '#2ECC71'];
+const CROWD_DOTS = [];
+(function initCrowd() {
+  const rng = mulberry32(777);
+  for (let row = 0; row < 11; row++) {
+    const cols = 42;
+    for (let col = 0; col < cols; col++) {
+      CROWD_DOTS.push({
+        rx: (col + (row % 2) * 0.5) / cols,
+        ry: row / 11,
+        color: CROWD_COLORS[Math.floor(rng() * CROWD_COLORS.length)],
+        phase: rng() * Math.PI * 2,
+        r: 10 + rng() * 3.5
+      });
+    }
+  }
+})();
+
+function drawStadiumStands(c, topY, botY, t, bounceAmp = 1.0) {
+  c.save();
+  c.fillStyle = '#334458';
+  c.fillRect(0, topY, W, botY - topY);
+  for (let i = 0; i < CROWD_DOTS.length; i++) {
+    const pt = CROWD_DOTS[i];
+    const x = pt.rx * W;
+    const y = lerp(topY + 18, botY - 16, pt.ry) + Math.sin(t * 5.5 + pt.phase) * 3.2 * bounceAmp;
+    c.beginPath();
+    c.arc(x, y, pt.r, 0, Math.PI * 2);
+    c.fillStyle = pt.color;
+    c.fill();
+    c.lineWidth = 1.3;
+    c.strokeStyle = 'rgba(25,20,18,0.45)';
+    c.stroke();
+  }
+  // Colored stadium boundary wall
+  const segW = W / 7;
+  const bCols = ['#D93829', '#F4C430', '#2563EB', '#FAF6EE', '#D93829', '#F4C430', '#2563EB'];
+  for (let k = 0; k < 7; k++) {
+    c.fillStyle = bCols[k];
+    c.fillRect(k * segW, botY - 22, segW + 1, 22);
+    c.strokeStyle = '#231F20'; c.lineWidth = 2.5;
+    c.strokeRect(k * segW, botY - 22, segW, 22);
+  }
+  c.restore();
+}
+
+function drawFloodlightTower(c, x, topY, baseY) {
+  c.save();
+  c.strokeStyle = '#2A2F3A'; c.lineWidth = 9;
+  c.beginPath();
+  c.moveTo(x - 14, baseY); c.lineTo(x - 6, topY + 60);
+  c.moveTo(x + 14, baseY); c.lineTo(x + 6, topY + 60);
+  c.stroke();
+  // Head frame
+  c.fillStyle = '#232730';
+  c.strokeStyle = '#181A20'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(x - 54, topY, 108, 64, 8); c.fill(); c.stroke();
+  for (let r = 0; r < 3; r++) {
+    for (let col = 0; col < 5; col++) {
+      const lx = x - 40 + col * 20, ly = topY + 13 + r * 18;
+      c.beginPath(); c.arc(lx, ly, 5.5, 0, Math.PI * 2);
+      c.fillStyle = '#FFF9D6'; c.fill();
+    }
+  }
+  // Soft light cone
+  const grad = c.createLinearGradient(x, topY + 60, W * 0.5, baseY + 500);
+  grad.addColorStop(0, 'rgba(255,248,210,0.20)');
+  grad.addColorStop(1, 'rgba(255,248,210,0.0)');
+  c.fillStyle = grad;
+  c.beginPath();
+  c.moveTo(x - 50, topY + 60); c.lineTo(x + 50, topY + 60);
+  c.lineTo(x + (x < W / 2 ? 420 : -120), baseY + 550);
+  c.lineTo(x + (x < W / 2 ? 120 : -420), baseY + 550);
+  c.closePath(); c.fill();
+  c.restore();
+}
+
+function drawWallClock(c, x, y, radius, hour, minute) {
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = '#FAF7F0';
+  c.strokeStyle = '#2B2523'; c.lineWidth = 6;
+  c.beginPath(); c.arc(0, 0, radius, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.lineWidth = 2.5;
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    c.beginPath();
+    c.moveTo(Math.sin(a) * (radius - 13), -Math.cos(a) * (radius - 13));
+    c.lineTo(Math.sin(a) * (radius - 5), -Math.cos(a) * (radius - 5));
+    c.stroke();
+  }
+  const hAng = (((hour % 12) + minute / 60) / 12) * Math.PI * 2;
+  const mAng = (minute / 60) * Math.PI * 2;
+  c.lineCap = 'round';
+  c.lineWidth = 5; c.strokeStyle = '#1E1A18';
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(hAng) * radius * 0.52, -Math.cos(hAng) * radius * 0.52); c.stroke();
+  c.lineWidth = 3.5; c.strokeStyle = '#D93829';
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(mAng) * radius * 0.74, -Math.cos(mAng) * radius * 0.74); c.stroke();
+  c.beginPath(); c.arc(0, 0, 4.5, 0, Math.PI * 2); c.fillStyle = '#1E1A18'; c.fill();
+  c.restore();
+}
+
+function drawScoreboard(c, x, y, w, h, bigVal, subLine, extraLine = '', bigColor = '#54F054') {
+  c.save();
+  c.translate(x, y);
+  // Posts
+  c.fillStyle = '#2B303A'; c.strokeStyle = '#181A20'; c.lineWidth = 3;
+  c.fillRect(-w * 0.34, h * 0.45, 16, 150); c.strokeRect(-w * 0.34, h * 0.45, 16, 150);
+  c.fillRect(w * 0.34 - 16, h * 0.45, 16, 150); c.strokeRect(w * 0.34 - 16, h * 0.45, 16, 150);
+  // Board body with hand-drawn cream inner border
+  c.shadowColor = 'rgba(0,0,0,0.32)'; c.shadowBlur = 14; c.shadowOffsetY = 6;
+  c.fillStyle = '#151920';
+  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 16); c.fill();
+  c.shadowColor = 'transparent';
+  c.strokeStyle = '#EAE4D3'; c.lineWidth = 4;
+  c.beginPath(); c.roundRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 11); c.stroke();
+
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = bigColor;
+  c.font = `900 ${extraLine ? 92 : 104}px Impact, "Arial Black", sans-serif`;
+  c.fillText(String(bigVal), 0, extraLine ? -36 : -22);
+
+  c.fillStyle = '#FAF8F2';
+  c.font = '800 34px Impact, "Bahnschrift", sans-serif';
+  c.fillText(subLine, 0, extraLine ? 34 : 52);
+
+  if (extraLine) {
+    c.fillStyle = '#54F054';
+    c.font = '800 25px Impact, "Bahnschrift", sans-serif';
+    c.fillText(extraLine, 0, 76);
+  }
+  c.restore();
+}
+
+function drawWorldCupTrophy(c, x, y, scale = 1.0) {
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  // Base pedestal
+  c.fillStyle = '#7C4A1E'; c.strokeStyle = '#231F20'; c.lineWidth = 3.2;
+  c.beginPath(); c.roundRect(-48, 52, 96, 22, 5); c.fill(); c.stroke();
+  c.fillStyle = '#D49B27';
+  c.beginPath(); c.roundRect(-34, 42, 68, 12, 3); c.fill(); c.stroke();
+  // Stem & handles
+  const goldGrad = c.createLinearGradient(-55, -75, 55, 45);
+  goldGrad.addColorStop(0, '#FFE875');
+  goldGrad.addColorStop(0.45, '#F5BD26');
+  goldGrad.addColorStop(1, '#C98A14');
+  c.strokeStyle = '#231F20'; c.lineWidth = 13;
+  c.beginPath();
+  c.arc(-48, -28, 25, -Math.PI * 0.45, Math.PI * 0.52, true);
+  c.stroke();
+  c.beginPath();
+  c.arc(48, -28, 25, -Math.PI * 0.55, Math.PI * 1.48, false);
+  c.stroke();
+  c.strokeStyle = '#F7C936'; c.lineWidth = 7.5;
+  c.beginPath(); c.arc(-48, -28, 25, -Math.PI * 0.45, Math.PI * 0.52, true); c.stroke();
+  c.beginPath(); c.arc(48, -28, 25, -Math.PI * 0.55, Math.PI * 1.48, false); c.stroke();
+
+  // Cup bowl + stem
+  c.fillStyle = goldGrad; c.strokeStyle = '#231F20'; c.lineWidth = 3.2;
+  c.beginPath();
+  c.moveTo(-54, -72);
+  c.bezierCurveTo(-54, -8, -18, 8, -14, 42);
+  c.lineTo(14, 42);
+  c.bezierCurveTo(18, 8, 54, -8, 54, -72);
+  c.closePath();
+  c.fill(); c.stroke();
+  // Rim & specular shine
+  c.fillStyle = '#FFF199';
+  c.beginPath(); c.ellipse(0, -72, 54, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.45)';
+  c.beginPath(); c.ellipse(-22, -36, 8, 24, -0.15, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+function drawCricketBat(c, len = 185) {
+  // Drawn with handle top at (0,0) extending downward along +Y
+  c.save();
+  c.strokeStyle = '#231F20'; c.lineWidth = 3.0; c.lineJoin = 'round';
+  // Rubber grip handle
+  c.fillStyle = '#EAE6DF';
+  c.beginPath(); c.roundRect(-7, -14, 14, 58, 5); c.fill(); c.stroke();
+  // Grip stripes
+  c.strokeStyle = '#3B82F6'; c.lineWidth = 2.2;
+  for (let y = -4; y < 36; y += 9) {
+    c.beginPath(); c.moveTo(-6, y); c.lineTo(6, y); c.stroke();
+  }
+  // Willow blade
+  const wGrad = c.createLinearGradient(-22, 44, 22, len);
+  wGrad.addColorStop(0, '#E8C594');
+  wGrad.addColorStop(0.5, '#D7AD73');
+  wGrad.addColorStop(1, '#BE8F52');
+  c.fillStyle = wGrad; c.strokeStyle = '#231F20'; c.lineWidth = 3.2;
+  c.beginPath();
+  c.moveTo(-8, 44);
+  c.lineTo(-21, 58);
+  c.lineTo(-22, len - 12);
+  c.quadraticCurveTo(0, len + 5, 22, len - 12);
+  c.lineTo(21, 58);
+  c.lineTo(8, 44);
+  c.closePath();
+  c.fill(); c.stroke();
+  // Bat spine ridge
+  c.strokeStyle = 'rgba(110,72,30,0.42)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, 56); c.lineTo(0, len - 16); c.stroke();
+  c.restore();
+}
+
+function drawKitBag(c, x, y, scale = 1.0) {
+  c.save();
+  c.translate(x, y); c.scale(scale, scale);
+  // Bat handle peeking out
+  c.save(); c.translate(42, -16); c.rotate(0.58);
+  c.fillStyle = '#D7AD73'; c.strokeStyle = '#231F20'; c.lineWidth = 2.8;
+  c.beginPath(); c.roundRect(-5, -28, 10, 38, 3); c.fill(); c.stroke();
+  c.restore();
+  c.fillStyle = '#DC4437'; c.strokeStyle = '#231F20'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(-48, -22, 96, 46, 14); c.fill(); c.stroke();
+  c.strokeStyle = '#FAF6EE'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(-36, -4); c.lineTo(36, -4); c.stroke();
+  c.restore();
+}
+
+// ============================================================================
+// HIGH-LIKENESS SKELETAL CRICKETER & SUPPORTING CHARACTER RIG
+// ============================================================================
+function drawViratLikenessHead(c, cfg, pose, t, voiceAmp) {
+  // High-detail 2D portrait caricature head anchored at neck pivot (0, 0), head extends upward (-Y)
+  const isKing = cfg.role === 'virat_king';
+  const isYoungVirat = cfg.role === 'virat_young';
+  const isVirat = isKing || isYoungVirat;
+  const skin = cfg.skin || '#C98A5B';
+  const skinDark = cfg.skinDark || '#A86B3E';
+  const skinLight = cfg.skinLight || '#DF9F70';
+  const hairCol = cfg.hairColor || '#1D1816';
+
+  c.save();
+  c.rotate((pose.headTilt || 0) * Math.PI / 180);
+
+  // Neck
+  c.fillStyle = skinDark; c.strokeStyle = '#231F20'; c.lineWidth = 3.0;
+  c.beginPath(); c.roundRect(-21, -24, 42, 34, 10); c.fill(); c.stroke();
+
+  // Ears (Virat has slightly prominent, well-sculpted ears!)
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(side * 79, -108);
+    c.rotate(side * 0.10);
+    c.fillStyle = skin; c.strokeStyle = '#231F20'; c.lineWidth = 2.8;
+    c.beginPath(); c.ellipse(0, 0, 14, 24, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = skinDark; c.lineWidth = 2;
+    c.beginPath(); c.arc(side * -2, 1, 7, -0.8, 1.3); c.stroke();
+    if (isKing) {
+      // Subtle stud earring highlight
+      c.fillStyle = '#FFF7D6';
+      c.beginPath(); c.arc(side * 2, 17, 2.5, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  // Head Silhouette — Virat Kohli's distinct athletic chiseled jaw, defined cheekbones & temple fade
+  const headGrad = c.createRadialGradient(-14, -124, 12, 0, -108, 102);
+  headGrad.addColorStop(0, skinLight);
+  headGrad.addColorStop(0.68, skin);
+  headGrad.addColorStop(1, skinDark);
+  c.fillStyle = headGrad; c.strokeStyle = '#231F20'; c.lineWidth = 3.2;
+
+  c.beginPath();
+  if (isVirat) {
+    const jawW = isYoungVirat ? 55 : 49;
+    c.moveTo(0, -190);
+    c.bezierCurveTo(55, -190, 78, -160, 76, -116);
+    c.bezierCurveTo(75, -83, 66, -54, jawW, -35);
+    c.bezierCurveTo(31, -17, 15, -12, 0, -12);
+    c.bezierCurveTo(-15, -12, -31, -17, -jawW, -35);
+    c.bezierCurveTo(-66, -54, -75, -83, -76, -116);
+    c.bezierCurveTo(-78, -160, -55, -190, 0, -190);
+  } else {
+    c.moveTo(0, -188);
+    c.bezierCurveTo(56, -188, 77, -154, 75, -108);
+    c.bezierCurveTo(72, -55, 42, -14, 0, -14);
+    c.bezierCurveTo(-42, -14, -72, -55, -75, -108);
+    c.bezierCurveTo(-77, -154, -56, -188, 0, -188);
+  }
+  c.closePath();
+  c.fill(); c.stroke();
+
+  // Subtle cheekbone, nasolabial & forehead painterly contour shading
+  c.fillStyle = 'rgba(125, 64, 30, 0.16)';
+  c.beginPath(); c.ellipse(-50, -92, 15, 24, 0.25, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(50, -92, 15, 24, -0.25, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255, 232, 204, 0.22)';
+  c.beginPath(); c.ellipse(0, -146, 34, 13, 0, 0, Math.PI * 2); c.fill();
+  // Nasolabial smile/intensity creases
+  c.strokeStyle = 'rgba(110, 56, 26, 0.28)'; c.lineWidth = 2.0;
+  c.beginPath(); c.moveTo(-18, -80); c.quadraticCurveTo(-28, -68, -26, -54); c.stroke();
+  c.beginPath(); c.moveTo(18, -80); c.quadraticCurveTo(28, -68, 26, -54); c.stroke();
+
+  // --- VIRAT KOHLI SIGNATURE HAIR (Skin-fade temples + razor part + swept-up textured front quiff!) ---
+  c.save();
+  if (isVirat) {
+    // Side skin-fade temple gradient shadow
+    c.fillStyle = 'rgba(26, 21, 19, 0.42)';
+    c.beginPath();
+    c.moveTo(-76, -118); c.quadraticCurveTo(-78, -154, -60, -174);
+    c.lineTo(-50, -148); c.quadraticCurveTo(-66, -132, -72, -110); c.closePath(); c.fill();
+    c.beginPath();
+    c.moveTo(76, -118); c.quadraticCurveTo(78, -154, 60, -174);
+    c.lineTo(50, -148); c.quadraticCurveTo(66, -132, 72, -110); c.closePath(); c.fill();
+
+    c.fillStyle = hairCol; c.strokeStyle = '#141110'; c.lineWidth = 3.0;
+    c.beginPath();
+    c.moveTo(-73, -125);
+    c.bezierCurveTo(-80, -162, -68, -196, -42, -212);
+    c.lineTo(-32, -224);
+    c.lineTo(-20, -216);
+    c.quadraticCurveTo(-2, -236, 18, -230); // swept-up Kohli quiff crest
+    c.lineTo(12, -220);
+    c.quadraticCurveTo(36, -228, 52, -214);
+    c.lineTo(45, -206);
+    c.bezierCurveTo(68, -198, 79, -165, 73, -125);
+    c.quadraticCurveTo(67, -148, 55, -160);
+    // Athletic lower squared Kohli hairline with subtle widow's contour
+    c.bezierCurveTo(32, -166, -30, -167, -55, -160);
+    c.quadraticCurveTo(-67, -148, -73, -125);
+    c.closePath();
+    c.fill(); c.stroke();
+
+    // Signature left fade part line + swept hair strand highlights
+    if (isKing) {
+      c.strokeStyle = skinLight; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-55, -161); c.lineTo(-68, -167); c.stroke();
+    }
+    c.strokeStyle = 'rgba(105, 90, 82, 0.52)'; c.lineWidth = 2.3;
+    for (const dx of [-34, -15, 4, 24]) {
+      c.beginPath();
+      c.moveTo(dx, -167);
+      c.quadraticCurveTo(dx + 9, -195, dx + 20, -213);
+      c.stroke();
+    }
+  } else if (cfg.role === 'coach') {
+    c.fillStyle = '#8A8F98'; c.strokeStyle = '#231F20'; c.lineWidth = 2.8;
+    c.beginPath();
+    c.moveTo(-74, -122);
+    c.bezierCurveTo(-80, -178, -46, -206, 0, -206);
+    c.bezierCurveTo(46, -206, 80, -178, 74, -122);
+    c.quadraticCurveTo(62, -160, 40, -166);
+    c.bezierCurveTo(15, -172, -15, -172, -40, -166);
+    c.quadraticCurveTo(-62, -160, -74, -122);
+    c.closePath(); c.fill(); c.stroke();
+  } else {
+    c.fillStyle = hairCol; c.strokeStyle = '#181514'; c.lineWidth = 2.8;
+    c.beginPath();
+    c.moveTo(-73, -124);
+    c.bezierCurveTo(-78, -180, -44, -208, 4, -208);
+    c.bezierCurveTo(48, -208, 78, -178, 73, -124);
+    c.quadraticCurveTo(60, -160, 36, -166);
+    c.bezierCurveTo(10, -171, -20, -169, -42, -165);
+    c.quadraticCurveTo(-62, -158, -73, -124);
+    c.closePath(); c.fill(); c.stroke();
+  }
+  c.restore();
+
+  // --- VIRAT KOHLI SIGNATURE FACIAL HAIR (Tight chevron mustache + sharp high-cheek fade beard!) ---
+  const talkOpenRaw = pose.talking ? clamp(voiceAmp * 0.72, 0, 0.78) : 0;
+  const effOpen = clamp(Math.max(pose.mouthOpen || 0, talkOpenRaw), 0, 1.0);
+  if (isKing) {
+    c.save();
+    const beardGrad = c.createLinearGradient(0, -96, 0, -6);
+    beardGrad.addColorStop(0, '#231D1B');
+    beardGrad.addColorStop(1, '#120F0E');
+    c.fillStyle = beardGrad;
+    c.strokeStyle = '#100D0C'; c.lineWidth = 2.0;
+
+    // 1. High angular cheek-fade beard & full dense jaw/chin beard
+    c.beginPath();
+    c.moveTo(-74, -118);
+    c.lineTo(-67, -118);
+    // Sharp straight-angled Kohli cheek line down to mouth corner!
+    c.lineTo(-52, -74);
+    c.lineTo(-27, -64);
+    c.lineTo(-23, -44 - effOpen * 4);
+    c.quadraticCurveTo(0, -39 + effOpen * 10, 23, -44 - effOpen * 4);
+    c.lineTo(27, -64);
+    c.lineTo(52, -74);
+    c.lineTo(67, -118);
+    c.lineTo(74, -118);
+    c.bezierCurveTo(74, -80, 66, -50, 49, -31);
+    c.bezierCurveTo(31, -12, 16, -6, 0, -6);
+    c.bezierCurveTo(-16, -6, -31, -12, -49, -31);
+    c.bezierCurveTo(-66, -50, -74, -80, -74, -118);
+    c.closePath();
+    c.fill(); c.stroke();
+
+    // 2. Dense connected Kohli chevron mustache directly framing the upper lip!
+    c.beginPath();
+    c.moveTo(-30, -55);
+    c.quadraticCurveTo(-24, -71, -6, -74);
+    c.lineTo(0, -71);
+    c.lineTo(6, -74);
+    c.quadraticCurveTo(24, -71, 30, -55);
+    c.quadraticCurveTo(24, -46, 18, -58);
+    c.quadraticCurveTo(0, -63, -18, -58);
+    c.quadraticCurveTo(-24, -46, -30, -55);
+    c.closePath();
+    c.fill();
+
+    // 3. Signature Kohli thick soul-patch right under center of lower lip
+    const spY = -47 + effOpen * 9;
+    c.beginPath();
+    c.moveTo(-9, spY); c.lineTo(9, spY); c.lineTo(6, spY + 15); c.lineTo(-6, spY + 15);
+    c.closePath(); c.fill();
+
+    // Subtle beard hair texture strokes
+    c.strokeStyle = 'rgba(78, 66, 60, 0.36)'; c.lineWidth = 1.6;
+    for (const bx of [-34, -22, -10, 0, 10, 22, 34]) {
+      c.beginPath(); c.moveTo(bx, -32 + Math.abs(bx) * 0.15); c.lineTo(bx * 0.9, -12 + Math.abs(bx) * 0.2); c.stroke();
+    }
+    c.restore();
+  } else if (isYoungVirat) {
+    // 2006 18yo Virat: subtle clean youthful jawline & light upper-lip stubble shadow
+    c.save();
+    c.fillStyle = 'rgba(34, 27, 24, 0.15)';
+    c.beginPath();
+    c.moveTo(-64, -82);
+    c.quadraticCurveTo(-48, -56, -25, -66);
+    c.quadraticCurveTo(0, -72, 25, -66);
+    c.quadraticCurveTo(48, -56, 64, -82);
+    c.bezierCurveTo(62, -50, 35, -15, 0, -13);
+    c.bezierCurveTo(-35, -15, -62, -50, -64, -82);
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(34, 27, 24, 0.28)';
+    c.beginPath(); c.ellipse(0, -66, 21, 4.8, 0, Math.PI, Math.PI * 2); c.fill();
+    c.restore();
+  } else if (cfg.mustache) {
+    c.fillStyle = cfg.hairColor || '#2C2523';
+    c.beginPath();
+    c.moveTo(-24, -63); c.quadraticCurveTo(-12, -74, 0, -68);
+    c.quadraticCurveTo(12, -74, 24, -63); c.quadraticCurveTo(0, -60, -24, -63);
+    c.fill();
+  }
+
+  // --- SCULPTED NOSE (Virat's straight angular bridge + defined tip & nostril wings) ---
+  c.save();
+  c.fillStyle = 'rgba(255,240,220,0.30)';
+  c.beginPath(); c.roundRect(-4, -120, 8, 34, 4); c.fill();
+  c.fillStyle = 'rgba(115,60,28,0.18)';
+  c.beginPath(); c.moveTo(4, -120); c.lineTo(13, -84); c.lineTo(4, -80); c.closePath(); c.fill();
+  c.strokeStyle = '#683A1D'; c.lineWidth = 2.6; c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(-3.5, -119);
+  c.lineTo(-5.5, -89);
+  c.quadraticCurveTo(-13, -84, -9.5, -79);
+  c.quadraticCurveTo(0, -75, 9.5, -79);
+  c.quadraticCurveTo(13, -84, 5.5, -89);
+  c.stroke();
+  c.fillStyle = '#522B15';
+  c.beginPath(); c.ellipse(-6, -80.5, 2.6, 1.7, 0.25, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(6, -80.5, 2.6, 1.7, -0.25, 0, Math.PI * 2); c.fill();
+  c.restore();
+
+  // --- ANIMATED ALMOND EYES, MOVING PUPILS & SMOOTH EYELID BLINKS ---
+  const blinkCycle = (t + (cfg.blinkOffset || 0)) % 2.75;
+  let blink = pose.eyesClosed ? 1.0 : 0.0;
+  if (!pose.eyesClosed && blinkCycle > 2.57) {
+    const u = (blinkCycle - 2.57) / 0.18;
+    blink = Math.sin(clamp(u, 0, 1) * Math.PI);
+  }
+  const lookX = clamp(pose.lookX || 0, -1, 1) * 5.2;
+  const lookY = clamp(pose.lookY || 0, -1, 1) * 3.8;
+
+  for (const side of [-1, 1]) {
+    const ex = side * 30, ey = -118;
+    c.save();
+    c.translate(ex, ey);
+    c.fillStyle = 'rgba(80, 38, 18, 0.22)';
+    c.beginPath(); c.ellipse(0, 1, 19, 12, 0, 0, Math.PI * 2); c.fill();
+
+    const openH = Math.max(1.2, 9.4 * (1 - blink * 0.92));
+    c.fillStyle = '#FCFBF7'; c.strokeStyle = '#1E1917'; c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(-16.5, 1);
+    c.quadraticCurveTo(-1.5, -openH - 1.2, 16.5, 0);
+    c.quadraticCurveTo(1.5, openH, -16.5, 1);
+    c.closePath();
+    c.fill();
+
+    if (blink < 0.82) {
+      c.save();
+      c.clip();
+      c.fillStyle = '#361E10';
+      c.beginPath(); c.arc(lookX, lookY, 7.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#100B09';
+      c.beginPath(); c.arc(lookX, lookY, 4.0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#FFFFFF';
+      c.beginPath(); c.arc(lookX - 2.3, lookY - 2.3, 2.1, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+    c.strokeStyle = '#161210'; c.lineWidth = 3.3;
+    c.beginPath();
+    c.moveTo(-17, 1);
+    c.quadraticCurveTo(-1.5, -openH - 1.5, 17, 0);
+    c.stroke();
+    c.strokeStyle = 'rgba(88,46,24,0.45)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-11, openH + 3.2); c.quadraticCurveTo(0, openH + 5.8, 11, openH + 2.2); c.stroke();
+    c.restore();
+  }
+
+  // --- SIGNATURE LOW HEAVY ANGLED VIRAT KOHLI EYEBROWS (Close to eyes for intense Kohli gaze!) ---
+  const mood = pose.emotion || 'focus';
+  if (isVirat && (mood === 'focus' || mood === 'fierce' || mood === 'roar')) {
+    // Subtle Kohli glabella furrow lines between eyebrows
+    c.strokeStyle = 'rgba(95, 48, 24, 0.38)'; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(-4, -135); c.lineTo(-3, -126); c.moveTo(4, -135); c.lineTo(3, -126); c.stroke();
+  }
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(side * 30, -131); // Sits tight & intense right over the almond eyes!
+    let innerY = 3.5, outerY = -2.5, archY = -5.5;
+    if (mood === 'sad') { innerY = -6.5; outerY = 4.5; archY = -4; }
+    else if (mood === 'fierce' || mood === 'roar') { innerY = 6.5; outerY = -4; archY = -3.5; }
+    else if (mood === 'happy') { innerY = -1.5; outerY = -0.5; archY = -8; }
+
+    c.fillStyle = '#161211';
+    c.beginPath();
+    c.moveTo(-side * 20, innerY);
+    c.quadraticCurveTo(0, archY - 4.5, side * 21, outerY - 1);
+    c.lineTo(side * 20, outerY + 4);
+    c.quadraticCurveTo(0, archY + 2.8, -side * 19, innerY + 6.4);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  // --- ANIMATED STREAMING WHITE TEARDROPS ---
+  const tearAmt = clamp(pose.tears || 0, 0, 1);
+  if (tearAmt > 0.02) {
+    c.save();
+    c.globalAlpha = clamp(tearAmt * 1.15, 0, 0.92);
+    for (const side of [-1, 1]) {
+      const tx = side * 33;
+      const dropLen = 15 + tearAmt * 26 + Math.sin(t * 5 + side) * 4;
+      c.strokeStyle = '#FFFFFF'; c.lineWidth = 4.0; c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(tx, -108);
+      c.quadraticCurveTo(tx + side * 3, -108 + dropLen * 0.55, tx + side * 1, -108 + dropLen);
+      c.stroke();
+      c.fillStyle = '#E6F6FF';
+      c.beginPath(); c.arc(tx + side * 1, -106 + dropLen, 3.8, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  // --- REAL-TIME LIP-SYNCED & EMOTIONAL MOUTH (Natural proportions!) ---
+  c.save();
+  c.translate(0, -55);
+  const openAmt = mood === 'sad' ? Math.min(effOpen * 0.45, 0.35) : effOpen;
+
+  if (mood === 'happy' && openAmt < 0.28) {
+    c.fillStyle = '#FFFFFF'; c.strokeStyle = '#231F20'; c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(-19, -2);
+    c.quadraticCurveTo(0, 14, 19, -2);
+    c.quadraticCurveTo(0, 1.5, -19, -2);
+    c.closePath();
+    c.fill(); c.stroke();
+  } else if (openAmt > 0.14 || mood === 'roar') {
+    const mh = 5 + openAmt * 12;
+    const mw = (mood === 'happy' || mood === 'roar') ? 20 : (13 + openAmt * 4);
+    c.fillStyle = '#4A1818'; c.strokeStyle = '#231F20'; c.lineWidth = 2.4;
+    c.beginPath();
+    if (mood === 'happy' || mood === 'roar') {
+      c.moveTo(-mw, -3);
+      c.quadraticCurveTo(0, -1, mw, -3);
+      c.bezierCurveTo(mw - 2, mh + 3, -mw + 2, mh + 3, -mw, -3);
+    } else {
+      c.ellipse(0, mh * 0.28, mw, mh * 0.58, 0, 0, Math.PI * 2);
+    }
+    c.fill();
+    c.save();
+    c.clip();
+    c.fillStyle = '#FAF8F4';
+    c.fillRect(-mw, -5, mw * 2, 6.5);
+    c.fillStyle = '#C94B4B';
+    c.beginPath(); c.ellipse(0, mh * 0.75, mw * 0.58, 5.5, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.stroke();
+  } else if (mood === 'sad') {
+    c.strokeStyle = '#3B1F18'; c.lineWidth = 3.0; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-16, 4.5); c.quadraticCurveTo(0, -4.5, 16, 4.5); c.stroke();
+  } else {
+    // Sculpted upper & lower lip hint
+    c.fillStyle = 'rgba(155, 78, 62, 0.45)';
+    c.beginPath(); c.ellipse(0, 1.5, 16, 4.5, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#3B1F18'; c.lineWidth = 2.8; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-17, 0.5); c.quadraticCurveTo(0, 2.5, 17, 0.5); c.stroke();
+  }
+  c.restore();
+
+  c.restore();
+}
+
+function drawLimbSegment(c, len, w0, w1, fillCol, strokeCol = '#231F20') {
+  c.fillStyle = fillCol;
+  c.strokeStyle = strokeCol;
+  c.lineWidth = 3.0;
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.arc(0, 0, w0 / 2, Math.PI, 0, false);
+  c.lineTo(w1 / 2, len);
+  c.arc(0, len, w1 / 2, 0, Math.PI, false);
+  c.closePath();
+  c.fill();
+  c.stroke();
+}
+
+function drawBattingPad(c, len) {
+  // Sculpted 3-ribbed white cricket batting leg-pad with knee roll!
+  c.save();
+  c.fillStyle = '#F7F5EE'; c.strokeStyle = '#231F20'; c.lineWidth = 3.0;
+  c.beginPath();
+  c.roundRect(-22, -14, 44, len + 14, 14);
+  c.fill(); c.stroke();
+  // Horizontal knee roll ridges & vertical cane ribs
+  c.strokeStyle = '#8C887E'; c.lineWidth = 2.0;
+  for (const ry of [6, 18, 30]) {
+    c.beginPath(); c.moveTo(-20, ry); c.lineTo(20, ry); c.stroke();
+  }
+  for (const rx of [-9, 0, 9]) {
+    c.beginPath(); c.moveTo(rx, 36); c.lineTo(rx, len - 6); c.stroke();
+  }
+  c.restore();
+}
+
+function drawHand(c, skin, kind = 'relaxed', gloved = false) {
+  c.save();
+  c.fillStyle = gloved ? '#F7F6F0' : skin;
+  c.strokeStyle = '#231F20'; c.lineWidth = 2.8;
+  if (kind === 'point_up') {
+    // Fist + extended upward/outward index finger along +Y of forearm!
+    c.beginPath(); c.ellipse(0, 8, 12, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(-4.5, 13, 9, 22, 4.5); c.fill(); c.stroke();
+  } else if (kind === 'open') {
+    c.beginPath(); c.ellipse(0, 12, 13, 16, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(-11, 8, 5, 9, -0.4, 0, Math.PI * 2); c.fill(); c.stroke();
+  } else {
+    c.beginPath(); c.ellipse(0, 10, 13, 12, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    if (gloved) {
+      c.strokeStyle = '#2563EB'; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-10, 6); c.lineTo(10, 6); c.stroke();
+    }
+  }
+  c.restore();
+}
+
+function drawCharacter(c, cfg, pose, t, voiceAmp = 0) {
+  const x = pose.x ?? W / 2;
+  const y = pose.y ?? 1470; // ground foot contact Y
+  const sc = pose.scale ?? 1.0;
+  const alpha = pose.alpha ?? 1.0;
+  if (alpha <= 0.01) return;
+
+  const skin = cfg.skin || '#C98A5B';
+  const shirt = cfg.shirt || '#F5F3EC';
+  const trim = cfg.trim || '';
+  const pants = cfg.pants || '#232730';
+  const shoes = cfg.shoes || '#1E2026';
+  const pads = !!cfg.pads;
+  const gloved = !!cfg.gloves;
+  const numberTxt = cfg.jerseyNumber || '';
+
+  const thighLen = 122, shinLen = 122;
+  const torsoH = 204;
+  const upperArmLen = 122, foreArmLen = 114;
+
+  // Breathing & subtle idle motion
+  const breath = Math.sin(t * 2.8 + (cfg.phase || 0)) * 2.5;
+  const walkPhase = pose.walkPhase; // if defined, drives smooth 4-joint leg walk cycle!
+  let hipL = pose.hipL || 0, kneeL = pose.kneeL || 0;
+  let hipR = pose.hipR || 0, kneeR = pose.kneeR || 0;
+  let walkBob = 0;
+  if (walkPhase !== undefined && walkPhase !== null) {
+    const s1 = Math.sin(walkPhase), s2 = Math.sin(walkPhase + Math.PI);
+    hipL = s1 * 21;
+    kneeL = Math.max(0, -s1) * 26;
+    hipR = s2 * 21;
+    kneeR = Math.max(0, -s2) * 26;
+    walkBob = Math.abs(Math.cos(walkPhase)) * 10;
+  }
+
+  c.save();
+  c.globalAlpha = alpha;
+  c.translate(x, y);
+  c.scale(sc, sc);
+
+  // Soft ground contact shadow under feet
+  c.fillStyle = 'rgba(20, 16, 14, 0.24)';
+  c.beginPath(); c.ellipse(0, 4, 78, 16, 0, 0, Math.PI * 2); c.fill();
+
+  const pelvisY = -(thighLen + shinLen + 14) - walkBob + (pose.crouchY || 0);
+
+  // --- LEGS (Left & Right — athletic fuller build matching reference.mp4!) ---
+  for (const [side, hipDeg, kneeDeg] of [[-1, hipL, kneeL], [1, hipR, kneeR]]) {
+    c.save();
+    c.translate(side * 31, pelvisY);
+    c.rotate(hipDeg * Math.PI / 180);
+    if (pose.sitting) {
+      drawLimbSegment(c, 58, 44, 38, pants);
+      c.translate(0, 54);
+      drawLimbSegment(c, 98, 38, 31, pants);
+      c.translate(0, 98);
+    } else {
+      drawLimbSegment(c, thighLen, 45, 37, pants);
+      c.translate(0, thighLen);
+      c.rotate(kneeDeg * Math.PI / 180);
+      if (pads) drawBattingPad(c, shinLen);
+      else drawLimbSegment(c, shinLen, 37, 30, pants);
+      c.translate(0, shinLen);
+    }
+    // Shoe
+    c.fillStyle = pads ? '#F5F4EE' : shoes;
+    c.strokeStyle = '#231F20'; c.lineWidth = 2.8;
+    c.beginPath();
+    c.ellipse(side * 5, 8, 22, 11, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+    if (!pads) {
+      c.strokeStyle = '#FAF8F4'; c.lineWidth = 2;
+      c.beginPath(); c.arc(side * 5, 6, 8, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    }
+    c.restore();
+  }
+
+  // --- TORSO ---
+  c.save();
+  c.translate(0, pelvisY + 6);
+  c.rotate((pose.torsoLean || 0) * Math.PI / 180);
+
+  c.fillStyle = shirt; c.strokeStyle = '#231F20'; c.lineWidth = 3.2;
+  c.beginPath();
+  c.moveTo(-54, 0);
+  c.lineTo(-72, -torsoH + 24 - breath * 0.4);
+  c.quadraticCurveTo(-65, -torsoH - breath * 0.5, -26, -torsoH - breath * 0.5);
+  c.lineTo(26, -torsoH - breath * 0.5);
+  c.quadraticCurveTo(65, -torsoH - breath * 0.5, 72, -torsoH + 24 - breath * 0.4);
+  c.lineTo(54, 0);
+  c.quadraticCurveTo(0, 11, -54, 0);
+  c.closePath();
+  c.fill(); c.stroke();
+
+  // Collar / V-neck trim (matches India blue+orange jersey or white Ranji polo!)
+  if (trim) {
+    c.fillStyle = trim; c.strokeStyle = '#231F20'; c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(-27, -torsoH - breath * 0.5);
+    c.lineTo(0, -torsoH + 40 - breath * 0.5);
+    c.lineTo(27, -torsoH - breath * 0.5);
+    c.lineTo(17, -torsoH - breath * 0.5);
+    c.lineTo(0, -torsoH + 25 - breath * 0.5);
+    c.lineTo(-17, -torsoH - breath * 0.5);
+    c.closePath();
+    c.fill(); c.stroke();
+  } else {
+    // Classic polo collar
+    c.fillStyle = shirt; c.strokeStyle = '#231F20'; c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(-26, -torsoH); c.lineTo(-12, -torsoH + 22); c.lineTo(0, -torsoH + 10);
+    c.lineTo(12, -torsoH + 22); c.lineTo(26, -torsoH);
+    c.stroke();
+  }
+
+  // Chest Jersey Number (e.g. #18 on King Kohli in Act 3 — bold white block font with dark outline!)
+  if (numberTxt) {
+    c.save();
+    c.font = '900 66px Impact, "Arial Black", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 7; c.strokeStyle = '#181A20';
+    c.strokeText(numberTxt, 0, -torsoH * 0.50);
+    c.fillStyle = '#FAF8F4';
+    c.fillText(numberTxt, 0, -torsoH * 0.50);
+    c.restore();
+  }
+
+  const shoulderY = -torsoH + 22 - breath * 0.4;
+
+  // Helper to draw one articulated arm (shoulder -> upperArm -> elbow -> forearm -> hand + prop)
+  const drawArm = (side, shDeg, elDeg, handKind, propKind) => {
+    c.save();
+    c.translate(side * 66, shoulderY);
+    c.rotate(shDeg * Math.PI / 180);
+    const fullSleeve = !!cfg.fullSleeve;
+    if (fullSleeve) {
+      drawLimbSegment(c, upperArmLen, 34, 28, shirt);
+    } else {
+      drawLimbSegment(c, upperArmLen * 0.54, 35, 31, shirt);
+      c.save();
+      c.translate(0, upperArmLen * 0.48);
+      drawLimbSegment(c, upperArmLen * 0.52, 28, 25, skin);
+      c.restore();
+    }
+    c.translate(0, upperArmLen);
+    c.rotate(elDeg * Math.PI / 180);
+    drawLimbSegment(c, foreArmLen, fullSleeve ? 28 : 25, 21, fullSleeve ? shirt : skin);
+    c.translate(0, foreArmLen);
+
+    if (propKind === 'bat') {
+      c.save();
+      c.rotate(((pose.batAngle ?? 15) * Math.PI) / 180);
+      drawCricketBat(c, 192);
+      c.restore();
+    } else if (propKind === 'kitbag') {
+      drawKitBag(c, side * 12, 24, 0.95);
+    } else if (propKind === 'ball') {
+      c.fillStyle = '#D93025'; c.strokeStyle = '#231F20'; c.lineWidth = 2.6;
+      c.beginPath(); c.arc(0, 14, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#FAF6EE'; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(0, 14, 10, -0.7, 0.7); c.stroke();
+    }
+    drawHand(c, skin, handKind, gloved);
+    c.restore();
+  };
+
+  const shL = pose.shL ?? 14, elL = pose.elL ?? 10;
+  const shR = pose.shR ?? -14, elR = pose.elR ?? -10;
+  const armLFront = !!pose.armLFront || Math.abs(shL) >= 92;
+  const armRFront = !!pose.armRFront || Math.abs(shR) >= 92;
+
+  if (!armLFront) drawArm(-1, shL, elL, pose.handL || 'relaxed', pose.propL || '');
+  if (!armRFront) drawArm(1, shR, elR, pose.handR || 'relaxed', pose.propR || '');
+
+  // --- HEAD (Anchored at neck top of torso!) ---
+  c.save();
+  c.translate(0, -torsoH - 2 - breath * 0.5);
+  c.scale(cfg.headScale || 1.12, cfg.headScale || 1.12);
+  drawViratLikenessHead(c, cfg, pose, t, voiceAmp);
+  c.restore();
+
+  // Raised arms & across-face tear-wiping arms draw IN FRONT of head/ears!
+  if (armLFront) drawArm(-1, shL, elL, pose.handL || 'relaxed', pose.propL || '');
+  if (armRFront) drawArm(1, shR, elR, pose.handR || 'relaxed', pose.propR || '');
+
+  // Two-handed World Cup Trophy drawn IN FRONT so it gleams high overhead in Virat's raised hands!
+  if (pose.trophyLift !== undefined && pose.trophyLift !== null) {
+    const ty = lerp(-130, -530, clamp(pose.trophyLift, 0, 1));
+    drawWorldCupTrophy(c, 0, ty, 1.04);
+  }
+
+  c.restore(); // end torso
+  c.restore(); // end character
+}
+
+// ============================================================================
+// UI OVERLAYS: WHITE TORN-PAPER RED/BLACK CAPTION STRIP + YELLOW STICKY TAGS
+// ============================================================================
+function drawTornPaperCaption(c, words, activeIdx) {
+  if (!words || !words.length) return;
+  c.save();
+  const fontStr = '900 54px Impact, "Bahnschrift", "Arial Black", sans-serif';
+  c.font = fontStr;
+  const spaceW = 16;
+  const uppers = words.map(w => String(w).replace(/[!?.…,;:]+$/g, '').toUpperCase()).filter(Boolean);
+  if (!uppers.length) return;
+  const widths = uppers.map(w => c.measureText(w).width);
+  const totalTextW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, uppers.length - 1);
+
+  const padX = 36, padY = 18;
+  const bw = totalTextW + padX * 2;
+  const bh = 88;
+  const bx = (W - bw) / 2;
+  const by = H * 0.742 - bh / 2;
+
+  // Torn-edge white paper polygon
+  c.save();
+  c.shadowColor = 'rgba(15, 12, 10, 0.30)';
+  c.shadowBlur = 14;
+  c.shadowOffsetY = 6;
+  c.fillStyle = '#FAF8F3';
+  c.beginPath();
+  const rng = mulberry32(uppers.join('').length * 97 + 13);
+  c.moveTo(bx, by + 4);
+  for (let px = bx; px <= bx + bw; px += 18) c.lineTo(px, by + (rng() - 0.5) * 5.5);
+  for (let py = by; py <= by + bh; py += 14) c.lineTo(bx + bw + (rng() - 0.5) * 9, py);
+  for (let px = bx + bw; px >= bx; px -= 18) c.lineTo(px, by + bh + (rng() - 0.5) * 5.5);
+  for (let py = by + bh; py >= by; py -= 14) c.lineTo(bx + (rng() - 0.5) * 9, py);
+  c.closePath();
+  c.fill();
+  c.restore();
+
+  // Crisp black + crimson-red active word typography
+  c.font = fontStr;
+  c.textBaseline = 'middle';
+  c.textAlign = 'left';
+  let curX = (W - totalTextW) / 2;
+  const cy = by + bh / 2 + 2;
+  for (let i = 0; i < uppers.length; i++) {
+    c.fillStyle = (i === activeIdx) ? '#D93829' : '#181818';
+    c.fillText(uppers[i], curX, cy);
+    curX += widths[i] + spaceW;
+  }
+  c.restore();
+}
+
+function drawYellowStickyTag(c, text, t) {
+  if (!text) return;
+  const pop = springPop(clamp(t / 0.28, 0, 1));
+  c.save();
+  c.translate(W / 2, H * 0.135);
+  c.rotate(-0.042);
+  c.scale(pop, pop);
+
+  const fontStr = '900 44px Impact, "Bahnschrift", sans-serif';
+  c.font = fontStr;
+  const tw = c.measureText(text).width;
+  const bw = tw + 56, bh = 76;
+
+  c.shadowColor = 'rgba(0,0,0,0.25)';
+  c.shadowBlur = 12; c.shadowOffsetY = 5;
+  c.fillStyle = '#F7D838';
+  c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, 5); c.fill();
+  c.shadowColor = 'transparent';
+
+  c.fillStyle = '#181818';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(text, 0, 2);
+  c.restore();
+}
+
+function drawConfetti(c, t, count = 34) {
+  const rng = mulberry32(4242);
+  c.save();
+  for (let i = 0; i < count; i++) {
+    const x0 = rng() * W;
+    const speed = 150 + rng() * 170;
+    const y = ((rng() * H + t * speed) % (H + 60)) - 30;
+    const x = x0 + Math.sin(t * 2.5 + i) * 28;
+    const col = CROWD_COLORS[i % CROWD_COLORS.length];
+    c.save();
+    c.translate(x, y);
+    c.rotate(t * (2 + (i % 3)) + i);
+    c.fillStyle = col;
+    c.fillRect(-9, -5, 18, 10);
+    c.restore();
+  }
+  c.restore();
+}
+
+// ============================================================================
+// TORN-PAPER PAGE-WIPE TRANSITION BETWEEN SCENES (Matches reference.mp4 1:1!)
+// ============================================================================
+function compositeTornWipe(outCtx, prevCanvas, currCanvas, prog, modeIdx) {
+  const p = easeInOutCubic(clamp(prog, 0, 1));
+  outCtx.drawImage(prevCanvas, 0, 0);
+  const rng = mulberry32(9001 + modeIdx * 137);
+
+  outCtx.save();
+  if (modeIdx % 2 === 0) {
+    // Horizontal right-to-left torn paper wipe
+    const edgeX = W * (1 - p);
+    const tearPts = [];
+    for (let y = -10; y <= H + 20; y += 22) {
+      tearPts.push([edgeX + (rng() - 0.5) * 16, y]);
+    }
+    // Soft shadow + white torn deckle strip
+    outCtx.save();
+    outCtx.shadowColor = 'rgba(0,0,0,0.35)'; outCtx.shadowBlur = 16; outCtx.shadowOffsetX = -6;
+    outCtx.fillStyle = '#FAF8F2';
+    outCtx.beginPath();
+    outCtx.moveTo(tearPts[0][0] - 18, tearPts[0][1]);
+    for (const [tx, ty] of tearPts) outCtx.lineTo(tx - 18, ty);
+    for (let k = tearPts.length - 1; k >= 0; k--) outCtx.lineTo(tearPts[k][0] + 6, tearPts[k][1]);
+    outCtx.closePath();
+    outCtx.fill();
+    outCtx.restore();
+
+    // Clip incoming scene to right of torn edge
+    outCtx.beginPath();
+    outCtx.moveTo(tearPts[0][0], 0);
+    for (const [tx, ty] of tearPts) outCtx.lineTo(tx, ty);
+    outCtx.lineTo(W + 30, H + 30);
+    outCtx.lineTo(W + 30, -30);
+    outCtx.closePath();
+    outCtx.clip();
+    outCtx.drawImage(currCanvas, 0, 0);
+  } else {
+    // Vertical bottom-to-top torn paper wipe
+    const edgeY = H * (1 - p);
+    const tearPts = [];
+    for (let x = -10; x <= W + 20; x += 22) {
+      tearPts.push([x, edgeY + (rng() - 0.5) * 16]);
+    }
+    outCtx.save();
+    outCtx.shadowColor = 'rgba(0,0,0,0.35)'; outCtx.shadowBlur = 16; outCtx.shadowOffsetY = -6;
+    outCtx.fillStyle = '#FAF8F2';
+    outCtx.beginPath();
+    outCtx.moveTo(tearPts[0][0], tearPts[0][1] - 18);
+    for (const [tx, ty] of tearPts) outCtx.lineTo(tx, ty - 18);
+    for (let k = tearPts.length - 1; k >= 0; k--) outCtx.lineTo(tearPts[k][0], tearPts[k][1] + 6);
+    outCtx.closePath();
+    outCtx.fill();
+    outCtx.restore();
+
+    outCtx.beginPath();
+    outCtx.moveTo(0, tearPts[0][1]);
+    for (const [tx, ty] of tearPts) outCtx.lineTo(tx, ty);
+    outCtx.lineTo(W + 30, H + 30);
+    outCtx.lineTo(-30, H + 30);
+    outCtx.closePath();
+    outCtx.clip();
+    outCtx.drawImage(currCanvas, 0, 0);
+  }
+  outCtx.restore();
+}
+
+// ============================================================================
+// CHARACTER PRESETS FOR VIRAT KOHLI EPISODE (AND REUSABLE ARCHETYPES)
+// ============================================================================
+const CHARS = {
+  virat_young_home: {
+    role: 'virat_young', skin: '#C98A5B', skinDark: '#A86B3E', skinLight: '#DF9F70',
+    shirt: '#F5EFE2', pants: '#272C36', shoes: '#1A1C22', headScale: 1.15, blinkOffset: 0.2
+  },
+  virat_young_kit: {
+    role: 'virat_young', skin: '#C98A5B', skinDark: '#A86B3E', skinLight: '#DF9F70',
+    shirt: '#FAF8F2', pants: '#F2EFE6', shoes: '#FAF8F2', pads: true, gloves: true, headScale: 1.15, blinkOffset: 0.4
+  },
+  virat_young_dressing: {
+    role: 'virat_young', skin: '#C98A5B', skinDark: '#A86B3E', skinLight: '#DF9F70',
+    shirt: '#FAF8F2', pants: '#F2EFE6', shoes: '#222630', pads: false, headScale: 1.15, blinkOffset: 0.1
+  },
+  virat_king: {
+    role: 'virat_king', skin: '#C98A5B', skinDark: '#A86B3E', skinLight: '#DF9F70',
+    shirt: '#1D5FD6', trim: '#F27924', pants: '#174EB3', shoes: '#FAF8F2',
+    jerseyNumber: '18', fullSleeve: false, headScale: 1.16, blinkOffset: 0.5
+  },
+  virat_king_pads: {
+    role: 'virat_king', skin: '#C98A5B', skinDark: '#A86B3E', skinLight: '#DF9F70',
+    shirt: '#1D5FD6', trim: '#F27924', pants: '#174EB3', shoes: '#FAF8F2',
+    jerseyNumber: '18', pads: true, gloves: true, headScale: 1.16, blinkOffset: 0.3
+  },
+  coach: {
+    role: 'coach', skin: '#BE8054', skinDark: '#9D633A', skinLight: '#D5986C',
+    shirt: '#1E6B7B', pants: '#E8E4DA', shoes: '#252322', mustache: true, fullSleeve: true, headScale: 1.08, blinkOffset: 1.1
+  },
+  teammate1: {
+    role: 'teammate', skin: '#C68658', skinDark: '#A1673D', skinLight: '#DA9B6E',
+    shirt: '#FAF8F2', pants: '#EFECE4', shoes: '#232730', headScale: 1.07, blinkOffset: 0.9
+  },
+  teammate2: {
+    role: 'teammate', skin: '#B5764A', skinDark: '#915832', skinLight: '#CA8B5F',
+    shirt: '#2563EB', trim: '#F27924', pants: '#1D4ED8', shoes: '#FAF8F2', headScale: 1.07, blinkOffset: 1.7
+  }
+};
+
+// ============================================================================
+// 14 LIVING ANIMATED STORY SCENES FOR VIRAT KOHLI (EPISODE 04)
+// ============================================================================
+function renderSceneContent(c, sceneIdx, t, dur, voiceAmp, scData) {
+  const p = clamp(t / Math.max(dur, 0.1), 0, 1);
+
+  // Helper backgrounds
+  const drawDelhiNightRoom = (clockMin = 0, showBedFather = false) => {
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#221C38'); sky.addColorStop(0.72, '#3A2E56'); sky.addColorStop(1, '#5E4636');
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // Floorboards
+    c.fillStyle = '#6B4E38'; c.fillRect(0, 1340, W, H - 1340);
+    c.strokeStyle = '#3E2B1D'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, 1340); c.lineTo(W, 1340); c.stroke();
+    // Window showing starry 3 AM moonlit sky
+    c.fillStyle = '#141830'; c.strokeStyle = '#231F20'; c.lineWidth = 5;
+    c.fillRect(710, 410, 230, 290); c.strokeRect(710, 410, 230, 290);
+    c.fillStyle = '#FFF5B8';
+    c.beginPath(); c.arc(855, 490, 34, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#141830';
+    c.beginPath(); c.arc(840, 482, 30, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#5C4330'; c.lineWidth = 8;
+    c.beginPath(); c.moveTo(825, 410); c.lineTo(825, 700); c.moveTo(710, 555); c.lineTo(940, 555); c.stroke();
+
+    // Ticking 3:00 AM wall clock
+    drawWallClock(c, 225, 470, 66, 3, clockMin);
+
+    // Warm bedside lamp glow
+    const lampG = c.createRadialGradient(195, 960, 10, 195, 960, 360);
+    lampG.addColorStop(0, 'rgba(255, 208, 120, 0.34)');
+    lampG.addColorStop(1, 'rgba(255, 208, 120, 0.0)');
+    c.fillStyle = lampG; c.fillRect(0, 600, 620, 740);
+
+    // Wooden Bed
+    c.fillStyle = '#7C5436'; c.strokeStyle = '#231F20'; c.lineWidth = 3.5;
+    c.beginPath(); c.roundRect(70, 1030, 580, 320, 12); c.fill(); c.stroke();
+    c.fillStyle = '#EDEAE2';
+    c.beginPath(); c.roundRect(92, 1110, 536, 175, 10); c.fill(); c.stroke();
+    // Pillow
+    c.fillStyle = '#FAF8F4';
+    c.beginPath(); c.roundRect(108, 1075, 145, 58, 18); c.fill(); c.stroke();
+
+    if (showBedFather) {
+      // Resting father silhouette under calm cream blanket (dignified, emotional)
+      c.fillStyle = '#B87A4E'; c.strokeStyle = '#231F20'; c.lineWidth = 3;
+      c.beginPath(); c.arc(185, 1088, 38, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#4A4644';
+      c.beginPath(); c.arc(176, 1078, 37, Math.PI * 0.9, Math.PI * 2.05); c.fill();
+      c.fillStyle = '#D9E2EC'; c.strokeStyle = '#231F20';
+      c.beginPath(); c.roundRect(210, 1098, 395, 175, 24); c.fill(); c.stroke();
+    }
+  };
+
+  const drawDressingRoom = (doorOpenProg = 0, clockHr = 8, clockMin = 0) => {
+    const wall = c.createLinearGradient(0, 0, 0, H);
+    wall.addColorStop(0, '#4F6580'); wall.addColorStop(0.74, '#6B829E'); wall.addColorStop(1, '#7A5B43');
+    c.fillStyle = wall; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#7C5C42'; c.fillRect(0, 1380, W, H - 1380);
+    c.strokeStyle = '#231F20'; c.lineWidth = 3.5;
+    c.beginPath(); c.moveTo(0, 1380); c.lineTo(W, 1380); c.stroke();
+
+    // Lockers on left half with hanging cricket shirts inside!
+    for (let k = 0; k < 4; k++) {
+      const lx = 55 + k * 135;
+      c.fillStyle = '#3B506B'; c.strokeStyle = '#231F20'; c.lineWidth = 3;
+      c.fillRect(lx, 620, 122, 680); c.strokeRect(lx, 620, 122, 680);
+      c.fillStyle = (k % 2 === 0) ? '#2C7BE5' : '#EAE6DC';
+      c.beginPath();
+      c.moveTo(lx + 44, 705); c.lineTo(lx + 78, 705);
+      c.lineTo(lx + 104, 738); c.lineTo(lx + 92, 762); c.lineTo(lx + 82, 750);
+      c.lineTo(lx + 82, 855); c.lineTo(lx + 40, 855); c.lineTo(lx + 40, 750);
+      c.lineTo(lx + 30, 762); c.lineTo(lx + 18, 738);
+      c.closePath(); c.fill(); c.stroke();
+    }
+    drawWallClock(c, 260, 445, 62, clockHr, clockMin);
+
+    // Doorway on right (X = 640..980) — swings open revealing warm morning sunlight!
+    const dx = 640, dy = 560, dw = 330, dh = 820;
+    c.fillStyle = '#FFF3C4'; c.strokeStyle = '#231F20'; c.lineWidth = 5;
+    c.fillRect(dx, dy, dw, dh); c.strokeRect(dx, dy, dw, dh);
+    if (doorOpenProg > 0.05) {
+      const sunG = c.createLinearGradient(dx + dw / 2, dy, dx - 160, dy + dh + 180);
+      sunG.addColorStop(0, `rgba(255, 240, 175, ${0.45 * doorOpenProg})`);
+      sunG.addColorStop(1, 'rgba(255, 240, 175, 0)');
+      c.fillStyle = sunG;
+      c.beginPath();
+      c.moveTo(dx, dy); c.lineTo(dx + dw, dy); c.lineTo(dx + dw + 60, H); c.lineTo(dx - 260, H);
+      c.closePath(); c.fill();
+    }
+    // Wooden door leaf foreshortening as it swings inward
+    const leafW = dw * (1 - clamp(doorOpenProg, 0, 0.86));
+    c.fillStyle = '#9B5E34'; c.strokeStyle = '#231F20'; c.lineWidth = 4;
+    c.fillRect(dx, dy, leafW, dh); c.strokeRect(dx, dy, leafW, dh);
+    c.fillStyle = '#F5C636';
+    c.beginPath(); c.arc(dx + leafW * 0.84, dy + dh * 0.52, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    // Dressing room wooden bench on left
+    c.fillStyle = '#8C5B38'; c.strokeStyle = '#231F20'; c.lineWidth = 3.2;
+    c.fillRect(70, 1275, 490, 24); c.strokeRect(70, 1275, 490, 24);
+    c.fillRect(115, 1299, 22, 115); c.strokeRect(115, 1299, 22, 115);
+    c.fillRect(495, 1299, 22, 115); c.strokeRect(495, 1299, 22, 115);
+  };
+
+  const drawKotlaStadium = (isNight = false, sunRaySpin = false) => {
+    const sky = c.createLinearGradient(0, 0, 0, 900);
+    if (isNight) {
+      sky.addColorStop(0, '#1B2548'); sky.addColorStop(1, '#3B4D82');
+    } else if (sunRaySpin) {
+      sky.addColorStop(0, '#F59E2D'); sky.addColorStop(1, '#FDE073');
+    } else {
+      sky.addColorStop(0, '#6EB5F0'); sky.addColorStop(1, '#CBE6FB');
+    }
+    c.fillStyle = sky; c.fillRect(0, 0, W, 920);
+
+    if (sunRaySpin) {
+      c.save();
+      c.translate(W / 2, 760);
+      c.fillStyle = '#FFF394';
+      c.beginPath(); c.arc(0, 0, 280, 0, Math.PI * 2); c.fill();
+      c.rotate(t * 0.25);
+      for (let r = 0; r < 16; r++) {
+        c.rotate((Math.PI * 2) / 16);
+        c.fillStyle = 'rgba(255, 245, 170, 0.26)';
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(-75, -1100); c.lineTo(75, -1100); c.closePath(); c.fill();
+      }
+      c.restore();
+    } else if (!isNight) {
+      // Soft paper clouds
+      c.fillStyle = '#FAF8F4'; c.strokeStyle = 'rgba(35,31,32,0.35)'; c.lineWidth = 2.5;
+      for (const [cx, cy, cs] of [[240 + t * 12, 290, 1.0], [810 - t * 10, 350, 0.85]]) {
+        c.save(); c.translate(cx, cy); c.scale(cs, cs);
+        c.beginPath();
+        c.arc(-55, 10, 38, Math.PI * 0.5, Math.PI * 1.6);
+        c.arc(0, -14, 52, Math.PI * 0.9, Math.PI * 2.05);
+        c.arc(58, 10, 36, Math.PI * 1.4, Math.PI * 0.5);
+        c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      }
+    }
+
+    if (isNight) {
+      drawFloodlightTower(c, 150, 260, 680);
+      drawFloodlightTower(c, 930, 260, 680);
+    }
+    drawStadiumStands(c, 650, 960, t, isNight ? 1.3 : 0.8);
+
+    // Lush green outfield + tan batting pitch strip
+    const grass = c.createLinearGradient(0, 960, 0, H);
+    grass.addColorStop(0, '#4CA64C'); grass.addColorStop(1, '#368238');
+    c.fillStyle = grass; c.fillRect(0, 960, W, H - 960);
+
+    c.fillStyle = '#DFC292'; c.strokeStyle = '#231F20'; c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(330, 1060); c.lineTo(750, 1060); c.lineTo(900, H); c.lineTo(180, H); c.closePath();
+    c.fill(); c.stroke();
+    // White batting crease line
+    c.strokeStyle = '#FAF8F4'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(235, 1450); c.lineTo(845, 1450); c.stroke();
+  };
+
+  // --- SCENE-BY-SCENE CHOREOGRAPHY ---
+  if (sceneIdx === 0) {
+    // HOOK: First 48% in 3 AM Delhi bedroom crying -> flash split at 48% into 9 AM sunny Kotla pitch walking out with bat!
+    if (p < 0.48) {
+      drawDelhiNightRoom(Math.floor(p * 4), true);
+      drawCharacter(c, CHARS.virat_young_home, {
+        x: 560, y: 1520, scale: 1.12, emotion: 'sad', tears: 0.9, talking: true,
+        headTilt: 7 * Math.sin(t * 2), shL: 28, elL: -115, handL: 'open', shR: -18, elR: -35
+      }, t, voiceAmp);
+      drawYellowStickyTag(c, 'RAAT 3 BAJE', t);
+    } else {
+      const u = (p - 0.48) / 0.52;
+      drawKotlaStadium(false, false);
+      drawCharacter(c, CHARS.virat_young_kit, {
+        x: lerp(390, 540, easeOutCubic(u)), y: 1500, scale: lerp(0.92, 1.12, easeOutCubic(u)),
+        walkPhase: u < 0.75 ? t * 10 : null,
+        emotion: 'fierce', talking: true,
+        shL: 18, elL: 16, shR: -36, elR: -48, propR: 'bat', batAngle: -32
+      }, t, voiceAmp);
+      drawYellowStickyTag(c, 'SUBAH 9 BAJE • MAIDAAN PAR', t - dur * 0.48);
+    }
+  } else if (sceneIdx === 1) {
+    // DEC 2006 Feroz Shah Kotla — Delhi fighting follow-on!
+    drawKotlaStadium(false, false);
+    drawScoreboard(c, 740, 445, 430, 225, '64 / 5', 'DELHI • RANJI TROPHY', 'FOLLOW-ON DANGER', '#FF5C4D');
+    drawCharacter(c, CHARS.virat_young_kit, {
+      x: lerp(280, 390, easeOutCubic(p)), y: 1510, scale: 1.08,
+      walkPhase: p < 0.7 ? t * 8.5 : null,
+      emotion: 'focus', lookX: 0.35, talking: true,
+      shL: 16, elL: 18, shR: -28, elR: -35, propR: 'bat', batAngle: 12
+    }, t, voiceAmp);
+    drawYellowStickyTag(c, 'FEROZ SHAH KOTLA • 2006', t);
+  } else if (sceneIdx === 2) {
+    // 18-year-old boy on 40* not-out at stumps waiting for tomorrow
+    drawKotlaStadium(false, true);
+    drawScoreboard(c, 750, 440, 410, 210, '40*', '18 YR OLD • NOT OUT', '', '#54F054');
+    // Coach clapping near boundary
+    drawCharacter(c, CHARS.coach, {
+      x: 825, y: 1430, scale: 0.84, emotion: 'happy',
+      shL: 34, elL: -85, shR: -34, elR: 85 + Math.sin(t * 12) * 14
+    }, t, 0);
+    drawCharacter(c, CHARS.virat_young_kit, {
+      x: 370, y: 1520, scale: 1.12, emotion: 'happy', talking: true,
+      shL: 15, elL: 12, shR: lerp(-35, -135, easeOutCubic(Math.min(1, p * 1.5))),
+      elR: -22, propR: 'bat', batAngle: -10
+    }, t, voiceAmp);
+  } else if (sceneIdx === 3) {
+    // 3 AM Tragedy at home — father passes away, young Virat weeping beside bed wiping tears across cheek!
+    drawDelhiNightRoom(2, true);
+    const wipeOsc = Math.sin(t * 4.5) * 8;
+    drawCharacter(c, CHARS.virat_young_home, {
+      x: 535, y: 1515, scale: 1.14, emotion: 'sad', tears: 1.0, talking: true,
+      headTilt: 8, lookX: -0.5, lookY: 0.25,
+      shL: 52, elL: 18, handL: 'open', // left hand reaching gently to hold father's hand on bed
+      shR: -112, elR: -124 + wipeOsc, handR: 'open', armRFront: true // right forearm sweeping UP across cheek wiping tears!
+    }, t, voiceAmp);
+    drawYellowStickyTag(c, 'RAAT 3:00 AM', t);
+  } else if (sceneIdx === 4) {
+    // Coach & 2 teammates in empty morning dressing room thinking he won't come today
+    drawDressingRoom(0.0, 7, 45);
+    drawCharacter(c, CHARS.coach, {
+      x: 310, y: 1495, scale: 1.02, emotion: 'sad', headTilt: Math.sin(t * 3.5) * 6,
+      talking: true, shL: 22, elL: -55, shR: -42, elR: -48, handR: 'open'
+    }, t, voiceAmp);
+    drawCharacter(c, CHARS.teammate1, {
+      x: 535, y: 1500, scale: 0.98, emotion: 'sad', lookX: -0.4,
+      shL: 16, elL: 12, shR: -16, elR: -12
+    }, t, 0);
+  } else if (sceneIdx === 5) {
+    // 8 AM DOOR SWINGS OPEN! Young Virat walks into dressing room with red tears & cricket kit bag + bat!
+    const doorP = easeOutCubic(clamp(t / 0.85, 0, 1));
+    drawDressingRoom(doorP, 8, 0);
+    // Stunned coach & teammate turning toward the opening door!
+    drawCharacter(c, CHARS.coach, {
+      x: 235, y: 1495, scale: 0.98, emotion: 'focus', lookX: 0.75,
+      shL: 14, elL: 10, shR: -32, elR: -40
+    }, t, 0);
+    drawCharacter(c, CHARS.teammate1, {
+      x: 430, y: 1500, scale: 0.95, emotion: 'focus', lookX: 0.75,
+      shL: 14, elL: 10, shR: -14, elR: -10
+    }, t, 0);
+    const walkU = clamp((t - 0.25) / Math.max(0.8, dur - 0.5), 0, 1);
+    drawCharacter(c, CHARS.virat_young_dressing, {
+      x: lerp(835, 725, easeOutCubic(walkU)),
+      y: lerp(1425, 1520, easeOutCubic(walkU)),
+      scale: lerp(0.86, 1.12, easeOutCubic(walkU)),
+      walkPhase: walkU < 0.88 ? t * 8.5 : null,
+      emotion: 'sad', tears: 0.75, talking: true,
+      shL: 16, elL: 10, propL: 'kitbag',
+      shR: -20, elR: -12, propR: 'bat', batAngle: 18
+    }, t, voiceAmp);
+    drawYellowStickyTag(c, 'SUBAH 8 BAJE', t);
+  } else if (sceneIdx === 6) {
+    // "Ghar jaa beta... Papa ka sapna tha main India ke liye khelun, aaj main khelunga!" + Dream Halo Trophy!
+    drawDressingRoom(0.25, 8, 12);
+    // Dream halo cloud overhead with Golden Trophy (exact reference.mp4 00:30 storytelling!)
+    const bubblePop = springPop(clamp((t - 0.4) / 0.45, 0, 1));
+    if (bubblePop > 0.02) {
+      c.save();
+      c.translate(650, 420); c.scale(bubblePop, bubblePop);
+      c.fillStyle = '#FFFBEA'; c.strokeStyle = '#E5B82E'; c.lineWidth = 5;
+      c.beginPath(); c.arc(0, 0, 128, 0, Math.PI * 2); c.fill(); c.stroke();
+      drawWorldCupTrophy(c, 0, 16, 0.92);
+      c.restore();
+    }
+    // Coach placing comforting hand toward Virat
+    drawCharacter(c, CHARS.coach, {
+      x: 310, y: 1500, scale: 1.03, emotion: 'sad', lookX: 0.65,
+      shL: 14, elL: 12, shR: -68, elR: -18, handR: 'open'
+    }, t, 0);
+    // Virat standing defiant raising left open palm & lifting bat upright!
+    const raiseP = easeInOutCubic(clamp(p * 1.6, 0, 1));
+    drawCharacter(c, CHARS.virat_young_kit, {
+      x: 650, y: 1515, scale: 1.13, emotion: 'fierce', tears: 0.45, talking: true,
+      headTilt: Math.sin(t * 7) * 3,
+      shL: lerp(22, 74, raiseP), elL: lerp(-95, 22, raiseP), handL: 'open',
+      shR: lerp(-25, -112, raiseP), elR: -28, propR: 'bat', batAngle: -22
+    }, t, voiceAmp);
+  } else if (sceneIdx === 7) {
+    // LIVE BATTING COVER DRIVE! Ball bowls in -> Virat strides & whips a smooth 150-deg cover drive -> ball rockets away!
+    drawKotlaStadium(false, false);
+    // wooden stumps behind Virat
+    c.fillStyle = '#D7AD73'; c.strokeStyle = '#231F20'; c.lineWidth = 2.8;
+    for (const sx of [335, 355, 375]) { c.fillRect(sx, 1330, 10, 125); c.strokeRect(sx, 1330, 10, 125); }
+
+    const hitT = 0.42; // impact at 42% of scene
+    const swingP = easeInOutCubic(clamp((p - 0.24) / 0.30, 0, 1));
+    drawCharacter(c, CHARS.virat_young_kit, {
+      x: 445 + swingP * 38, y: 1515, scale: 1.14,
+      crouchY: lerp(18, -6, swingP),
+      hipL: lerp(-12, -26, swingP), kneeL: lerp(16, 28, swingP),
+      hipR: lerp(10, 22, swingP), kneeR: lerp(12, 8, swingP),
+      torsoLean: lerp(8, -10, swingP),
+      emotion: swingP > 0.5 ? 'roar' : 'fierce',
+      mouthOpen: swingP > 0.45 && swingP < 0.85 ? 0.75 : 0,
+      talking: true,
+      lookX: p < hitT ? 0.7 : 0.9,
+      shL: lerp(-25, -120, swingP), elL: lerp(-30, -16, swingP),
+      shR: lerp(-32, -138, swingP), elR: lerp(-35, -14, swingP),
+      propR: 'bat',
+      batAngle: lerp(38, 12, swingP) // Extends cleanly outward into high cover-drive follow-through!
+    }, t, voiceAmp);
+
+    // Animated Red Cricket Ball + Impact Flash!
+    c.save();
+    let bx, by;
+    if (p < hitT) {
+      const u = p / hitT;
+      bx = lerp(1060, 545, u);
+      by = lerp(1180, 1395, u) + Math.sin(u * Math.PI) * 45;
+    } else {
+      const u = (p - hitT) / (1 - hitT);
+      bx = lerp(545, 1130, u);
+      by = lerp(1395, 760, u);
+      // Golden motion trail
+      c.strokeStyle = 'rgba(255, 215, 64, 0.75)'; c.lineWidth = 9; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(545, 1395); c.lineTo(bx, by); c.stroke();
+    }
+    if (Math.abs(p - hitT) < 0.07) {
+      c.fillStyle = '#FFF59D';
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        c.beginPath();
+        c.moveTo(545 + Math.cos(ang) * 18, 1395 + Math.sin(ang) * 18);
+        c.lineTo(545 + Math.cos(ang) * 68, 1395 + Math.sin(ang) * 68);
+        c.strokeStyle = '#FFD54F'; c.lineWidth = 5; c.stroke();
+      }
+    }
+    c.fillStyle = '#D93025'; c.strokeStyle = '#231F20'; c.lineWidth = 3;
+    c.beginPath(); c.arc(bx, by, 17, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.restore();
+  } else if (sceneIdx === 8) {
+    // ANIMATED SCOREBOARD COUNTING UP 40 -> 90 RUNS (DELHI SAVED!) + Virat raising bat!
+    drawKotlaStadium(false, true);
+    const scoreVal = Math.round(lerp(40, 90, easeOutCubic(clamp(p * 1.35, 0, 1))));
+    drawScoreboard(c, 540, 415, 480, 235, String(scoreVal), 'RUNS • SAVED DELHI!', scoreVal >= 90 ? 'HEROIC INNINGS' : '', '#54F054');
+    const lift = easeOutCubic(clamp((p - 0.15) * 1.5, 0, 1));
+    drawCharacter(c, CHARS.virat_young_kit, {
+      x: 540, y: 1530, scale: 1.14, emotion: 'fierce', tears: 0.35, talking: true,
+      shL: lerp(18, 135, lift), elL: 16,
+      shR: lerp(-28, -148, lift), elR: -12, propR: 'bat', batAngle: -8
+    }, t, voiceAmp);
+  } else if (sceneIdx === 9) {
+    // Twilight riverbank ghat — folding hands smoothly in tearful namaste tribute to his father
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#1D1836'); sky.addColorStop(0.55, '#4A3052'); sky.addColorStop(0.82, '#9E5438'); sky.addColorStop(1, '#3D3538');
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // Calm river & stone ghat steps
+    c.fillStyle = '#29324A'; c.fillRect(0, 1080, W, 240);
+    c.fillStyle = '#6E655F'; c.strokeStyle = '#231F20'; c.lineWidth = 3;
+    c.fillRect(0, 1320, W, 90); c.strokeRect(0, 1320, W, 90);
+    c.fillStyle = '#58504B'; c.fillRect(0, 1410, W, H - 1410); c.strokeRect(0, 1410, W, H - 1410);
+    // Distant warm memorial glow & rising golden embers
+    const glow = c.createRadialGradient(830, 1280, 10, 830, 1280, 240);
+    glow.addColorStop(0, 'rgba(255, 168, 60, 0.72)');
+    glow.addColorStop(1, 'rgba(255, 120, 30, 0)');
+    c.fillStyle = glow; c.fillRect(580, 1020, 500, 360);
+    for (let e = 0; e < 18; e++) {
+      const ey = 1280 - ((t * 75 + e * 38) % 520);
+      const ex = 820 + Math.sin(t * 3 + e) * 45 + (e % 5 - 2) * 14;
+      c.fillStyle = 'rgba(255, 210, 110, 0.75)';
+      c.beginPath(); c.arc(ex, ey, 4.5, 0, Math.PI * 2); c.fill();
+    }
+    const foldP = easeInOutCubic(clamp(p * 1.4, 0, 1));
+    drawCharacter(c, CHARS.virat_young_home, {
+      x: 450, y: 1515, scale: 1.15, emotion: 'sad', eyesClosed: foldP > 0.55, tears: 1.0, talking: true,
+      headTilt: lerp(2, 10, foldP),
+      shL: lerp(16, -26, foldP), elL: lerp(14, -118, foldP), handL: 'open',
+      shR: lerp(-16, 26, foldP), elR: lerp(-14, 118, foldP), handR: 'open'
+    }, t, voiceAmp);
+  } else if (sceneIdx === 10) {
+    // TRANSFORMATION INTO #18 BEARDED KING KOHLI — Striding powerfully forward under night floodlights!
+    drawKotlaStadium(true, false);
+    const u = easeOutCubic(p);
+    drawCharacter(c, CHARS.virat_king_pads, {
+      x: 540, y: lerp(1410, 1535, u), scale: lerp(0.84, 1.18, u),
+      walkPhase: p < 0.8 ? t * 9.5 : null,
+      emotion: 'fierce', talking: true,
+      shL: 34 + Math.sin(t * 9) * 18, elL: -88,
+      shR: -48, elR: -32, propR: 'bat', batAngle: -25
+    }, t, voiceAmp);
+    drawYellowStickyTag(c, 'CHASE MASTER', t);
+  } else if (sceneIdx === 11) {
+    // 50 ODI CENTURIES SCOREBOARD COUNTER + POINTING BOTH INDEX FINGERS UP TO HEAVEN FOR PAPA!
+    drawKotlaStadium(true, false);
+    drawConfetti(c, t, 28);
+    const cents = Math.round(lerp(1, 50, easeOutCubic(clamp(p * 1.3, 0, 1))));
+    drawScoreboard(c, 540, 405, 520, 235, String(cents), 'ODI CENTURIES', cents >= 50 ? 'WORLD RECORD!' : '', '#FFE047');
+    const skyP = easeInOutCubic(clamp(p * 1.4, 0, 1));
+    drawCharacter(c, CHARS.virat_king, {
+      x: 540, y: 1545, scale: 1.15,
+      emotion: 'happy', lookY: -0.75 * skyP, headTilt: -5 * skyP, talking: true,
+      shL: lerp(25, 158, skyP), elL: lerp(18, 12, skyP), handL: 'point_up',
+      shR: lerp(-25, -158, skyP), elR: lerp(-18, -12, skyP), handR: 'point_up'
+    }, t, voiceAmp);
+  } else if (sceneIdx === 12) {
+    // GOLDEN HERO NAME REVEAL CARD (Matches reference.mp4 00:35 JHULAN GOSWAMI golden plaque & spinning blue burst!)
+    const bg = c.createRadialGradient(W / 2, 860, 40, W / 2, 860, 1100);
+    bg.addColorStop(0, '#2B7FFF'); bg.addColorStop(1, '#123A8C');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.save();
+    c.translate(W / 2, 860); c.rotate(t * 0.45);
+    for (let k = 0; k < 18; k++) {
+      c.rotate((Math.PI * 2) / 18);
+      c.fillStyle = 'rgba(255,255,255,0.09)';
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(-65, -1200); c.lineTo(65, -1200); c.closePath(); c.fill();
+    }
+    c.restore();
+    c.fillStyle = '#3B9444'; c.fillRect(0, 1480, W, H - 1480);
+    drawConfetti(c, t, 42);
+
+    // Golden Ring behind Virat
+    const ringPop = springPop(clamp(t / 0.35, 0, 1));
+    c.save();
+    c.translate(W / 2, 860); c.scale(ringPop, ringPop);
+    c.strokeStyle = '#FFD43B'; c.lineWidth = 22;
+    c.beginPath(); c.arc(0, 0, 320, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = '#231F20'; c.lineWidth = 3.5;
+    c.beginPath(); c.arc(0, 0, 331, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(0, 0, 309, 0, Math.PI * 2); c.stroke();
+    c.restore();
+
+    drawCharacter(c, CHARS.virat_king, {
+      x: W / 2, y: 1555, scale: 1.22, emotion: 'roar', mouthOpen: 0.72, talking: true,
+      shL: 138, elL: 20, handL: 'fist',
+      shR: -144 + Math.sin(t * 14) * 8, elR: -16, propR: 'bat', batAngle: 8
+    }, t, voiceAmp);
+
+    // Big Golden Wooden Nameplate Banner "VIRAT KOHLI"
+    c.save();
+    c.translate(W / 2, 1215); c.scale(ringPop, ringPop);
+    const pg = c.createLinearGradient(-380, -60, 380, 60);
+    pg.addColorStop(0, '#F7CE46'); pg.addColorStop(0.5, '#FFE57F'); pg.addColorStop(1, '#DDA221');
+    c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 16; c.shadowOffsetY = 7;
+    c.fillStyle = pg; c.strokeStyle = '#5C3A0E'; c.lineWidth = 6;
+    c.beginPath(); c.roundRect(-390, -64, 780, 128, 18); c.fill(); c.stroke();
+    c.shadowColor = 'transparent';
+    c.strokeStyle = '#9C6B19'; c.lineWidth = 2.5;
+    c.beginPath(); c.roundRect(-374, -50, 748, 100, 12); c.stroke();
+    c.fillStyle = '#23180C';
+    c.font = '900 84px Impact, "Arial Black", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('VIRAT KOHLI', 0, 4);
+    c.restore();
+  } else {
+    // SCENE 13: EMOTIONAL CLOSING CALLBACK (Matches reference.mp4 00:46-00:51!)
+    // Golden rising sunbeams + confetti + #18 King Virat smoothly lifting World Cup Trophy high overhead
+    // WHILE his 18-year-old 2006 white-kit self fades in beside him holding the wooden Ranji bat & smiling!!
+    drawKotlaStadium(false, true);
+    drawConfetti(c, t, 40);
+
+    const lift = easeInOutCubic(clamp((p - 0.12) / 0.55, 0, 1));
+    // Supporting cheering teammate on left
+    drawCharacter(c, CHARS.teammate2, {
+      x: 215, y: 1515, scale: 1.0, emotion: 'happy',
+      shL: 145 + Math.sin(t * 8) * 10, elL: 15, shR: -22, elR: -18
+    }, t, 0);
+
+    // Center: #18 King Virat lifting Golden World Cup Trophy smoothly from chest to HIGH OVERHEAD!
+    const armSh = lerp(38, 158, lift);
+    const armEl = lerp(-75, 18, lift);
+    drawCharacter(c, CHARS.virat_king, {
+      x: 525, y: 1555, scale: 1.15, emotion: 'happy', mouthOpen: 0.35, talking: true,
+      shL: armSh, elL: armEl, handL: 'open',
+      shR: -armSh, elR: -armEl, handR: 'open',
+      trophyLift: lift
+    }, t, voiceAmp);
+
+    // Fade in 18-year-old 2006 young Virat in right foreground corner holding his Ranji bat naturally by his side!
+    const youngAlpha = easeOutCubic(clamp((p - 0.30) / 0.35, 0, 1));
+    drawCharacter(c, CHARS.virat_young_kit, {
+      x: 845, y: 1575, scale: 0.84, alpha: youngAlpha,
+      emotion: 'happy',
+      shL: 16, elL: 10, shR: -14, elR: -8, propR: 'bat', batAngle: 20
+    }, t, 0);
+
+    drawYellowStickyTag(c, 'CRICKET DOST KO BHEJO', t);
+  }
+
+  // Torn-paper white/red/black karaoke word strip
+  drawTornPaperCaption(c, scData.chunkWords, scData.activeWordIdx);
+}
+
+// ============================================================================
+// PUBLIC FRAME ENTRYPOINT CALLED BY PLAYWRIGHT AT 30 FPS
+// ============================================================================
+window.renderMasterFrame = function(payload) {
+  ctxCurr.save();
+  renderSceneContent(ctxCurr, payload.sceneIdx, payload.t, payload.dur, payload.voiceAmp, payload);
+  ctxCurr.restore();
+
+  if (payload.inTransition && payload.prev) {
+    ctxPrev.save();
+    renderSceneContent(ctxPrev, payload.prev.sceneIdx, payload.prev.t, payload.prev.dur, payload.prev.voiceAmp, payload.prev);
+    ctxPrev.restore();
+    compositeTornWipe(ctx, offPrev, offCurr, payload.transProg, payload.sceneIdx);
+  } else {
+    ctx.drawImage(offCurr, 0, 0);
+  }
+
+  // Unify entire frame with cold-pressed watercolor paper canvas texture & subtle vignette!
+  ctx.drawImage(paperCanvas, 0, 0);
+  return true;
+};
+</script>
+</body>
+</html>
