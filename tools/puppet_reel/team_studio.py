@@ -88,10 +88,16 @@ def _detect_live_trending_cricketers(candidates: list[str]) -> list[str]:
         return []
     if not blob:
         return []
+    common_surnames = {"singh", "sharma", "kumar", "verma", "varma", "patel", "yadav", "khan", "reddy"}
     hits = []
     for hero in candidates:
-        last = hero.strip().split()[-1].lower()
-        if len(last) >= 4 and re.search(rf"\b{re.escape(last)}\b", blob):
+        parts = [p.lower() for p in hero.strip().split() if len(p) >= 3]
+        full = " ".join(parts)
+        if full and full in blob:
+            hits.append(hero)
+            continue
+        distinctive = parts[-1] if (parts and parts[-1] not in common_surnames and len(parts[-1]) >= 5) else (parts[0] if parts and len(parts[0]) >= 5 else "")
+        if distinctive and re.search(rf"\b{re.escape(distinctive)}\b", blob):
             hits.append(hero)
     return hits
 
