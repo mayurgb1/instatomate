@@ -18,8 +18,8 @@
       },
       "2026-12-25": {
         "empty_alerted": true,
-        "posts": 1,
-        "prompts": 1
+        "posts": 2,
+        "prompts": 2
       }
     },
     "page2": {
@@ -111,6 +111,24 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-24T12:18:39+00:00"
+    },
+    "17ntm66lli3npqUPumJh6XImud901NT3t": {
+      "attempts": 1,
+      "caption": "My wife’s body was pulled from the well after 7 years... so who served me tea this morning? 💀\n\nA chilling Hindi horror story with a mind-bending twist that will keep you guessing until the end. 👁️\n\nTag that one friend who refuses to watch horror movies alone! 😨\n\n#kathalok #horrorstories #pishachini #indianfolklore #scarytwist #horrortales #3danimation #bhootkikahani #hindikahani #urbanlegends #reelsindia #trendingreels #viralhorror #mysteryunsolved #animation",
+      "container_id": "18124367999098148",
+      "last_heartbeat": "2026-12-25T12:21:57+00:00",
+      "last_reminder_at": "2026-12-25T12:21:06+00:00",
+      "listen_since": "2026-12-25T12:16:04+00:00",
+      "media_id": "17905147854391229",
+      "message_id": 179,
+      "name": "2026-12-25_0637.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhXxIHfB-V4/",
+      "queued_at": "2026-12-25T12:16:03+00:00",
+      "queued_day": "2026-12-25",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-25T12:23:27+00:00"
     },
     "18xJUMji5rsU9pbiP6S9TLpP2nPMbxEZN": {
       "attempts": 1,
@@ -652,7 +670,8 @@
     "1489WSG2Wa6ck66wxU0ucMX2mESjleJmS",
     "1SssQ9BKOOLHr6ACUHWvZ1IotqvMn6RhC",
     "1SMuc2D4EsSjzCoWwJq19GmpaWayLOJGn",
-    "15B3T_vv-0gHsWjaKgSQHC1Tw5n9SGPK1"
+    "15B3T_vv-0gHsWjaKgSQHC1Tw5n9SGPK1",
+    "1FwljUwoG0DKHctNNN3hyqhozK7pMo4xN"
   ],
   "slots_done": {
     "page1": [
@@ -672,7 +691,8 @@
       "2026-12-24 19:00",
       "2026-12-24 20:15",
       "2026-12-25 02:00",
-      "2026-12-25 12:00"
+      "2026-12-25 12:00",
+      "2026-12-25 17:45"
     ],
     "page2": [
       "2026-12-24 20:23",
@@ -681,5 +701,5 @@
       "2026-12-25 13:00"
     ]
   },
-  "telegram_offset": 131109094
+  "telegram_offset": 131109096
 }
