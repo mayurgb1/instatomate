@@ -66,10 +66,15 @@ def gemini_json(headers: dict, prompt: str, schema: dict, audio_b64: str | None 
             }
             if "3-flash" in model:
                 body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 384}
-            r = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                headers=headers, json=body, timeout=timeout,
-            )
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers=headers, json=body, timeout=max(timeout, 75),
+                )
+            except requests.RequestException as exc:
+                last_err = f"{model} timeout/network: {exc}"
+                time.sleep(1.5)
+                continue
             if r.status_code == 200:
                 cands = r.json().get("candidates") or [{}]
                 tparts = cands[0].get("content", {}).get("parts") or []
@@ -96,9 +101,10 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
         "STRICT RULES:\n"
         "1. Keep EVERY sentence of the user's script in exact order without dropping or rewriting their words! "
         "Split naturally into ~16 to 22 short punchy beats (1 short sentence per beat).\n"
-        "2. `hero_desc`: Describe the main character as a stylized flat front-facing cardstock marionette puppet "
-        "(physical traits, hair/turban/beard, outfit — NEVER put real celebrity/player names inside `hero_desc` or `panels` "
-        "so image safety filters never trigger! Describe uniforms generically).\n"
+        "2. `hero_desc`: Describe the main character as a stylized flat front-facing cardstock marionette puppet — "
+        "ALWAYS state explicit gender ('young Indian MALE boy/man with masculine boyish features' or 'young Indian FEMALE girl/woman') "
+        "matching the script ('ladka'/'beta' = male, 'ladki'/'beti' = female), plus hair/turban/stubble and outfit "
+        "(NEVER put real celebrity/player names inside `hero_desc` or `panels` so safety filters never trigger!).\n"
         "3. `panels`: Exactly 16 visual scene descriptions (indices 0..15). Each panel MUST describe a flat front-facing "
         "paper-cutout puppet scene with iconic theatrical poses (arms raised in triumph, head bowed in grief, etc.), "
         "NO text/letters/numbers/logos in the art, and set `mood` to one of:\n"
@@ -112,7 +118,7 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
         "   - `acting_tag`: Short Gemini TTS bracket cue like '[curious, intriguing hook]', '[warm nostalgia]', "
         "'[sudden shock, tense]', '[hushed, heavy heartbreak]', '[fierce turning point]', '[electric excitement]', "
         "'[curious suspenseful reveal]', '[warm, clever closing punchline]'.\n"
-        "   - `top_strip`: UPPERCASE Roman Hinglish summary strip with an em-dash ' — ' (max 34 chars).\n"
+        "   - `top_strip`: TWO-CLAUSE UPPERCASE Roman Hinglish summary strip separated by ' — ' (e.g. 'KHARAGPUR STATION — TTE KI NAUKRI', max 34 chars, NEVER leave a trailing dash!).\n"
         "   - `bubble`: Empty string '' on most beats, OR a punchy 1-2 word UPPERCASE exclamation on 4-5 peak beats.\n"
         "   - `panel_idx`: Integer 0..15 mapping this beat to its visual panel.\n"
         "   - `zoom`: 1.0 normally, or 1.18 when sharing a panel with the previous beat.\n"
@@ -162,11 +168,16 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
     plan["panels"] = panels[:16]
     for sc in plan["scenes"]:
         sc["panel_idx"] = max(0, min(15, int(sc["panel_idx"])))
-        st = sc["top_strip"].upper().replace(" - ", " \u2014 ").replace("--", "\u2014")
-        if "\u2014" not in st and " " in st:
-            ws = st.split()
+        st = sc["top_strip"].upper().replace(" - ", " \u2014 ").replace("--", "\u2014").strip(" \u2014-")
+        parts_st = [p.strip(" \u2014-") for p in st.split("\u2014") if p.strip(" \u2014-")]
+        if len(parts_st) >= 2:
+            st = f"{parts_st[0]} \u2014 {parts_st[1]}"
+        elif parts_st and " " in parts_st[0]:
+            ws = parts_st[0].split()
             mid = max(1, len(ws) // 2)
             st = " ".join(ws[:mid]) + " \u2014 " + " ".join(ws[mid:])
+        elif parts_st:
+            st = parts_st[0]
         sc["top_strip"] = st
     return plan
 
@@ -202,10 +213,15 @@ def synth_act(headers: dict, voice: str, work_dir: Path, act_idx: int, act_scene
             },
         }
         for _ in range(2):
-            r = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                headers=headers, json=body, timeout=50,
-            )
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                    headers=headers, json=body, timeout=75,
+                )
+            except requests.RequestException as exc:
+                last_err = f"{m} timeout/network: {exc}"
+                time.sleep(1.5)
+                continue
             if r.status_code == 200:
                 part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
                 raw = base64.b64decode(part["data"])

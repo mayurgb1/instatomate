@@ -6,7 +6,7 @@
   "language": "Hinglish",
   "target_queue_buffer": 4,
   "max_reels_per_batch": 2,
-  "next_episode_number": 3,
+  "next_episode_number": 5,
   "produced": [
     {
       "episode": 1,
@@ -29,19 +29,33 @@
       "replay_x": 0.0,
       "shares": 0,
       "saves": 0
+    },
+    {
+      "episode": 3,
+      "hero": "MS Dhoni",
+      "filename": "Jersey_Unfolded_03_MS_Dhoni.mp4",
+      "hook": "Jis ladke ko railway platform pe musafiron ki daant sunni padti thi, usne ek chhakke se atthaais saal ka intezaar khatam kar diya!",
+      "produced_at": "2026-12-25",
+      "duration_s": 44.7,
+      "views": 0,
+      "replay_x": 0.0,
+      "shares": 0,
+      "saves": 0
+    },
+    {
+      "episode": 4,
+      "hero": "Yashasvi Jaiswal",
+      "filename": "Jersey_Unfolded_04_Yashasvi_Jaiswal.mp4",
+      "hook": "Jis ladke ne Azad Maidan ke bahar pani puri bechi thi, usne England ke against lagataar do double century thok di!",
+      "produced_at": "2026-12-25",
+      "duration_s": 43.4,
+      "views": 0,
+      "replay_x": 0.0,
+      "shares": 0,
+      "saves": 0
     }
   ],
   "backlog": [
-    {
-      "priority": 1,
-      "hero": "MS Dhoni",
-      "hook_seed": "Station pe ticket check karne wala ladka — 6 saal baad poore desh ki aakhri umeed ban gaya!"
-    },
-    {
-      "priority": 2,
-      "hero": "Yashasvi Jaiswal",
-      "hook_seed": "Raat ko maidaan ke bahar pani puri bechta tha, subah chaukidari wale tent mein sota tha!"
-    },
     {
       "priority": 3,
       "hero": "Mohammed Siraj",
