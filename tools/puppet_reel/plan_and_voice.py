@@ -148,8 +148,10 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
         "(b) exact Act-1 humble youth outfit colors & Act-2/3 plain India royal-blue cricket jersey colors (zero corporate sponsor logos or text), "
         "(c) crisp cream die-cut paper outline and visible round gold brass split-pin brad rivets at shoulders, elbows, and knees.\n"
         "4. `panels`: Exactly 16 visual scene descriptions (indices 0..15). Each panel MUST describe a flat front-facing "
-        "paper-cutout puppet scene with iconic theatrical poses (NO helmet grille covering the cricketer's face! NO text/letters/numbers/logos in the art!), "
-        "explicitly noting when it is the younger early-career version vs the iconic adult hero reveal/climax version, and set `mood` to:\n"
+        "paper-cutout puppet scene with iconic theatrical poses (NO helmet grille covering the cricketer's face! NO text/letters/numbers/logos in the art!). "
+        "Include ONE iconic SPLIT-SCREEN EMOTIONAL PARALLEL panel right around the climax/reveal beat (left half showing the humble struggle or parent sacrifice, "
+        "right half showing the stadium triumph in a mirrored pose — like a soldier father saluting on the left and the cricketer saluting on the right!), "
+        "explicitly noting early-career vs iconic adult hero reveal/climax versions, and set `mood` to:\n"
         "   - 'NIGHT' (deep purple starry night sky for tragedy/rejection/struggle)\n"
         "   - 'GOLD' (warm golden-hour yellow sky with soft paper clouds for childhood/family/hope/closure)\n"
         "   - 'STADIUM' (bright stadium floodlights & colorful blurred crowd dots for action/climax/victory).\n"
@@ -466,15 +468,15 @@ def main(argv=None) -> int:
     all_clips = [c for sub in split_acts for c in sub]
     sr = all_clips[0][1]
 
-    est_pauses = sum(0.06 if i == len(scenes) - 1 else (0.18 if scenes[i].get("dramatic_pause") else 0.11) for i in range(len(scenes)))
+    est_pauses = sum(0.06 if i == len(scenes) - 1 else (0.22 if scenes[i].get("dramatic_pause") else 0.12) for i in range(len(scenes)))
     raw_speech_s = sum(len(c[0]) / float(sr) for c in all_clips)
     est_total = raw_speech_s + est_pauses
-    # Keep Reels crisp & snappy (target 24-34s for maximum Watch-Time % completion — NEVER stretch short scripts!)
-    tempo = 1.05
-    if est_total > 34.0:
-        tempo = min(1.16, raw_speech_s / max(10.0, 31.5 - est_pauses))
-    elif est_total < 20.0:
-        tempo = 1.0
+    # Calm deep storytelling cadence (~180 WPM like @shreyesbagall — never rushed; compress only if >48s)
+    tempo = 1.00
+    if est_total > 48.0:
+        tempo = min(1.12, raw_speech_s / max(10.0, 46.0 - est_pauses))
+    elif est_total > 34.0 and len(raw_script.split()) <= 105:
+        tempo = 1.04
 
     full_pieces = []
     timeline = []
@@ -489,8 +491,8 @@ def main(argv=None) -> int:
             seg, _ = read_pcm(to)
             ti.unlink(missing_ok=True); to.unlink(missing_ok=True)
 
-        # 60ms invisible loop tail on final beat so Instagram snaps straight back into Beat 1!
-        pad_s = 0.06 if idx == len(scenes) - 1 else (0.18 if sc.get("dramatic_pause") else 0.11)
+        # 60ms invisible loop tail on final beat; deliberate 0.22s dramatic pause before punchlines
+        pad_s = 0.06 if idx == len(scenes) - 1 else (0.22 if sc.get("dramatic_pause") else 0.12)
         if idx == len(scenes) - 1:
             sc = {**sc, "top_strip": "CRICKET DOST KO BHEJO \u2014 SHARE KARO"}
         block = np.concatenate([seg, np.zeros(int(sr * pad_s), dtype=np.int16)])

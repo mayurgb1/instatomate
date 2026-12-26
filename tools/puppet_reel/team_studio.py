@@ -224,6 +224,48 @@ def cmd_status(args) -> int:
     return 0
 
 
+_NOISY_HASHTAGS = {
+    "#viralreels", "#explorepage", "#trendingreels", "#reels", "#fyp", "#viral",
+    "#f4f", "#l4l", "#followforfollow", "#likeforlike", "#cricketreels",
+    "#cricketlovers", "#motivation", "#inspiration", "#cricketfacts", "#cricketlife",
+}
+
+
+def sanitize_shreyes_hashtags(caption: str, hero: str, max_tags: int = 5) -> str:
+    """Enforce @shreyesbagall's 4-5 laser hashtag rule while stripping noisy generic discovery spam."""
+    lines = [ln.rstrip() for ln in (caption or "").strip().splitlines()]
+    raw_tags: list[str] = []
+    body_lines: list[str] = []
+    for ln in lines:
+        found = re.findall(r"#[A-Za-z0-9_]+", ln)
+        if found and not re.sub(r"#[A-Za-z0-9_]+", "", ln).strip():
+            raw_tags.extend(found)
+        else:
+            body_lines.append(ln)
+    if not raw_tags:
+        raw_tags = re.findall(r"#[A-Za-z0-9_]+", caption or "")
+        body_lines = [re.sub(r"\s*#[A-Za-z0-9_]+", "", ln).rstrip() for ln in body_lines]
+
+    clean_tags: list[str] = []
+    seen_low: set[str] = set()
+    hero_tag = "#" + re.sub(r"[^A-Za-z0-9]+", "", hero or "")
+    for t in [hero_tag] + raw_tags + ["#TeamIndia", "#CricketStory", "#OriginStory"]:
+        if len(t) <= 1:
+            continue
+        low = t.lower()
+        if low in _NOISY_HASHTAGS or low in seen_low:
+            continue
+        seen_low.add(low)
+        clean_tags.append(t)
+        if len(clean_tags) >= max_tags:
+            break
+
+    while body_lines and not body_lines[-1].strip():
+        body_lines.pop()
+    body = "\n".join(body_lines).strip()
+    return f"{body}\n\n{' '.join(clean_tags)}".strip()
+
+
 def _check_name_leak(script: str, hero: str) -> tuple[bool, float]:
     """Return (leaked_early, first_pct). True if any hero name token (>=4 chars) appears before 70% word mark."""
     words = re.findall(r"[A-Za-z0-9]+", script.lower())
@@ -361,13 +403,8 @@ def cmd_write_script(args) -> int:
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
         wc = len(draft["script"].split())
         draft["word_count"] = wc
-        # Enforce strictly <=5 laser hashtags (strip bloated generic tags automatically if LLM drifts)
-        cap_lines = [ln.rstrip() for ln in draft["caption"].strip().splitlines()]
-        if cap_lines:
-            last_tags = re.findall(r"#[A-Za-z0-9_]+", cap_lines[-1])
-            if len(last_tags) > 5:
-                cap_lines[-1] = " ".join(last_tags[:5])
-                draft["caption"] = "\n".join(cap_lines)
+        # Enforce strictly 4-5 laser hashtags and strip noisy generic tags (#viralreels, #explorepage, etc.)
+        draft["caption"] = sanitize_shreyes_hashtags(draft.get("caption", ""), hero, max_tags=5)
         leaked, reveal_pct = _check_name_leak(draft["script"], hero)
         tag_count = len(re.findall(r"#[A-Za-z0-9_]+", draft["caption"]))
 

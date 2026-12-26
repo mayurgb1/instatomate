@@ -551,3 +551,17 @@ def test_shreyesbagall_aligned_backlog_config_and_bgm(tmp_path):
     plan = compute_buffer_plan(mem, queue_count=0)
     top_heroes = [r["hero"] for r in plan["recommended"]]
     assert top_heroes == ["Dhruv Jurel", "Jemimah Rodrigues"]
+
+    # Verify noisy hashtag sanitizer enforces <=5 clean laser tags
+    from tools.puppet_reel.team_studio import sanitize_shreyes_hashtags
+    from src.growth import diagnose_growth
+    noisy = "Papa chahte the fauji.\n\n#viralreels #explorepage #motivation #DhruvJurel #Salute #TeamIndia #CricketStory #OriginStory"
+    cleaned = sanitize_shreyes_hashtags(noisy, "Dhruv Jurel", max_tags=5)
+    tags = [w for w in cleaned.split() if w.startswith("#")]
+    assert len(tags) == 5
+    assert "#DhruvJurel" in tags
+    assert not any(t.lower() in {"#viralreels", "#explorepage", "#motivation"} for t in tags)
+
+    # Verify Growth Brain scales up to @shreyesbagall 38-48s epic length once watch & share gates pass
+    scaling = diagnose_growth(avg_watch_time_s=24.0, like_rate_pct=4.5, share_rate_pct=1.8, total_shares=12, total_views=5000)
+    assert scaling["status"] == "scaling" and scaling["target_words_max"] >= 140 and scaling["max_hashtags"] == 5

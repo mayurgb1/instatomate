@@ -115,11 +115,11 @@ def diagnose_growth(
     elif low_shares:
         bottleneck = f"Low shares ({share_rate_pct:.2f}%)"
         next_action = "Relational DM-share ('Yeh us dost/papa/maa ko bhejo...') + personal comment Q + 4-5 laser tags"
-        w_min, w_max, dur_lbl = 78, 96, "26-32s"
+        w_min, w_max, dur_lbl = 92, 120, "30-39s"
     else:
-        bottleneck = "None — scaling breakout formula"
-        next_action = "Double down on untold family-sacrifice & WomenInBlue/TeamIndia breakout heroes"
-        w_min, w_max, dur_lbl = 78, 102, "26-35s"
+        bottleneck = "None — scaling @shreyesbagall breakout formula"
+        next_action = "Scale to 38-48s 6-beat parent-sacrifice & WomenInBlue series batches (4-5 laser tags)"
+        w_min, w_max, dur_lbl = 118, 150, "38-48s"
 
     return {
         "status": "optimizing" if (low_watch or low_shares) else "scaling",
@@ -129,6 +129,7 @@ def diagnose_growth(
         "target_words_min": w_min,
         "target_words_max": w_max,
         "target_duration_s": dur_lbl,
+        "max_hashtags": 5,
         "anti_cliche_mystery": True,
         "bgm_enabled": True,
         "comment_cta_mode": "personal life question + relational DM share + next-hero follow hook (4-5 hashtags)",
