@@ -562,6 +562,36 @@ def test_shreyesbagall_aligned_backlog_config_and_bgm(tmp_path):
     assert "hushed" not in payload.lower() and "heartbreak" not in payload.lower()
     assert "टीम में सबसे नीचे।" in payload and "नाम — रोहित शर्मा!" in payload
 
+
+def test_jersey_reel_skill_installed_and_loaded(monkeypatch):
+    from tools.puppet_reel import team_studio as ts
+
+    skill_txt = ts.load_jersey_reel_skill()
+    assert "name: jersey-reel" in skill_txt
+    for required_section in (
+        "### 1. SCRIPT (Roman Hinglish)",
+        "### 2. VOICEOVER",
+        "### 3. TOP STRIPS",
+        "### 4. IMAGE PROMPTS",
+        "### 5. CAPTION",
+        "### 6. FIRST COMMENT",
+        "75–88 words",
+        "middle 28%–72% vertical band",
+    ):
+        assert required_section in skill_txt
+
+    class _FakeWiki:
+        status_code = 200
+
+        def json(self):
+            return {"extract": "Dhruv Jurel is an Indian international cricketer whose father served in the Kargil War."}
+
+    monkeypatch.delenv("SERPER_API_KEY", raising=False)
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    monkeypatch.setattr(ts.requests, "get", lambda *a, **kw: _FakeWiki())
+    facts = ts._verify_hero_facts_web("Dhruv Jurel", "Kargil soldier father")
+    assert "Kargil War" in facts
+
     # Verify noisy hashtag sanitizer enforces <=5 clean laser tags
     from tools.puppet_reel.team_studio import sanitize_shreyes_hashtags
     from src.growth import diagnose_growth

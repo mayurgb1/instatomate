@@ -32,8 +32,70 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 MEMORY_PATH = HERE / "channel_memory.json"
 GROWTH_PATH = REPO_ROOT / "growth.json"
+SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "jersey-reel" / "SKILL.md"
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+
+def load_jersey_reel_skill() -> str:
+    """Load the canonical `jersey-reel` SKILL.md instructions so every script follows them verbatim."""
+    if SKILL_PATH.exists():
+        return SKILL_PATH.read_text(encoding="utf-8").strip()
+    global_fallback = Path.home() / ".gemini" / "config" / "skills" / "jersey-reel" / "SKILL.md"
+    if global_fallback.exists():
+        return global_fallback.read_text(encoding="utf-8").strip()
+    raise FileNotFoundError(f"Required jersey-reel skill not found at {SKILL_PATH}")
+
+
+def _verify_hero_facts_web(hero: str, angle: str = "") -> str:
+    """Verify real dates, numbers, places, scores, and family details via web search + Wikipedia
+    before writing any script (enforces `## Before writing` in jersey-reel SKILL.md)."""
+    load_dotenv(REPO_ROOT / ".env")
+    serper_key = os.environ.get("SERPER_API_KEY", "").strip()
+    tavily_key = os.environ.get("TAVILY_API_KEY", "").strip()
+    snippets: list[str] = []
+    q = f"{hero} Indian cricketer early life family struggle origin story {angle[:80]}".strip()
+
+    try:
+        if serper_key:
+            r = requests.post(
+                "https://google.serper.dev/search",
+                headers={"X-API-KEY": serper_key, "Content-Type": "application/json"},
+                json={"q": q, "gl": "in", "num": 6},
+                timeout=12,
+            )
+            if r.status_code == 200:
+                data = r.json()
+                kg = data.get("knowledgeGraph") or {}
+                if kg.get("description"):
+                    snippets.append(f"[KnowledgeGraph] {kg['description']}")
+                for item in (data.get("organic") or [])[:5]:
+                    snippets.append(f"- {item.get('title', '')}: {item.get('snippet', '')}")
+        elif tavily_key:
+            r = requests.post(
+                "https://api.tavily.com/search",
+                json={"api_key": tavily_key, "query": q, "max_results": 5},
+                timeout=12,
+            )
+            if r.status_code == 200:
+                for item in (r.json().get("results") or [])[:5]:
+                    snippets.append(f"- {item.get('title', '')}: {str(item.get('content', ''))[:240]}")
+    except Exception:  # noqa: BLE001
+        pass
+
+    # Always supplement with Wikipedia REST summary ($0, zero hallucinations on basic bio facts)
+    slug = hero.strip().replace(" ", "_")
+    hdr = {"User-Agent": "InstatomateStudio/1.0"}
+    for cand in (slug, f"{slug}_(cricketer)"):
+        try:
+            wr = requests.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{cand}", headers=hdr, timeout=10)
+            if wr.status_code == 200 and wr.json().get("extract"):
+                snippets.insert(0, f"[Wikipedia] {wr.json()['extract'][:600]}")
+                break
+        except Exception:  # noqa: BLE001
+            continue
+
+    return "\n".join(snippets[:6]).strip()
 
 
 def _load_json(path: Path, default: dict) -> dict:
@@ -306,6 +368,10 @@ def cmd_write_script(args) -> int:
         f"Target strictly {w_min}-{w_max} words ({dur_lbl}) so viewers reach 75%+ watch completion!\n"
     )
 
+    # Enforce jersey-reel SKILL.md strictly: 75-88 words (~24-27s) + live fact verification before writing!
+    skill_instructions = load_jersey_reel_skill()
+    w_min, w_max, dur_lbl = 75, 88, "24-27s"
+
     hero = args.hero.strip()
     min_score = int(getattr(args, "min_score", 90))
     max_rounds = int(getattr(args, "max_rounds", 5))
@@ -324,17 +390,39 @@ def cmd_write_script(args) -> int:
             next_hero = bh
             break
 
+    verified_facts = _verify_hero_facts_web(hero, angle)
+    facts_block = (
+        f"\nVERIFIED WEB & BIOGRAPHY FACTS FOR {hero.upper()} (ONLY use real facts supported here; NEVER invent hardship, dates, scores, or quotes! If the requested angle conflicts with real facts, adjust strictly to the true verified story):\n{verified_facts}\n"
+        if verified_facts
+        else f"\nFACT-CHECK RULE: {hero} is a real cricketer — use ONLY 100% historically verified dates, numbers, places, and family details. NEVER invent hardship or quotes!\n"
+    )
+
     writer_schema = {
         "type": "OBJECT",
         "properties": {
             "title": {"type": "STRING"},
             "hook_line": {"type": "STRING"},
             "script": {"type": "STRING"},
+            "voiceover": {"type": "STRING"},
+            "top_strips": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "image_prompts": {
+                "type": "OBJECT",
+                "properties": {
+                    "grid_1_scenes_1_to_4": {"type": "STRING"},
+                    "grid_2_scenes_5_to_8": {"type": "STRING"},
+                    "reveal_scene_9": {"type": "STRING"},
+                    "reveal_scene_10": {"type": "STRING"},
+                },
+                "required": ["grid_1_scenes_1_to_4", "grid_2_scenes_5_to_8", "reveal_scene_9", "reveal_scene_10"],
+            },
             "caption": {"type": "STRING"},
             "first_comment": {"type": "STRING"},
             "word_count": {"type": "INTEGER"},
         },
-        "required": ["title", "hook_line", "script", "caption", "first_comment", "word_count"],
+        "required": [
+            "title", "hook_line", "script", "voiceover", "top_strips",
+            "image_prompts", "caption", "first_comment", "word_count",
+        ],
     }
     critic_schema = {
         "type": "OBJECT",
@@ -379,48 +467,54 @@ def cmd_write_script(args) -> int:
             revision_block = ""
 
         writer_prompt = (
-            "You are Agent 2 (Viral Hinglish Cricket Scriptwriter) for @jersey_unfolded.\n"
-            f"Write ONE explosive, emotionally gripping 2D paper-cutout puppet theater Reel script about: {hero}\n"
-            + brain_note
-            + (f"Core struggle / hook seed: {angle}\n" if angle else "")
-            + (f"Proven channel hooks (match their violent-contrast punch, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
+            "Follow this official `jersey-reel` SKILL specification strictly and verbatim without deviating from ANY rule:\n\n"
+            f"=== OFFICIAL SKILL (`jersey-reel`) ===\n{skill_instructions}\n=== END SKILL ===\n\n"
+            "INPUTS FOR THIS PACKAGE:\n"
+            f"- CRICKETER: {hero}\n"
+            f"- UNTOLD ANGLE: {angle or 'Real verified early family/personal sacrifice to iconic Team India triumph'}\n"
+            f"- NEXT EPISODE HERO: {next_hero}\n"
+            + facts_block
+            + (f"\nChannel benchmark hooks (match their raw human simplicity, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
             + revision_block
-            + f"\nSTRICT VIRAL BLUEPRINT (modeled on top-performing @shreyesbagall cricket paper-cutout Reels, must score >= {min_score}/100):\n"
-            f"1. WORD COUNT & RHYTHM: strictly {w_min} to {w_max} words ({dur_lbl} in Charon voice!). Write in ULTRA-SHORT 4-to-8 word staccato spoken sentences with punchy pauses (like 'Papa chahte the fauji. Beta ban gaya cricketer. Kit ke liye maa ne sone ki chain de di.'). ZERO long robotic sentences!\n"
-            "2. BEAT 1 (0–2.0s ANTI-CLICHÉ UNSOLVED MYSTERY HOOK): Open with a raw, shocking human/family sacrifice or paradox in <=8 words — NEVER an obvious Wikipedia cliché that lets fans guess at Second 2! "
-            f"STRICT MYSTERY: NEVER mention '{hero}' or any obvious nickname/jersey-number anywhere in the first 78% of the script!\n"
-            "3. REAL SPECIFIC DETAILS (~6–16s): Include real specific places, objects, scores, or parent sacrifices (e.g. gold chain, vegetable shop, Kargil, midnight call, crying every day in World Cup) so the viewer feels genuine goosebumps.\n"
-            f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 unforgettable triumph punch.\n"
-            "5. CLOSING LIFE-TRUTH CALLBACK: End with ONE unforgettable 1-sentence human life truth ('Aap kam nahi hote, bas jagah galat hoti hai.' / 'Kehte hain, ...') that echoes Beat 1 for a seamless 60ms Instagram loop!\n"
-            "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
-            "7. `caption`: Ready-to-post @shreyesbagall-style Instagram caption (SHORT, RAW, HUMAN — 160 to 280 chars BEFORE hashtags! ZERO robotic AI SEO phrases like 'Ek asli inspirational origin story'!):\n"
-            "   - Lines 1–2 (ZERO player-name spoiler): Raw 2-line poetic human summary of the sacrifice -> triumph (max 1 emoji).\n"
-            "   - Blank line + Line 3 (HYPER-SPECIFIC RELATIONAL DM-SHARE): Name ONE real person in the viewer's life so a face pops into their head! Example: 'Yeh us papa ko bhejo jo roz subah dukaan kholte hain. ❤️' OR 'Yeh us dost ko bhejo jo mushkil waqt mein chup-chaap lad raha hai. ❤️' (NEVER write generic 'Send to a cricket fan'!)\n"
-            f"   - Line 4 (FOLLOWER CONVERSION HOOK): 'Agli kahani {next_hero} ki — follow kar lo 🏏'\n"
-            "   - Blank line + STRICTLY 4 TO 5 LASER HASHTAGS ONLY (NEVER 10+!): #<PlayerNameNoSpace> #<TeamIndia or #WomenInBlue> #CricketStory #OriginStory #<1 Emotion/Moment tag like #MaaKaPyaar or #Salute>. ZERO spam tags (#viralreels, #explorepage, #cricketlovers, #motivation)!\n"
-            "8. `first_comment`: One warm, personal-life question about the viewer's OWN parents/friends/struggle tied to this story (e.g. 'Tumhare ghar waale tumhe kya banana chahte the? Comment karo 👇') so viewers reply about their own life!"
+            + "\nADDITIONAL STRICT CHECKS BEFORE RETURNING JSON:\n"
+            f"- `script`: Count words carefully — MUST be strictly {w_min} to {w_max} words! Short 4–8 word staccato sentences. Hide name/nickname/jersey number until ~80%, then 'Naam — {hero}!'. End with 1 memorable human life-truth line (NO like/share/follow in audio).\n"
+            "- `voiceover`: Exact same lines in clean Devanagari ONLY — ZERO `[acting tags]` and ZERO English words/instructions.\n"
+            "- `top_strips`: Exactly 10 strings, UPPERCASE, <= 32 chars each, concrete documentary stamps (e.g. 'BACHPAN — 1990S'), NO name before reveal, 10th strip MUST be a relational share nudge (e.g. 'HAAR MAANNE WALE — DOST KO BHEJO').\n"
+            "- `image_prompts`: Embed the full mandatory style block from Section 4 of the skill inside EVERY ONE of the 4 prompts (`grid_1_scenes_1_to_4`, `grid_2_scenes_5_to_8`, `reveal_scene_9`, `reveal_scene_10`), keeping the cricketer's facial anatomy consistent.\n"
+            f"- `caption`: Two short human lines (no SEO filler, max 1 emoji), blank line + 'Yeh us [dost/papa/maa/behen] ko bhejo jo... ❤️' + 'Kal {next_hero} ki asli kahani — follow kar lo 👇', blank line + EXACTLY 5 hashtags.\n"
+            "- `first_comment`: One personal question about the viewer's own parents, friends, or struggle."
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
         wc = len(draft["script"].split())
         draft["word_count"] = wc
-        # Enforce strictly 4-5 laser hashtags and strip noisy generic tags (#viralreels, #explorepage, etc.)
+        # Strip any accidental [tags] from Devanagari voiceover and enforce <=32-char uppercase top_strips
+        draft["voiceover"] = re.sub(r"\[[^\]]*\]", "", str(draft.get("voiceover") or "")).strip()
+        strips_clean = [str(s).upper().strip()[:32] for s in (draft.get("top_strips") or []) if str(s).strip()]
+        while len(strips_clean) < 10:
+            strips_clean.append("HAAR MAANNE WALE — DOST KO BHEJO")
+        draft["top_strips"] = strips_clean[:10]
+        # Enforce strictly 5 laser hashtags and strip noisy generic tags (#viralreels, #explorepage, etc.)
         draft["caption"] = sanitize_shreyes_hashtags(draft.get("caption", ""), hero, max_tags=5)
         leaked, reveal_pct = _check_name_leak(draft["script"], hero)
         tag_count = len(re.findall(r"#[A-Za-z0-9_]+", draft["caption"]))
 
         critic_prompt = (
-            "You are Agent 3 (Ruthless Viral Retention Critic) for @jersey_unfolded, calibrated to @shreyesbagall's 5,400-follower-in-9-days benchmark.\n"
-            f"Score this script about {hero} strictly out of 100 across 5 rubrics (0-20 each):\n"
-            "1. hook_score (0-20): Raw <=8-word UNSOLVED MYSTERY or shocking parent-sacrifice contrast in Sentence 1? Penalize <=12 if fans can trivially guess the player at Second 2!\n"
+            "You are the strict QA & Retention Critic enforcing the official `jersey-reel` SKILL specification below:\n\n"
+            f"{skill_instructions}\n"
+            + facts_block
+            + f"\nScore this `{hero}` package strictly out of 100 across 5 rubrics (0-20 each):\n"
+            "1. hook_score (0-20): Raw family/personal sacrifice hook in 4-8 staccato words with ZERO cliché and 100% factually true to verified sources? Penalize <=10 if invented hardship or obvious Second-2 giveaway!\n"
             f"2. reveal_score (0-20): Actual first name appearance is at {int(reveal_pct * 100)}% of words "
-            f"({'EARLY LEAK — penalize <=10!' if leaked else 'great timing >=75%!'}). Crisp 'Naam — ...!' reveal?\n"
-            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT ideal {w_min}-{w_max} words for {dur_lbl} high retention!) and short 4-8 word staccato sentences? Penalize <=12 if > {w_max + 10} words or long clunky sentences!\n"
-            f"4. emotion_score (0-20): Real specific sacrifice/score details + human non-robotic caption with relational DM-share ('Yeh us papa/maa/dost/behen ko bhejo jo...') + 'follow kar lo' next-episode teaser + strictly 4-5 hashtags (actual={tag_count})? Penalize <=12 if generic 'cricket fan' CTA or >5 hashtags!\n"
-            "5. callback_score (0-20): Unforgettable 1-sentence human life truth closing line that echoes Beat 1 for a seamless 60ms loop?\n"
+            f"({'EARLY LEAK — penalize <=10!' if leaked else 'ideal ~80% timing!'}). Exact 'Naam — {hero}!' reveal and zero pre-reveal name leak in `top_strips`?\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT skill rule: 75–88 words!) and EVERY sentence is a crisp 4–8 word staccato beat with clean Devanagari `voiceover` (zero [tags]/English)? Penalize <=12 if outside 75–88 words or long clunky sentences!\n"
+            f"4. emotion_score (0-20): Caption follows Section 5 strictly (2 short human lines, zero SEO filler, 'Yeh us [dost/papa/maa/behen] ko bhejo jo... ❤️', 'Kal {next_hero} ki asli kahani — follow kar lo 👇', exactly 5 hashtags actual={tag_count}) + personal `first_comment`?\n"
+            "5. callback_score (0-20): Ends with ONE memorable human life-truth line (no like/share/follow in audio) + 10 concrete <=32-char documentary `top_strips` ending with a relational share nudge?\n"
             "Compute total_score = exact sum of the 5 scores.\n"
-            "Also write `suggested_hook` (19-20/20 crisp <=8-word Hinglish opening) and `suggested_closing` "
-            "(19-20/20 1-sentence life truth echoing Sentence 1) so the writer hits >=92/100 next round!\n\n"
-            f"SCRIPT:\n{draft['script']}\n\nCAPTION:\n{draft['caption']}\n\nFIRST COMMENT:\n{draft.get('first_comment', '')}"
+            "Also write `suggested_hook` (19-20/20 crisp 4-8 word raw true sacrifice opening) and `suggested_closing` "
+            "(19-20/20 memorable 1-sentence human life truth) so the writer hits >=92/100 next round!\n\n"
+            f"SCRIPT ({wc} words):\n{draft['script']}\n\nVOICEOVER:\n{draft['voiceover']}\n\n"
+            f"TOP STRIPS:\n{json.dumps(draft['top_strips'], ensure_ascii=False)}\n\n"
+            f"CAPTION:\n{draft['caption']}\n\nFIRST COMMENT:\n{draft.get('first_comment', '')}"
         )
         crit = _gemini_json(api_key, critic_prompt, critic_schema)
         if leaked and int(crit.get("reveal_score", 20)) > 10:
@@ -448,16 +542,42 @@ def cmd_write_script(args) -> int:
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "script.txt").write_text(best_draft["script"].strip() + "\n", encoding="utf-8")
+    (out_dir / "voiceover_hi.txt").write_text(best_draft.get("voiceover", "").strip() + "\n", encoding="utf-8")
+    (out_dir / "top_strips.json").write_text(
+        json.dumps(best_draft.get("top_strips") or [], indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    (out_dir / "image_prompts.json").write_text(
+        json.dumps(best_draft.get("image_prompts") or {}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     (out_dir / "caption.txt").write_text(best_draft["caption"].strip() + "\n", encoding="utf-8")
     if best_draft.get("first_comment"):
         (out_dir / "first_comment.txt").write_text(best_draft["first_comment"].strip() + "\n", encoding="utf-8")
+
+    ip = best_draft.get("image_prompts") or {}
+    strips_md = "\n".join(f"{i+1}. {s}" for i, s in enumerate(best_draft.get("top_strips") or []))
+    pkg_md = (
+        f"### 1. SCRIPT (Roman Hinglish)\n{best_draft['script'].strip()}\n\n"
+        f"### 2. VOICEOVER\n{best_draft.get('voiceover', '').strip()}\n\n"
+        f"### 3. TOP STRIPS\n{strips_md}\n\n"
+        f"### 4. IMAGE PROMPTS\n"
+        f"**Grid 1 (Scenes 1–4):**\n{ip.get('grid_1_scenes_1_to_4', '')}\n\n"
+        f"**Grid 2 (Scenes 5–8):**\n{ip.get('grid_2_scenes_5_to_8', '')}\n\n"
+        f"**Scene 9 (Reveal 1):**\n{ip.get('reveal_scene_9', '')}\n\n"
+        f"**Scene 10 (Reveal 2):**\n{ip.get('reveal_scene_10', '')}\n\n"
+        f"### 5. CAPTION\n{best_draft['caption'].strip()}\n\n"
+        f"### 6. FIRST COMMENT\n{best_draft.get('first_comment', '').strip()}\n"
+    )
+    (out_dir / "jersey_reel_package.md").write_text(pkg_md, encoding="utf-8")
+
     (out_dir / "brief.json").write_text(
         json.dumps(
             {
+                "skill": "jersey-reel",
                 "hero": hero,
                 "next_hero": next_hero,
                 "title": best_draft["title"],
                 "hook_line": best_draft["hook_line"],
+                "top_strips": best_draft.get("top_strips") or [],
                 "first_comment": best_draft.get("first_comment", ""),
                 "word_count": best_draft["word_count"],
                 "score": best_score,

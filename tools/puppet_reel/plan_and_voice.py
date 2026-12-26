@@ -447,6 +447,18 @@ def main(argv=None) -> int:
     raw_script = script_path.read_text(encoding="utf-8").strip()
 
     plan = build_plan(headers, raw_script, niche=niche)
+    # If `jersey-reel` skill pre-generated exact <=32-char documentary top_strips, preserve them directly!
+    strips_file = work_dir / "top_strips.json"
+    if strips_file.exists():
+        try:
+            preset_strips = json.loads(strips_file.read_text(encoding="utf-8"))
+            if isinstance(preset_strips, list) and preset_strips:
+                n_s = len(plan["scenes"])
+                for idx_s, sc in enumerate(plan["scenes"]):
+                    mapped = min(len(preset_strips) - 1, int(round(idx_s * (len(preset_strips) - 1) / max(1, n_s - 1))))
+                    sc["top_strip"] = str(preset_strips[mapped]).upper().strip()[:32]
+        except Exception:  # noqa: BLE001
+            pass
     hero_name = str(plan.get("cricketer_name") or "").strip()
     if hero_name:
         ref_p = fetch_cricketer_portrait(hero_name, work_dir / "ref_portrait.jpg")
@@ -490,10 +502,12 @@ def main(argv=None) -> int:
             seg, _ = read_pcm(to)
             ti.unlink(missing_ok=True); to.unlink(missing_ok=True)
 
-        # 60ms invisible loop tail on final beat; deliberate 0.22s dramatic pause before punchlines
+        # 60ms invisible loop tail on final beat; preserve relational share nudge from `jersey-reel` if present!
         pad_s = 0.06 if idx == len(scenes) - 1 else (0.22 if sc.get("dramatic_pause") else 0.12)
         if idx == len(scenes) - 1:
-            sc = {**sc, "top_strip": "CRICKET DOST KO BHEJO \u2014 SHARE KARO"}
+            cur_st = str(sc.get("top_strip") or "").upper()
+            if "BHEJO" not in cur_st and "SHARE" not in cur_st:
+                sc = {**sc, "top_strip": "HAAR MAANNE WALE \u2014 DOST KO BHEJO"}
         block = np.concatenate([seg, np.zeros(int(sr * pad_s), dtype=np.int16)])
         full_pieces.append(block)
 
