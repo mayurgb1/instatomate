@@ -50,31 +50,41 @@ if g_json.exists():
     g_json.unlink()
 
 MOOD_TXT = {
-    "NIGHT": "deep dramatic indigo-purple starry night sky with tiny cream paper stars, warm rim-light, tense emotional mood.",
-    "GOLD": "rich warm golden-hour amber-yellow sky with layered cream paper clouds and soft warm sunbeams, nostalgic/triumphant mood.",
-    "STADIUM": "electric night cricket stadium with glowing floodlight towers and colorful bokeh crowd dots behind, dramatic climax mood.",
+    "NIGHT": "bright luminous pastel royal-indigo night watercolor paper sky with crisp cream paper stars and warm golden window/lamp glow — high-key mobile readability, NEVER dark muddy black or grey.",
+    "GOLD": "bright sunlit pastel cream-amber watercolor paper sky with clean layered paper clouds, vibrant emerald paper grass, warm hopeful stage light.",
+    "STADIUM": "bright electric pastel-navy stadium watercolor paper backdrop with glowing golden floodlight towers, vibrant green paper pitch, and clean colorful crowd dots.",
 }
 
-LIKENESS_HEADER = (
-    f"UNMISTAKABLE CARICATURE LIKENESS OF INDIAN CRICKETER {hero_name.upper()}:\n"
-    if hero_name
-    else "UNMISTAKABLE EDITORIAL CARICATURE PORTRAIT LIKENESS:\n"
-)
+def _sanitize_celebrity_name(text: str, full_name: str) -> str:
+    """Replace literal proper celebrity names with descriptive physical reference so Nano Banana never drops an empty response."""
+    if not text or not full_name:
+        return text
+    import re as _re
+
+    out = _re.sub(_re.escape(full_name), "this iconic Indian cricketer", text, flags=_re.IGNORECASE)
+    for tok in [t for t in full_name.split() if len(t) >= 4]:
+        out = _re.sub(rf"\b{_re.escape(tok)}\b", "the cricketer", out, flags=_re.IGNORECASE)
+    return out
+
+
+hero_safe = _sanitize_celebrity_name(hero, hero_name)
+
+LIKENESS_HEADER = "UNMISTAKABLE EDITORIAL CARICATURE PORTRAIT LIKENESS:\n"
 
 CRAFT_RULES = (
-    "CRAFT STYLE (exact museum-grade MS-Dhoni paper-puppet theater style): handcrafted 2D paper-cutout marionette puppet theater diorama "
-    "built from layered textured heavy cold-pressed watercolor cardstock with crisp clean cream die-cut edges, realistic multi-layer "
-    "paper drop shadows creating deep 3D stage depth, and shiny round gold brass split-pin (brad) rivets at shoulders, elbows, and knees. "
-    "Ultra-sharp foreground puppet and props in tack-sharp focus; richly layered, softly Gaussian-blurred paper buildings/stadium/trees "
-    "in the background with a gentle cinematic dark edge vignette.\n\n"
+    "CRAFT STYLE (bright @shreyesbagall + MS-Dhoni 2D paper-puppet theater style): handcrafted 2D paper-cutout marionette puppet theater "
+    "diorama built from bright, clean, high-contrast pastel cold-pressed watercolor cardstock with crisp cream die-cut edges, clean "
+    "layered paper drop shadows, and shiny round gold brass split-pin (brad) rivets at shoulders, elbows, and knees. "
+    "Keep backgrounds minimalist, bright, pastel, and uncluttered so the foreground puppet pops instantly on mobile screens!\n\n"
     + LIKENESS_HEADER
     + "- CRITICAL FACE RULE: NEVER draw generic black dot eyes or a generic cartoon face! Paint an expressive, unmistakable "
     "2D editorial portrait caricature face on watercolor cardstock with accurate real-life eyes (irises + catchlights), exact eyebrow shape, "
-    "exact nose bridge & cheek structure, exact signature hairstyle, and exact beard/mustache silhouette so ANY Indian cricket fan instantly "
-    "recognizes who the cricketer is! NEVER cover the face with a batting helmet grille!\n"
+    "exact nose bridge & cheek structure, exact signature hairstyle, and exact beard/mustache silhouette! "
+    "Do NOT put any celebrity proper names in your `generate_image` prompt, and run a SINGLE `generate_image` call without follow-up edit retries once generated. "
+    "NEVER cover the face with a batting helmet grille!\n"
     "- COMPOSITION: Keep main puppet and props framed cleanly inside the middle 28%-72% vertical band of each frame so top and bottom "
     "caption zones stay unobstructed. ABSOLUTELY NO text, letters, numbers, words, logos, or watermarks anywhere in the art!\n\n"
-    f"LOCKED HERO CHARACTER SHEET: {hero}\n"
+    f"LOCKED HERO CHARACTER SHEET: {hero_safe}\n"
 )
 
 
@@ -189,7 +199,7 @@ def prompt_for_panel(p_idx: int, anchor_path: str = "", is_reveal: bool = False)
     ref_block = ("\n" + "\n".join(refs) + "\n") if refs else ""
     framing_boost = (
         "\nREVEAL HERO CLOSE-UP BOOST (ADULT ICON STAGE): Frame slightly closer with warm dramatic stadium key-light directly on "
-        f"{hero_name or 'the hero'}'s unmistakable adult caricature face, signature hairstyle, and full iconic beard!\n"
+        "the cricketer's unmistakable adult caricature face, signature hairstyle, and facial hair silhouette!\n"
         if is_reveal
         else "\nEARLY-CAREER AGE-STAGE LOCK: Keep the exact same facial bone structure, eyes, angled eyebrows, nose, and hair as the reference portrait, "
         "rendered in his younger early-career look (clean/light youthful stubble, humble Act-1 outfit, NO helmet grille!).\n"
@@ -214,11 +224,14 @@ def prompt_for_2x2_grid(grid_idx: int, slot_indices: list[int], anchor_path: str
         item = panels[min(p_idx, len(panels) - 1)]
         mood = MOOD_TXT.get(str(item.get("mood", "GOLD")).upper(), MOOD_TXT["GOLD"])
         is_adult = (p_idx >= reveal_idx) or ("mature adult" in str(item.get("scene") or "").lower())
-        age_tag = (
-            "ADULT ICON STAGE (full sculpted iconic beard/adult face, plain solid royal-blue jersey, NO logos/numbers)"
-            if is_adult
-            else "EARLY-CAREER STAGE (younger early-career look, exact same bone structure/eyes/brows/nose, humble Act-1 outfit, NO helmet)"
-        )
+        if args.get("same_age", False):
+            age_tag = "SAME CHARACTER (exact same face, hair, stubble and outfit as the locked character sheet)"
+        else:
+            age_tag = (
+                "ADULT ICON STAGE (full sculpted iconic beard/adult face, plain solid royal-blue jersey, NO logos/numbers)"
+                if is_adult
+                else "EARLY-CAREER STAGE (younger early-career look, exact same bone structure/eyes/brows/nose, humble Act-1 outfit, NO helmet)"
+            )
         q_lines.append(f"- {lbl} (Panel {p_idx + 1}): [{age_tag}] {item['scene']} Lighting: {mood}")
 
     refs = []
