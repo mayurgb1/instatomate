@@ -6,7 +6,7 @@
   "language": "Hinglish",
   "target_queue_buffer": 6,
   "max_reels_per_batch": 2,
-  "next_episode_number": 6,
+  "next_episode_number": 7,
   "produced": [
     {
       "episode": 1,
@@ -89,14 +89,21 @@
       "replay_x": 0.0,
       "shares": 0,
       "saves": 0
+    },
+    {
+      "episode": 6,
+      "hero": "Dhruv Jurel",
+      "filename": "Jersey_Unfolded_06_Dhruv_Jurel.mp4",
+      "hook": "Maa ne apni sone ki chain bech kar bete ko pehli cricket kit dilayi.",
+      "produced_at": "2026-12-26",
+      "duration_s": 24.93,
+      "views": 0,
+      "replay_x": 0.0,
+      "shares": 0,
+      "saves": 0
     }
   ],
   "backlog": [
-    {
-      "priority": 1,
-      "hero": "Dhruv Jurel",
-      "hook_seed": "Papa Kargil mein lade the, chahte the beta fauji bane — beta ne bat uthaya. Bat ke liye papa ne udhar liya, kit ke liye maa ne apni sone ki chain de di. Ranchi mein 177/7 pe team phansi thi — fifty maar kar usne bat neeche rakha aur papa ko fauj ka salute kiya!"
-    },
     {
       "priority": 2,
       "hero": "Jemimah Rodrigues",

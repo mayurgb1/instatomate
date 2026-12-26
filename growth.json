@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-26T07:33:12+00:00",
+  "updated_at": "2026-12-26T15:36:03+00:00",
   "pages": {
     "page2": {
-      "updated_at": "2026-12-26T07:33:12+00:00",
+      "updated_at": "2026-12-26T15:36:03+00:00",
       "page_name": "Jersey Unfolded",
       "username": "jersey_unfolded",
       "followers_count": 5,
       "follows_count": 10,
-      "media_count": 4,
+      "media_count": 5,
       "followers_delta": 0,
       "followers_delta_today": 0,
-      "posts_today": 1,
+      "posts_today": 2,
       "daily_quota": 2,
-      "queue_remaining": 2,
-      "runway_days": 1.0,
+      "queue_remaining": 0,
+      "runway_days": 0.0,
       "milestone": {
         "target": 100,
         "target_label": "100",
@@ -21,21 +21,21 @@
         "bar": "░░░░░░░░░░",
         "stage": "🌱 Warm-Up"
       },
-      "recent_reels_count": 4,
-      "views": 2515,
-      "reach": 2181,
-      "likes": 86,
-      "comments": 3,
+      "recent_reels_count": 5,
+      "views": 2590,
+      "reach": 2237,
+      "likes": 87,
+      "comments": 4,
       "saves": 3,
       "shares": 0,
-      "avg_replay_x": 1.15,
-      "avg_watch_time_s": 11.37,
-      "like_rate_pct": 3.94,
+      "avg_replay_x": 1.19,
+      "avg_watch_time_s": 11.03,
+      "like_rate_pct": 3.89,
       "share_rate_pct": 0.0,
       "growth_brain": {
         "status": "optimizing",
         "art_validated": true,
-        "bottleneck": "Avg watch 11.4s + 0 shares",
+        "bottleneck": "Avg watch 11.0s + 0 shares",
         "next_action": "Tight 24-28s staccato story + relational DM-share + next-hero follow hook + 4-5 laser tags",
         "target_words_min": 70,
         "target_words_max": 86,
@@ -48,7 +48,7 @@
       "best_reel": {
         "id": "18007704920805667",
         "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-        "views": 1208,
+        "views": 1209,
         "reach": 1044,
         "replay_x": 1.16,
         "shares": 0,
@@ -64,10 +64,10 @@
         {
           "id": "18007704920805667",
           "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-          "views": 1208,
+          "views": 1209,
           "reach": 1044,
           "replay_x": 1.16,
-          "avg_watch_time_s": 13.74,
+          "avg_watch_time_s": 13.73,
           "saves": 1,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/"
@@ -75,10 +75,10 @@
         {
           "id": "18080278979782637",
           "hook": "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏",
-          "views": 1171,
-          "reach": 1019,
+          "views": 1173,
+          "reach": 1020,
           "replay_x": 1.15,
-          "avg_watch_time_s": 9.86,
+          "avg_watch_time_s": 9.85,
           "saves": 2,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhXPveBArxf/"
@@ -97,13 +97,24 @@
         {
           "id": "18133611425488577",
           "hook": "Raat teen baje phone baja — sab khatam ho gaya. 💔",
+          "views": 72,
+          "reach": 55,
+          "replay_x": 1.31,
+          "avg_watch_time_s": 10.02,
+          "saves": 0,
+          "shares": 0,
+          "permalink": "https://www.instagram.com/reel/DhZ0kN-MkuW/"
+        },
+        {
+          "id": "18114108350356610",
+          "hook": "Maa ki qurbani aur pita ka bharosa rang laya. Dhruv ne apni mehnat se poore desh ka dil je",
           "views": 0,
           "reach": 0,
           "replay_x": 0.0,
           "avg_watch_time_s": 0.0,
           "saves": 0,
           "shares": 0,
-          "permalink": "https://www.instagram.com/reel/DhZ0kN-MkuW/"
+          "permalink": "https://www.instagram.com/reel/Dhar501NGb3/"
         }
       ],
       "history": [
@@ -193,6 +204,19 @@
           "saves": 3,
           "shares": 0,
           "queue_remaining": 2
+        },
+        {
+          "ts": "2026-12-26T15:36:03+00:00",
+          "day": "2026-12-26",
+          "followers": 5,
+          "media_count": 5,
+          "views": 2590,
+          "reach": 2237,
+          "avg_replay_x": 1.19,
+          "avg_watch_time_s": 11.03,
+          "saves": 3,
+          "shares": 0,
+          "queue_remaining": 0
         }
       ]
     }

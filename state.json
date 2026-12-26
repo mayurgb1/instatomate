@@ -35,7 +35,7 @@
       },
       "2026-12-26": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 0
       }
     }
@@ -815,6 +815,23 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-24T16:15:55+00:00"
+    },
+    "cloud_ep06_a19fae68": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": "Maa ki qurbani aur pita ka bharosa rang laya. Dhruv ne apni mehnat se poore desh ka dil jeet liya.\n\nYeh us papa ko bhejo jo aapke sapno ke liye kuch bhi kar sakte hain... ❤️\nKal Jemimah Rodrigues ki asli kahani — follow kar lo 👇\n\n#DhruvJurel #TeamIndia #CricketStory #OriginStory #ArmyPride",
+      "container_id": "17932503831220975",
+      "local_path": "/tmp/cloud_reel_ew0ugbdo/ready_ep06/Jersey_Unfolded_06_Dhruv_Jurel.mp4",
+      "media_id": "18114108350356610",
+      "message_id": null,
+      "name": "Jersey_Unfolded_06_Dhruv_Jurel.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/Dhar501NGb3/",
+      "queued_at": "2026-12-26T15:34:15+00:00",
+      "queued_day": "2026-12-26",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-26T15:35:59+00:00"
     }
   },
   "ready_h264": [
@@ -875,7 +892,8 @@
       "2026-12-24 21:00",
       "2026-12-25 13:00",
       "2026-12-25 21:00",
-      "2026-12-26 13:00"
+      "2026-12-26 13:00",
+      "2026-12-26 21:00"
     ]
   },
   "telegram_offset": 131109104
