@@ -120,12 +120,18 @@ def make_story_teaser(src: str, dst: str, max_seconds: float = 12.0) -> None:
         ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
         font_path = Path(__file__).resolve().parents[1] / "tools" / "puppet_reel" / "BebasNeue.ttf"
-        f_big = ImageFont.truetype(str(font_path), 60) if font_path.exists() else ImageFont.load_default()
-        # Clean pill near top safe zone (y=130..230) so it never clashes with top_strip (y=412) or karaoke (y=1440)
-        bx0, by0, bx1, by1 = 150, 128, 930, 226
+        label = "NEW REEL LIVE — POORI KAHANI PROFILE MEIN!"
+        sz = 56
+        f_big = ImageFont.truetype(str(font_path), sz) if font_path.exists() else ImageFont.load_default()
+        if font_path.exists():
+            while f_big.getlength(label) > 840 and sz > 38:
+                sz -= 2
+                f_big = ImageFont.truetype(str(font_path), sz)
+        # Clean pill near top safe zone (y=128..226) so it never clashes with top_strip (y=412) or karaoke (y=1440)
+        bx0, by0, bx1, by1 = 84, 128, 996, 226
         d.rounded_rectangle([bx0 + 4, by0 + 6, bx1 + 4, by1 + 6], radius=24, fill=(0, 0, 0, 130))
         d.rounded_rectangle([bx0, by0, bx1, by1], radius=24, fill=(246, 198, 60, 248), outline=(27, 38, 70, 255), width=5)
-        d.text(((bx0 + bx1) / 2, (by0 + by1) / 2 + 2), "NEW REEL LIVE — POORI KAHANI PROFILE MEIN!", font=f_big, fill=(27, 38, 70, 255), anchor="mm")
+        d.text(((bx0 + bx1) / 2, (by0 + by1) / 2 + 2), label, font=f_big, fill=(27, 38, 70, 255), anchor="mm")
         fd, overlay_png = tempfile.mkstemp(prefix="story_ov_", suffix=".png")
         os.close(fd)
         ov.save(overlay_png)
