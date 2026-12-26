@@ -552,6 +552,16 @@ def test_shreyesbagall_aligned_backlog_config_and_bgm(tmp_path):
     top_heroes = [r["hero"] for r in plan["recommended"]]
     assert top_heroes == ["Dhruv Jurel", "Jemimah Rodrigues"]
 
+    # Ensure TTS payload NEVER leaks inline [acting_tag] stage directions into spoken audio!
+    from tools.puppet_reel.plan_and_voice import build_tts_payload
+    payload = build_tts_payload([
+        {"devanagari": "टीम में सबसे नीचे।", "acting_tag": "[hushed, heavy heartbreak]"},
+        {"devanagari": "[loud] नाम — रोहित शर्मा!", "acting_tag": "[reveal]"},
+    ])
+    assert "[" not in payload and "]" not in payload
+    assert "hushed" not in payload.lower() and "heartbreak" not in payload.lower()
+    assert "टीम में सबसे नीचे।" in payload and "नाम — रोहित शर्मा!" in payload
+
     # Verify noisy hashtag sanitizer enforces <=5 clean laser tags
     from tools.puppet_reel.team_studio import sanitize_shreyes_hashtags
     from src.growth import diagnose_growth

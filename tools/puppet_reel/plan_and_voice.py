@@ -254,17 +254,19 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
     return plan
 
 
-def synth_act(headers: dict, voice: str, work_dir: Path, act_idx: int, act_scenes: list[dict]) -> Path:
-    lines_txt = []
-    for sc in act_scenes:
-        tag = sc["acting_tag"].strip()
-        if not tag.startswith("["):
-            tag = f"[{tag}]"
-        if "hushed" not in tag.lower() and "reveal" not in tag.lower() and "fast" not in tag.lower():
-            tag = "[fast, " + tag[1:]
-        lines_txt.append(f"{tag} {sc['devanagari'].strip()}")
-    transcript = "\n\n".join(lines_txt)
+def build_tts_payload(act_scenes: list[dict], *, with_prompt_prefix: bool = False) -> str:
+    """Build clean Devanagari-only flowing Hindi paragraph (no inline [tags] or double-newline stutters!)."""
+    clean_lines = " ".join(
+        re.sub(r"\[[^\]]*\]", "", str(sc.get("devanagari") or "")).strip()
+        for sc in act_scenes
+        if str(sc.get("devanagari") or "").strip()
+    )
+    if with_prompt_prefix:
+        return f"Say in a warm, emotional, crisp Indian storyteller voice with natural pauses:\n{clean_lines}"
+    return clean_lines
 
+
+def synth_act(headers: dict, voice: str, work_dir: Path, act_idx: int, act_scenes: list[dict]) -> Path:
     models = [
         "gemini-3.8-flash-tts",
         "gemini-3.8-flash-lite-tts",
@@ -273,10 +275,7 @@ def synth_act(headers: dict, voice: str, work_dir: Path, act_idx: int, act_scene
     ]
     last_err = ""
     for m in models:
-        txt_payload = transcript
-        if "2.5" in m:
-            clean_lines = "\n\n".join(sc["devanagari"].strip() for sc in act_scenes)
-            txt_payload = f"Say in a fast, curious, intriguing young Indian storyteller voice with crisp punchy Reels pacing:\n{clean_lines}"
+        txt_payload = build_tts_payload(act_scenes, with_prompt_prefix=("2.5" in m))
         body = {
             "contents": [{"parts": [{"text": txt_payload}]}],
             "generationConfig": {
