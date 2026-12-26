@@ -48,7 +48,7 @@ pages:
     auto_publish: true
     auto_story: true
     auto_first_comment: true
-    first_comment_template: "Sach batao — kya aap itni badi mushkil mein bhi haar nahi maante? YES ya NO comment karo 👇🏏"
+    first_comment_template: "Mushkil waqt mein aapka sabse zyada saath kisne diya — Maa, Papa ya kisi dost ne? Comment mein likho 👇❤️"
     name: "Jersey Unfolded"
     ig_id_env: IG_PAGE2_ID
     token_env: IG_PAGE2_TOKEN
@@ -58,9 +58,9 @@ pages:
     language: "Hinglish"
     voice: "Charon"
     use_trends: false
-    niche: "Hindi paper-cutout cricket origin stories: real struggle, rejection, and unforgettable comebacks of Indian cricketers"
-    cta_style: "emotional cricket fan debate OR 'Send this to a true cricket fan / your cricket buddy'"
-    seed_hashtags: [indiancricket, cricketstories, teamindia, cricketreels, cricketlovers, cricketmotivation, originstory, hindicricket, iplstories, cricketjourney]
+    niche: "Hindi paper-cutout cricket origin stories: real family sacrifice, untold struggle, and unforgettable comebacks of Indian men and women cricketers"
+    cta_style: "relational DM share ('Yeh us dost/papa/maa/behen ko bhejo jo...') + next-episode follow hook ('Agli kahani <Next Hero> ki — follow kar lo 🏏') + strictly 4-5 laser hashtags"
+    seed_hashtags: [cricketstory, originstory, teamindia, womeninblue, indiancricket]
 
 # Reel validation (Instagram Graph API Reels specs)
 video:

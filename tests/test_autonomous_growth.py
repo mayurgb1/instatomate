@@ -533,3 +533,21 @@ def test_auto_publish_strictly_preserves_episode_order(tmp_path, monkeypatch):
     assert ok is True
     assert state.get("v04")["status"] == POSTED
     assert state.get("v20") is None
+
+
+def test_shreyesbagall_aligned_backlog_config_and_bgm(tmp_path):
+    from pathlib import Path
+    from src.config import load_config
+    from tools.puppet_reel.team_studio import _load_json, compute_buffer_plan
+
+    repo = Path(__file__).resolve().parents[1]
+    cfg = load_config(str(repo / "config.yaml"))
+    p2 = cfg.pages["page2"]
+    assert 4 <= len(p2.seed_hashtags) <= 5
+    assert "follow kar lo" in p2.cta_style.lower()
+    assert "comment" in p2.first_comment_template.lower()
+
+    mem = _load_json(repo / "tools" / "puppet_reel" / "channel_memory.json", {})
+    plan = compute_buffer_plan(mem, queue_count=0)
+    top_heroes = [r["hero"] for r in plan["recommended"]]
+    assert top_heroes == ["Dhruv Jurel", "Jemimah Rodrigues"]

@@ -477,6 +477,24 @@ def synthesize_emotional_bgm(
         if d < total_n:
             rev[d:] += mix[:-d] * gain
 
+    # Subtle warm distant stadium crowd cheer swell on the final 30% triumph/reveal (goosebumps immersion!)
+    crowd_start = int(duration_s * 0.70 * sr)
+    crowd_end = min(total_n, int(duration_s * sr))
+    if crowd_end - crowd_start > sr // 2:
+        c_n = crowd_end - crowd_start
+        c_rng = np.random.default_rng(2026)
+        raw_c = c_rng.normal(0.0, 1.0, c_n).astype(np.float32)
+        # Warm mid-band vocal crowd texture (low-pass smooth minus deep rumble)
+        k_lp = np.ones(25, dtype=np.float32) / 25.0
+        k_sub = np.ones(95, dtype=np.float32) / 95.0
+        lp = np.convolve(np.convolve(raw_c, k_lp, mode="same"), k_lp, mode="same")
+        sub = np.convolve(raw_c, k_sub, mode="same")
+        crowd = lp - 0.7 * sub
+        c_max = float(np.max(np.abs(crowd))) or 1.0
+        tc = np.linspace(0.0, 1.0, c_n, dtype=np.float32)
+        c_env = np.minimum(1.0, tc / 0.28) * np.minimum(1.0, (1.0 - tc) / 0.16)
+        rev[crowd_start:crowd_end] += (crowd / c_max) * c_env * 0.11
+
     # Subtle tactile paper-flip whoosh SFX right on scene cuts (keeps viewer alertness high!)
     if transition_times:
         rng = np.random.default_rng(1337)
@@ -494,6 +512,22 @@ def synthesize_emotional_bgm(
             i1 = min(total_n, i0 + w_n)
             if i1 > i0:
                 rev[i0:i1] += whoosh[: i1 - i0]
+
+    # Subtle warm stadium crowd-cheer swell during the final 25% reveal climax (goosebumps immersion!)
+    c_start = int(max(0.0, duration_s * 0.72) * sr)
+    c_len = min(total_n - c_start, int(max(1.0, duration_s * 0.28) * sr))
+    if c_len > sr // 2:
+        rng_c = np.random.default_rng(2026)
+        raw_c = rng_c.normal(0.0, 1.0, c_len).astype(np.float32)
+        # Warm mid-band crowd texture (LP smooth then subtract ultra-low rumble)
+        k_lp = np.ones(27, dtype=np.float32) / 27.0
+        k_sub = np.ones(145, dtype=np.float32) / 145.0
+        warm = np.convolve(np.convolve(raw_c, k_lp, mode="same"), k_lp, mode="same")
+        warm = warm - np.convolve(warm, k_sub, mode="same")
+        tc = np.linspace(0.0, 1.0, c_len, dtype=np.float32)
+        c_env = np.minimum(1.0, tc / 0.28) * np.minimum(1.0, (1.0 - tc) / 0.18)
+        crowd = (warm / (float(np.max(np.abs(warm))) or 1.0)) * c_env * 0.085
+        rev[c_start : c_start + c_len] += crowd
 
     peak = float(np.max(np.abs(rev))) or 1.0
     pcm = np.clip((rev / peak) * 0.85 * 32767.0, -32767, 32767).astype(np.int16)

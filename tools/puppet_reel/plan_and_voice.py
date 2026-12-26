@@ -160,7 +160,7 @@ def build_plan(headers: dict, raw_script: str, niche: str = "") -> dict:
         "   - `acting_tag`: Short Gemini TTS bracket cue like '[curious, intriguing hook]', '[warm nostalgia]', "
         "'[sudden shock, tense]', '[hushed, heavy heartbreak]', '[fierce turning point]', '[electric excitement]', "
         "'[curious suspenseful reveal]', '[warm, clever closing punchline]'.\n"
-        "   - `top_strip`: TWO-CLAUSE UPPERCASE Roman Hinglish summary strip separated by ' — ' (e.g. 'KHALI JEB — BADA SAPNA', max 34 chars, NEVER leave a trailing dash, and NEVER reveal the player's name in `top_strip` before the 'Naam —' reveal sentence!).\n"
+        "   - `top_strip`: Crisp UPPERCASE Roman Hinglish documentary card (max 34 chars, separated by ' — ', NEVER leave a trailing dash, NEVER reveal the player's name before the 'Naam —' reveal!). Prefer CONCRETE place/year/score/moment stamps like 'RANCHI — FEB 2024', 'INDIA — 177/7', 'MAA KI — SONE KI CHAIN', 'PAPA KE LIYE — SALUTE' over generic hype phrases!\n"
         "   - `bubble`: Empty string '' on most beats, OR a punchy 1-2 word UPPERCASE exclamation on 4-5 peak beats.\n"
         "   - `panel_idx`: Integer 0..15 mapping this beat to its visual panel.\n"
         "   - `zoom`: 1.0 normally, or 1.18 when sharing a panel with the previous beat.\n"

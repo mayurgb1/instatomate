@@ -93,94 +93,109 @@
   ],
   "backlog": [
     {
+      "priority": 1,
+      "hero": "Dhruv Jurel",
+      "hook_seed": "Papa Kargil mein lade the, chahte the beta fauji bane — beta ne bat uthaya. Bat ke liye papa ne udhar liya, kit ke liye maa ne apni sone ki chain de di. Ranchi mein 177/7 pe team phansi thi — fifty maar kar usne bat neeche rakha aur papa ko fauj ka salute kiya!"
+    },
+    {
+      "priority": 2,
+      "hero": "Jemimah Rodrigues",
+      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!"
+    },
+    {
       "priority": 3,
-      "hero": "Sachin Tendulkar",
-      "hook_seed": "Ek 16 saal ke bachhe ka 1 rupaye ka sikka roz shaam uske coach ki jeb mein chala jata tha — par usi ek sikke ki zidd ne khoon se lathpath naak ke saath poore Pakistan ko chup kara diya!"
+      "hero": "Shafali Verma",
+      "hook_seed": "Ladkiyon ki team nahi thi, toh bhai ke baal jaisa cut karwaya aur bhai ki jersey pehen kar ladkon ke beech kheli — koi pehchan nahi paaya. Phir World Cup final mein apni asli jersey pehen kar duniya hila di!"
     },
     {
       "priority": 4,
+      "hero": "Jhulan Goswami",
+      "hook_seed": "Ladkon ne kaha tha teri ball bahut slow hai, tere bas ki nahi — 20 saal akeli desh ka bojh uthaya, khud trophy nahi jeet paayi. Phir 2025 mein usi ki betiyon ne World Cup uske haath mein thama diya!"
+    },
+    {
+      "priority": 5,
+      "hero": "Radha Yadav",
+      "hook_seed": "Mumbai mein papa ki chhoti si sabzi ki dukaan ke peeche ek kamre ka ghar tha — roz subah dukaan khulti, beti maidan bhaagti. Usi chhote ghar se desh ki World Champion nikli!"
+    },
+    {
+      "priority": 6,
+      "hero": "Harmanpreet Kaur",
+      "hook_seed": "Paida hui toh uske pehle kapde par likha tha GOOD BATTING — 2017 mein haar, 2020 mein haar, sabne kaha ab khatam. 36 saal baad World Cup 2025 ka aakhri match-winning catch usi ke haath mein aaya!"
+    },
+    {
+      "priority": 7,
+      "hero": "Amanjot Kaur",
+      "hook_seed": "Gali ke ladkon ne kaha bat nahi toh khel nahi — carpenter papa ne poori raat jaag kar lakdi chheeli, aur subah beti ke haath mein uska apna bat tha! Aaj wahi beti World Champion hai!"
+    },
+    {
+      "priority": 8,
+      "hero": "Kranti Gaud",
+      "hook_seed": "Maa ne apne sone ke gehne bech diye taaki beti fast bowler ban sake — kabhi din mein sirf ek waqt ka khana milta tha. Phir England mein ek hi match mein 6 wicket aur 2025 mein World Champion!"
+    },
+    {
+      "priority": 9,
+      "hero": "Jasprit Bumrah",
+      "hook_seed": "Dopahar mein maa soti thi, aawaz na ho isliye usne ball deewar ke sabse neeche wale kone mein maarni shuru ki — use pata bhi nahi tha ki maa ki neend bachate bachate woh duniya ka sabse khatarnak yorker seekh raha hai!"
+    },
+    {
+      "priority": 10,
+      "hero": "Yuvraj Singh",
+      "hook_seed": "Chhe chhakkon se sirf do hafte pehle usne khud ek over mein paanch chhakke khaaye the — na neend aayi, na phone ruke! Do hafte baad usi England ke khilaf usne ek over mein chhe chhakke maar kar itihaas palat diya!"
+    },
+    {
+      "priority": 11,
+      "hero": "Sachin Tendulkar",
+      "hook_seed": "Ek rupaye ka sikka stumps par rakha tha — coach bola out hue toh bowler ka, tik gaye toh tumhara! Us ladke ne 13 sikke jeete, baad mein naak se khoon aaya tab bhi nahi ruka!"
+    },
+    {
+      "priority": 12,
       "hero": "Hardik Pandya",
       "hook_seed": "2 saal tak sirf 5 rupaye ki Maggi kha kar jeeta raha, bank walon ne ghar ke bahar se gaadi utha li — 1 lakh log usko gaali de rahe the, aur 90 din baad wahi log uske liye ro pade!"
     },
     {
-      "priority": 5,
-      "hero": "Jasprit Bumrah",
-      "hook_seed": "Ek ladke ke paas sirf ek hi phata joota aur ek t-shirt thi — sab coach uska ajeeb haath dekh kar has diye aur team se nikaal diya, aaj duniya ke sabse bade batters uske naam se kaampte hain!"
-    },
-    {
-      "priority": 6,
-      "hero": "Yuvraj Singh",
-      "hook_seed": "Match ke beech pitch par khoon ki ulti kar raha tha, doctors bole zindagi khatre mein hai — par usne kisi ko bataya tak nahi aur akele desh ko World Cup jeeta kar hi hospital gaya!"
-    },
-    {
-      "priority": 7,
+      "priority": 13,
       "hero": "Rishabh Pant",
-      "hook_seed": "Jalti hui gaadi ka sheesha tod kar ek ladka subah 5 baje sadak par gir gaya — doctors bole chalna bhi mushkil hai, par 454 din baad wahi ladka maidaan par wapas chhakke maar raha tha!"
+      "hook_seed": "Maa ke haath ka paneer paratha tiffin aur gurudwara ka farsh — phir jalti hui gaadi ka sheesha tod kar subah 5 baje sadak par gira. Doctors bole chalna mushkil hai, 14 mahine baad wapas maidan mein!"
     },
     {
-      "priority": 8,
+      "priority": 14,
+      "hero": "Rahul Dravid",
+      "hook_seed": "Lord's debut par 95 run, phir bhi sabne kisi aur ka naam liya. 1998 mein slow kehkar ODI team se bahar kar diya — agle hi saal 1999 World Cup ke sabse zyada run usi ke bat se aaye!"
+    },
+    {
+      "priority": 15,
       "hero": "Gautam Gambhir",
-      "hook_seed": "Do-do World Cup final mein jab sab out ho gaye, ek ladka mitti se सनी jersey pehen kar akela deewar ban ke khada raha!"
+      "hook_seed": "Do-do World Cup final mein jab sab out ho gaye, ek ladka mitti se sani jersey pehen kar akela deewar ban ke khada raha!"
     },
     {
-      "priority": 9,
+      "priority": 16,
       "hero": "Suryakumar Yadav",
       "hook_seed": "Tees saal ki umar tak darwaza band raha, log bole ab umar nikal gayi — 360 degree shots aur ek impossible catch se itihaas badal diya!"
     },
     {
-      "priority": 10,
+      "priority": 17,
       "hero": "Ravindra Jadeja",
       "hook_seed": "Papa watchman the, Maa ke jaane ke baad 17 saal ka ladka bat tod ke rone laga — phir maidaan ka sabse bada Rockstar bana!"
     },
     {
-      "priority": 11,
+      "priority": 18,
       "hero": "Kapil Dev",
-      "hook_seed": "1983 mein duniya has rahi thi, 17 run pe 5 wicket gir gaye the — kaptaan ne akele 175 thok kar poore desh ko cricket sikhaya!"
+      "hook_seed": "1983 mein duniya has rahi thi, 17 run pe 5 wicket gir gaye the — kaptaan ne akele 175* thok diye, aur us din BBC ki strike ki wajah se camera band tha, footage hi nahi!"
     },
     {
-      "priority": 12,
+      "priority": 19,
       "hero": "Tilak Varma",
       "hook_seed": "Papa electrician the, bat khareedne ke paise nahi the — coach ne scooter pe bitha kar future banaya!"
     },
     {
-      "priority": 13,
+      "priority": 20,
       "hero": "Sanju Samson",
       "hook_seed": "10 saal bench pe baitha, baar baar drop hua — jis din mauka mila, record book hi faad di!"
     },
     {
-      "priority": 14,
-      "hero": "Arshdeep Singh",
-      "hook_seed": "Ek chhoote hue catch ne poore desh ka gussa iske upar utaar diya — 2 saal baad isi ne World Cup final bachaya!"
-    },
-    {
-      "priority": 15,
-      "hero": "Shreyas Iyer",
-      "hook_seed": "Central contract chheena, kamar ki surgery hui — sab bole career khatm! Agle hi saal sabse bada match-winner bana!"
-    },
-    {
-      "priority": 16,
-      "hero": "Axar Patel",
-      "hook_seed": "Log use sirf doosra bowler samajhte the — World Cup final mein usne sabse bade stage pe toofan la diya!"
-    },
-    {
-      "priority": 17,
-      "hero": "Kuldeep Yadav",
-      "hook_seed": "Rejection itna toota tha ki cricket chhodne ka soch liya — ek saal ki khamoshi ne India ka sabse khatarnak chinaman bana diya!"
-    },
-    {
-      "priority": 18,
+      "priority": 21,
       "hero": "Smriti Mandhana",
       "hook_seed": "Bhai ki practice dekhne jaati thi, 11 saal mein ladkiyon ke stage pe aag laga di!"
-    },
-    {
-      "priority": 19,
-      "hero": "Shashank Singh",
-      "hook_seed": "Auction mein galti se khareeda gaya player... 4 mahine baad team ka sabse bada hero ban gaya!"
-    },
-    {
-      "priority": 20,
-      "hero": "Zaheer Khan",
-      "hook_seed": "Papa bole engineering kar le, cricket se ghar nahi chalta — chhote se shehar ka ladka left-arm legend ban gaya!"
     }
   ]
 }

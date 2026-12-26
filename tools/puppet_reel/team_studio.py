@@ -268,11 +268,19 @@ def cmd_write_script(args) -> int:
     min_score = int(getattr(args, "min_score", 90))
     max_rounds = int(getattr(args, "max_rounds", 5))
     angle = (args.angle or "").strip()
+    produced_set = {str(p.get("hero", "")).strip().lower() for p in (memory.get("produced") or [])}
+    sorted_backlog = sorted(memory.get("backlog") or [], key=lambda x: int(x.get("priority", 999)))
     if not angle:
-        for b in memory.get("backlog") or []:
+        for b in sorted_backlog:
             if str(b.get("hero", "")).strip().lower() == hero.lower():
                 angle = str(b.get("hook_seed", ""))
                 break
+    next_hero = "agla Indian legend"
+    for b in sorted_backlog:
+        bh = str(b.get("hero", "")).strip()
+        if bh and bh.lower() != hero.lower() and bh.lower() not in produced_set:
+            next_hero = bh
+            break
 
     writer_schema = {
         "type": "OBJECT",
@@ -281,9 +289,10 @@ def cmd_write_script(args) -> int:
             "hook_line": {"type": "STRING"},
             "script": {"type": "STRING"},
             "caption": {"type": "STRING"},
+            "first_comment": {"type": "STRING"},
             "word_count": {"type": "INTEGER"},
         },
-        "required": ["title", "hook_line", "script", "caption", "word_count"],
+        "required": ["title", "hook_line", "script", "caption", "first_comment", "word_count"],
     }
     critic_schema = {
         "type": "OBJECT",
@@ -334,40 +343,47 @@ def cmd_write_script(args) -> int:
             + (f"Core struggle / hook seed: {angle}\n" if angle else "")
             + (f"Proven channel hooks (match their violent-contrast punch, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
             + revision_block
-            + f"\nSTRICT 1-MILLION-VIEW BLUEPRINT (must pass Retention Critic >= {min_score}/100):\n"
-            f"1. WORD COUNT: strictly {w_min} to {w_max} words (razor-tight {dur_lbl} in Charon voice with rapid 1.8s cuts for >80% watch completion!).\n"
-            "2. BEAT 1 (0–2.0s ANTI-CLICHÉ UNSOLVED MYSTERY HOOK): NEVER open with an instantly guessable Wikipedia cliché "
-            "(no '90 runs', no 'ticket collector', no '5 sixes in an over', no player nickname or jersey number that lets fans guess at Second 2 and swipe!). "
-            "Open with a raw, shocking unsolved dilemma or paradox that forces viewers to stay until Second 20 to discover WHO it is! "
+            + f"\nSTRICT VIRAL BLUEPRINT (modeled on top-performing @shreyesbagall cricket paper-cutout Reels, must score >= {min_score}/100):\n"
+            f"1. WORD COUNT & RHYTHM: strictly {w_min} to {w_max} words ({dur_lbl} in Charon voice!). Write in ULTRA-SHORT 4-to-8 word staccato spoken sentences with punchy pauses (like 'Papa chahte the fauji. Beta ban gaya cricketer. Kit ke liye maa ne sone ki chain de di.'). ZERO long robotic sentences!\n"
+            "2. BEAT 1 (0–2.0s ANTI-CLICHÉ UNSOLVED MYSTERY HOOK): Open with a raw, shocking human/family sacrifice or paradox in <=8 words — NEVER an obvious Wikipedia cliché that lets fans guess at Second 2! "
             f"STRICT MYSTERY: NEVER mention '{hero}' or any obvious nickname/jersey-number anywhere in the first 78% of the script!\n"
-            "3. MID-VIDEO GOOSEBUMPS SPIKE (~12-15s mark): Drop the rawest family sacrifice or rock-bottom moment in crisp staccato sentences with ' — ' and '!'.\n"
-            f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 roaring stadium triumph punch.\n"
-            "5. CLOSING CALLBACK PROVERB: End with 'Kehte hain, ...!' reusing the exact distinctive opening phrase, time, or physical object from Beat 1 so the 60ms Instagram loop snaps seamlessly back into Beat 1!\n"
+            "3. REAL SPECIFIC DETAILS (~6–16s): Include real specific places, objects, scores, or parent sacrifices (e.g. gold chain, vegetable shop, Kargil, midnight call, crying every day in World Cup) so the viewer feels genuine goosebumps.\n"
+            f"4. DELAYED REVEAL (at ~80–85% word mark): Drop 'Naam — {hero}!' followed by 1 unforgettable triumph punch.\n"
+            "5. CLOSING LIFE-TRUTH CALLBACK: End with ONE unforgettable 1-sentence human life truth ('Aap kam nahi hote, bas jagah galat hoti hai.' / 'Kehte hain, ...') that echoes Beat 1 for a seamless 60ms Instagram loop!\n"
             "6. NO emojis, NO markdown, NO stage directions inside `script` (pure spoken Roman Hinglish).\n"
-            "7. `caption`: Ready-to-post Instagram caption in Roman Hinglish engineered for DM SHARES + 1-WORD COMMENTS:\n"
-            "   - Line 1 (<=100 chars, ZERO player-name spoiler): scroll-stopping curiosity hook (max 1 emoji)\n"
-            "   - Line 2 (ZERO player-name spoiler): short searchable Indian cricket Reels SEO sentence\n"
-            "   - Line 3 (ZERO player-name spoiler): High-velocity 1-WORD DEBATE + DM-SHARE CTA (e.g. 'Sach batao — kya aap aisi halat mein haar maante? YES ya NO comment karo aur apne best cricket dost ko bhejo! 🏏')\n"
-            "   - Blank line + exactly 14 tiered Indian cricket hashtags (player's name/hashtag may ONLY appear inside these bottom 14 hashtags; no spam like #f4f/#l4l)."
+            "7. `caption`: Ready-to-post @shreyesbagall-style Instagram caption (SHORT, RAW, HUMAN — 160 to 280 chars BEFORE hashtags! ZERO robotic AI SEO phrases like 'Ek asli inspirational origin story'!):\n"
+            "   - Lines 1–2 (ZERO player-name spoiler): Raw 2-line poetic human summary of the sacrifice -> triumph (max 1 emoji).\n"
+            "   - Blank line + Line 3 (HYPER-SPECIFIC RELATIONAL DM-SHARE): Name ONE real person in the viewer's life so a face pops into their head! Example: 'Yeh us papa ko bhejo jo roz subah dukaan kholte hain. ❤️' OR 'Yeh us dost ko bhejo jo mushkil waqt mein chup-chaap lad raha hai. ❤️' (NEVER write generic 'Send to a cricket fan'!)\n"
+            f"   - Line 4 (FOLLOWER CONVERSION HOOK): 'Agli kahani {next_hero} ki — follow kar lo 🏏'\n"
+            "   - Blank line + STRICTLY 4 TO 5 LASER HASHTAGS ONLY (NEVER 10+!): #<PlayerNameNoSpace> #<TeamIndia or #WomenInBlue> #CricketStory #OriginStory #<1 Emotion/Moment tag like #MaaKaPyaar or #Salute>. ZERO spam tags (#viralreels, #explorepage, #cricketlovers, #motivation)!\n"
+            "8. `first_comment`: One warm, personal-life question about the viewer's OWN parents/friends/struggle tied to this story (e.g. 'Tumhare ghar waale tumhe kya banana chahte the? Comment karo 👇') so viewers reply about their own life!"
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
         wc = len(draft["script"].split())
         draft["word_count"] = wc
+        # Enforce strictly <=5 laser hashtags (strip bloated generic tags automatically if LLM drifts)
+        cap_lines = [ln.rstrip() for ln in draft["caption"].strip().splitlines()]
+        if cap_lines:
+            last_tags = re.findall(r"#[A-Za-z0-9_]+", cap_lines[-1])
+            if len(last_tags) > 5:
+                cap_lines[-1] = " ".join(last_tags[:5])
+                draft["caption"] = "\n".join(cap_lines)
         leaked, reveal_pct = _check_name_leak(draft["script"], hero)
+        tag_count = len(re.findall(r"#[A-Za-z0-9_]+", draft["caption"]))
 
         critic_prompt = (
-            "You are Agent 3 (Ruthless Viral Retention Critic) for @jersey_unfolded.\n"
+            "You are Agent 3 (Ruthless Viral Retention Critic) for @jersey_unfolded, calibrated to @shreyesbagall's 5,400-follower-in-9-days benchmark.\n"
             f"Score this script about {hero} strictly out of 100 across 5 rubrics (0-20 each):\n"
-            "1. hook_score (0-20): Violent-contrast UNSOLVED MYSTERY in Sentence 1? Penalize <=12 if fans can trivially guess the player at Second 2 from an overused cliché!\n"
+            "1. hook_score (0-20): Raw <=8-word UNSOLVED MYSTERY or shocking parent-sacrifice contrast in Sentence 1? Penalize <=12 if fans can trivially guess the player at Second 2!\n"
             f"2. reveal_score (0-20): Actual first name appearance is at {int(reveal_pct * 100)}% of words "
             f"({'EARLY LEAK — penalize <=10!' if leaked else 'great timing >=75%!'}). Crisp 'Naam — ...!' reveal?\n"
-            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT ideal {w_min}-{w_max} words for {dur_lbl} high retention!). Penalize <=12 if > {w_max + 10} words!\n"
-            "4. emotion_score (0-20): Specific lesser-known real struggle, goosebumps climax, and 1-word YES/NO debate comment trigger in caption?\n"
-            "5. callback_score (0-20): Closing 'Kehte hain...' proverb directly echoes the exact physical image/number of Sentence 1 for seamless looping?\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT ideal {w_min}-{w_max} words for {dur_lbl} high retention!) and short 4-8 word staccato sentences? Penalize <=12 if > {w_max + 10} words or long clunky sentences!\n"
+            f"4. emotion_score (0-20): Real specific sacrifice/score details + human non-robotic caption with relational DM-share ('Yeh us papa/maa/dost/behen ko bhejo jo...') + 'follow kar lo' next-episode teaser + strictly 4-5 hashtags (actual={tag_count})? Penalize <=12 if generic 'cricket fan' CTA or >5 hashtags!\n"
+            "5. callback_score (0-20): Unforgettable 1-sentence human life truth closing line that echoes Beat 1 for a seamless 60ms loop?\n"
             "Compute total_score = exact sum of the 5 scores.\n"
-            "Also write `suggested_hook` (19-20/20 Roman Hinglish anti-cliché mystery opening) and `suggested_closing` "
-            "(19-20/20 'Kehte hain...' callback echoing Sentence 1) so the writer hits >=92/100 next round!\n\n"
-            f"SCRIPT:\n{draft['script']}\n\nCAPTION:\n{draft['caption']}"
+            "Also write `suggested_hook` (19-20/20 crisp <=8-word Hinglish opening) and `suggested_closing` "
+            "(19-20/20 1-sentence life truth echoing Sentence 1) so the writer hits >=92/100 next round!\n\n"
+            f"SCRIPT:\n{draft['script']}\n\nCAPTION:\n{draft['caption']}\n\nFIRST COMMENT:\n{draft.get('first_comment', '')}"
         )
         crit = _gemini_json(api_key, critic_prompt, critic_schema)
         if leaked and int(crit.get("reveal_score", 20)) > 10:
@@ -396,12 +412,16 @@ def cmd_write_script(args) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "script.txt").write_text(best_draft["script"].strip() + "\n", encoding="utf-8")
     (out_dir / "caption.txt").write_text(best_draft["caption"].strip() + "\n", encoding="utf-8")
+    if best_draft.get("first_comment"):
+        (out_dir / "first_comment.txt").write_text(best_draft["first_comment"].strip() + "\n", encoding="utf-8")
     (out_dir / "brief.json").write_text(
         json.dumps(
             {
                 "hero": hero,
+                "next_hero": next_hero,
                 "title": best_draft["title"],
                 "hook_line": best_draft["hook_line"],
+                "first_comment": best_draft.get("first_comment", ""),
                 "word_count": best_draft["word_count"],
                 "score": best_score,
                 "critic": best_draft["critic"],

@@ -106,19 +106,19 @@ def diagnose_growth(
 
     if low_watch and low_shares:
         bottleneck = f"Avg watch {avg_watch_time_s:.1f}s + {total_shares} shares"
-        next_action = "Tighten to 24-28s + Anti-cliché mystery hook + Emotional BGM + 1-word debate CTA"
+        next_action = "Tight 24-28s staccato story + relational DM-share + next-hero follow hook + 4-5 laser tags"
         w_min, w_max, dur_lbl = 70, 86, "23-28s"
     elif low_watch:
         bottleneck = f"Avg watch {avg_watch_time_s:.1f}s (early drop-off)"
-        next_action = "Cut to 23-27s fast 1.8s panel cuts + hide obvious cliché clues"
+        next_action = "Cut to 23-27s fast 2s cuts + untold family-sacrifice hook + hide cliché clues"
         w_min, w_max, dur_lbl = 68, 84, "23-27s"
     elif low_shares:
         bottleneck = f"Low shares ({share_rate_pct:.2f}%)"
-        next_action = "Boost emotional BGM climax + spoken DM-share trigger + 1-word debate comment"
+        next_action = "Relational DM-share ('Yeh us dost/papa/maa ko bhejo...') + personal comment Q + 4-5 laser tags"
         w_min, w_max, dur_lbl = 78, 96, "26-32s"
     else:
         bottleneck = "None — scaling breakout formula"
-        next_action = "Double down on winning hook cadence & upload mega-superstars"
+        next_action = "Double down on untold family-sacrifice & WomenInBlue/TeamIndia breakout heroes"
         w_min, w_max, dur_lbl = 78, 102, "26-35s"
 
     return {
@@ -131,7 +131,7 @@ def diagnose_growth(
         "target_duration_s": dur_lbl,
         "anti_cliche_mystery": True,
         "bgm_enabled": True,
-        "comment_cta_mode": "1-word YES/NO debate",
+        "comment_cta_mode": "personal life question + relational DM share + next-hero follow hook (4-5 hashtags)",
     }
 
 
