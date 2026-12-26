@@ -108,55 +108,53 @@ def is_quota_error(res_txt: str) -> bool:
 
 
 def slice_grid_to_indices(grid_path: Path, slot_indices: list[int]) -> list[str]:
-    """Auto-detect center vertical & horizontal gutter lines and slice up to 4 borderless 1080x1920 panels."""
-    import numpy as np
-    from PIL import Image, ImageFilter
+    """Slice a 2x2 grid into borderless 1080x1920 panels using system Python (which has numpy + Pillow)."""
+    import subprocess
 
-    W, H = 1080, 1920
-    im = Image.open(str(grid_path)).convert("RGB")
-    gw, gh = im.size
-    arr = np.asarray(im).astype(np.float32)
-
-    x_lo, x_hi = int(gw * 0.44), int(gw * 0.56)
-    col_std = arr[int(gh * 0.1) : int(gh * 0.9), x_lo:x_hi].std(axis=(0, 2))
-    mid_x = x_lo + int(np.argmin(col_std))
-
-    y_lo, y_hi = int(gh * 0.44), int(gh * 0.56)
-    row_std = arr[y_lo:y_hi, int(gw * 0.1) : int(gw * 0.9)].std(axis=(1, 2))
-    mid_y = y_lo + int(np.argmin(row_std))
-
-    quads = [
-        (0, 0, mid_x, mid_y),
-        (mid_x, 0, gw, mid_y),
-        (0, mid_y, mid_x, gh),
-        (mid_x, mid_y, gw, gh),
-    ]
-    saved: list[str] = []
-    for q_idx, p_idx in enumerate(slot_indices):
-        if q_idx >= 4:
-            break
-        x0, y0, x1, y1 = quads[q_idx]
-        qw, qh = x1 - x0, y1 - y0
-        ix, iy = int(qw * 0.044), int(qh * 0.038)
-        sub = im.crop((x0 + ix, y0 + iy, x1 - ix, y1 - iy))
-        s_arr = np.asarray(sub)
-        while s_arr.shape[1] > 80 and s_arr[:, 0].mean() > 240:
-            s_arr = s_arr[:, 1:]
-        while s_arr.shape[1] > 80 and s_arr[:, -1].mean() > 240:
-            s_arr = s_arr[:, :-1]
-        while s_arr.shape[0] > 80 and s_arr[0, :].mean() > 240:
-            s_arr = s_arr[1:, :]
-        while s_arr.shape[0] > 80 and s_arr[-1, :].mean() > 240:
-            s_arr = s_arr[:-1, :]
-        crop_im = Image.fromarray(s_arr)
-        s = max(W / crop_im.width, H / crop_im.height)
-        crop_im = crop_im.resize((math.ceil(crop_im.width * s), math.ceil(crop_im.height * s)), Image.LANCZOS)
-        ox, oy = (crop_im.width - W) // 2, (crop_im.height - H) // 2
-        panel = crop_im.crop((ox, oy, ox + W, oy + H)).filter(ImageFilter.UnsharpMask(radius=1.35, percent=82, threshold=2))
-        out_p = panels_dir / f"p{p_idx}.jpg"
-        panel.save(str(out_p), quality=96)
-        saved.append(str(out_p))
-    return saved
+    helper_file = D / "_slice_helper.py"
+    helper_file.write_text(
+        "import json, math, os, sys\n"
+        "import numpy as np\n"
+        "from PIL import Image, ImageFilter\n"
+        "gp, pd, idxs = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])\n"
+        "W, H = 1080, 1920\n"
+        "im = Image.open(gp).convert('RGB')\n"
+        "gw, gh = im.size\n"
+        "arr = np.asarray(im).astype(np.float32)\n"
+        "x_lo, x_hi = int(gw * 0.44), int(gw * 0.56)\n"
+        "mid_x = x_lo + int(np.argmin(arr[int(gh * 0.1):int(gh * 0.9), x_lo:x_hi].std(axis=(0, 2))))\n"
+        "y_lo, y_hi = int(gh * 0.44), int(gh * 0.56)\n"
+        "mid_y = y_lo + int(np.argmin(arr[y_lo:y_hi, int(gw * 0.1):int(gw * 0.9)].std(axis=(1, 2))))\n"
+        "quads = [(0, 0, mid_x, mid_y), (mid_x, 0, gw, mid_y), (0, mid_y, mid_x, gh), (mid_x, mid_y, gw, gh)]\n"
+        "out = []\n"
+        "for q_idx, p_idx in enumerate(idxs[:4]):\n"
+        "    x0, y0, x1, y1 = quads[q_idx]\n"
+        "    ix, iy = int((x1 - x0) * 0.044), int((y1 - y0) * 0.038)\n"
+        "    s_arr = np.asarray(im.crop((x0 + ix, y0 + iy, x1 - ix, y1 - iy)))\n"
+        "    while s_arr.shape[1] > 80 and s_arr[:, 0].mean() > 240: s_arr = s_arr[:, 1:]\n"
+        "    while s_arr.shape[1] > 80 and s_arr[:, -1].mean() > 240: s_arr = s_arr[:, :-1]\n"
+        "    while s_arr.shape[0] > 80 and s_arr[0, :].mean() > 240: s_arr = s_arr[1:, :]\n"
+        "    while s_arr.shape[0] > 80 and s_arr[-1, :].mean() > 240: s_arr = s_arr[:-1, :]\n"
+        "    ci = Image.fromarray(s_arr)\n"
+        "    s = max(W / ci.width, H / ci.height)\n"
+        "    ci = ci.resize((math.ceil(ci.width * s), math.ceil(ci.height * s)), Image.LANCZOS)\n"
+        "    ox, oy = (ci.width - W) // 2, (ci.height - H) // 2\n"
+        "    panel = ci.crop((ox, oy, ox + W, oy + H)).filter(ImageFilter.UnsharpMask(radius=1.35, percent=82, threshold=2))\n"
+        "    op = os.path.join(pd, f'p{p_idx}.jpg')\n"
+        "    panel.save(op, quality=96)\n"
+        "    out.append(op)\n"
+        "print(json.dumps(out))\n",
+        encoding="utf-8",
+    )
+    res = subprocess.run(
+        ["python", str(helper_file), str(grid_path), str(panels_dir), json.dumps(slot_indices)],
+        capture_output=True, text=True, check=True,
+    )
+    try:
+        helper_file.unlink()
+    except OSError:
+        pass
+    return json.loads(res.stdout.strip().splitlines()[-1])
 
 
 def prompt_for_panel(p_idx: int, anchor_path: str = "", is_reveal: bool = False) -> str:
