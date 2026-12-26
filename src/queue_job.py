@@ -169,9 +169,10 @@ def queue_one(
         pending.append(f)
 
     if not pending:
+        allow_cloud = os.environ.get("ALLOW_CLOUD_FALLBACK", "").strip().lower() in ("1", "true", "yes")
         cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
         cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-        if page.auto_publish and cf_acc and cf_tok and cfg.gemini_api_key:
+        if allow_cloud and page.auto_publish and cf_acc and cf_tok and cfg.gemini_api_key:
             log.info("[%s] Drive queue empty – triggering Cloud Studio self-healing production", page.key)
             try:
                 from tools.puppet_reel.cloud_produce import produce_one_cloud_reel

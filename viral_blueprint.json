@@ -1,0 +1,587 @@
+{
+  "generated_at": "2026-12-26T16:41:38+00:00",
+  "channel": "@jersey_unfolded",
+  "scrape_summary": {
+    "sources_ok": 15,
+    "sources_total": 15,
+    "source_status": {
+      "indian_express": "ok (45)",
+      "the_hindu": "ok (45)",
+      "ndtv_cricket": "ok (20)",
+      "toi_cricket": "ok (20)",
+      "espncricinfo_in": "ok (45)",
+      "gnews_emotional": "ok (45)",
+      "gnews_women_india": "ok (45)",
+      "gnews_reddit_cricket": "ok (45)",
+      "yt_cricbuzz": "ok (15)",
+      "yt_espncricinfo": "ok (15)",
+      "gnews_ig_algo": "ok (39)",
+      "gnews_shorts_algo": "ok (45)",
+      "gtrends_in": "ok (10)",
+      "yt_suggest": "ok (9)",
+      "reddit_live": "serper_reddit_ok (10)"
+    },
+    "total_cricket_items": 348,
+    "total_algo_items": 83,
+    "google_trends_in": [
+      "விமர்சனம்",
+      "svc63",
+      "naga chaitanya",
+      "ahmedabad weather",
+      "दक्षिण अफ़्रीका महिलाएं बनाम भारतीय महिला",
+      "उदयभान करवरिया",
+      "moon",
+      "inigo martinez",
+      "dan lawrence",
+      "bigg boss kannada season 13 winner"
+    ],
+    "yt_search_intent": [
+      "indian cricketer struggle",
+      "indian cricketer struggle story",
+      "indian women cricketers struggle",
+      "women cricketer story",
+      "female cricketer story",
+      "women cricketer life story",
+      "women's cricket success story",
+      "women cricket love story",
+      "arjun talwar cricketer real story in hindi"
+    ]
+  },
+  "own_channel_autopsy": {
+    "status": "ok",
+    "username": "jersey_unfolded",
+    "followers": 5,
+    "media_count": 5,
+    "mature_reels_analyzed": 4,
+    "total_views": 2592,
+    "total_reach": 2239,
+    "avg_watch_s": 11.1,
+    "like_per_reach_pct": 3.89,
+    "send_per_reach_pct": 0.0,
+    "total_shares": 0,
+    "total_saves": 3,
+    "seed_survival_pct": 50.0,
+    "posts_last_24h": 2,
+    "bottlenecks": [
+      "CRITICAL: 0 DM shares across 2,592 views (Sends/Reach = 0.0% vs 1.0%+ viral target)",
+      "Retention cap: avg watch 11.1s — viewers drop around 10-13s before reveal"
+    ],
+    "directives": [
+      "Every Reel MUST target a specific DM recipient ('Yeh us papa/maa/behen/dost ko bhejo') + pick underserved emotional stories (Women in Blue / prodigy comebacks), NOT recycled male cliches.",
+      "Keep Reels strictly 25-28s (so 13s watch = ~50% completion) with an immediate 0-2s concrete childhood wound/object hook.",
+      "Keep the Rinku Solo-HD visual style (Like/Reach 3.89% proves viewers enjoy the art — fix topic freshness & DM-share trigger)."
+    ],
+    "reels": [
+      {
+        "id": "17922587664512394",
+        "permalink": "https://www.instagram.com/reel/Dhaun9Xtryi/",
+        "age_hours": 0.7,
+        "views": 171,
+        "reach": 10,
+        "avg_watch_s": 7.2,
+        "likes": 3,
+        "saves": 1,
+        "shares": 0,
+        "comments": 1,
+        "like_per_reach_pct": 30.0,
+        "send_per_reach_pct": 0.0,
+        "hook": "275 rupaye ki fees nahi thi, maa-baap se sirf weekends pe milta tha. 🏏"
+      },
+      {
+        "id": "18133611425488577",
+        "permalink": "https://www.instagram.com/reel/DhZ0kN-MkuW/",
+        "age_hours": 9.2,
+        "views": 74,
+        "reach": 57,
+        "avg_watch_s": 10.3,
+        "likes": 1,
+        "saves": 0,
+        "shares": 0,
+        "comments": 1,
+        "like_per_reach_pct": 1.75,
+        "send_per_reach_pct": 0.0,
+        "hook": "Raat teen baje phone baja — sab khatam ho gaya. 💔"
+      },
+      {
+        "id": "18126844249988201",
+        "permalink": "https://www.instagram.com/reel/DhYGrNUhepm/",
+        "age_hours": 25.2,
+        "views": 136,
+        "reach": 118,
+        "avg_watch_s": 10.5,
+        "likes": 5,
+        "saves": 0,
+        "shares": 0,
+        "comments": 1,
+        "like_per_reach_pct": 4.24,
+        "send_per_reach_pct": 0.0,
+        "hook": "Raat ko pani puri ka thela, subah maali ka tent — aur phir Test mein dohra "
+      },
+      {
+        "id": "18080278979782637",
+        "permalink": "https://www.instagram.com/reel/DhXPveBArxf/",
+        "age_hours": 33.2,
+        "views": 1173,
+        "reach": 1020,
+        "avg_watch_s": 9.9,
+        "likes": 39,
+        "saves": 2,
+        "shares": 0,
+        "comments": 1,
+        "like_per_reach_pct": 3.82,
+        "send_per_reach_pct": 0.0,
+        "hook": "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏"
+      },
+      {
+        "id": "18007704920805667",
+        "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/",
+        "age_hours": 48.4,
+        "views": 1209,
+        "reach": 1044,
+        "avg_watch_s": 13.7,
+        "likes": 42,
+        "saves": 1,
+        "shares": 0,
+        "comments": 1,
+        "like_per_reach_pct": 4.02,
+        "send_per_reach_pct": 0.0,
+        "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨"
+      }
+    ]
+  },
+  "competitor_autopsy": {
+    "status": "ok",
+    "accounts": [
+      {
+        "username": "@shreyesbagall",
+        "followers": 5431,
+        "reels_sampled": 18
+      }
+    ],
+    "winning_sub_niche": "women_in_blue",
+    "women_avg_comments": 65.1,
+    "men_avg_comments": 21.3,
+    "top_10_send_cta_pct": 60.0,
+    "top_breakout_reels": [
+      {
+        "account": "@shreyesbagall",
+        "comments": 173,
+        "likes": 0,
+        "hook": "World Cup ke beech woh roz roti thi. Phir semifinal mein, usi ne India ko jeetaya. Agar ko",
+        "has_send_cta": false,
+        "hashtag_count": 4,
+        "is_women_niche": true,
+        "permalink": "https://www.instagram.com/reel/DhW6W0RNVMG/",
+        "timestamp": "2026-12-25T04:24:38+0000"
+      },
+      {
+        "account": "@shreyesbagall",
+        "comments": 160,
+        "likes": 0,
+        "hook": "Papa Kargil mein lade the, chahte the beta fauji bane 🫡 Beta ne bat uthaya.",
+        "has_send_cta": true,
+        "hashtag_count": 4,
+        "is_women_niche": false,
+        "permalink": "https://www.instagram.com/reel/DhIPy7czL8A/",
+        "timestamp": "2026-12-19T11:44:47+0000"
+      },
+      {
+        "account": "@shreyesbagall",
+        "comments": 88,
+        "likes": 0,
+        "hook": "Kabhi bhai ki jersey pehen kar ladkon ke beech kheli thi. Phir World Cup final mein apni j",
+        "has_send_cta": true,
+        "hashtag_count": 4,
+        "is_women_niche": true,
+        "permalink": "https://www.instagram.com/reel/DhUtO5ICN-0/",
+        "timestamp": "2026-12-24T07:51:44+0000"
+      },
+      {
+        "account": "@shreyesbagall",
+        "comments": 79,
+        "likes": 0,
+        "hook": "Ladkon ne kaha tha, teri ball slow hai. Phir usi ladki ke haath mein World Cup aaya, jo us",
+        "has_send_cta": true,
+        "hashtag_count": 4,
+        "is_women_niche": true,
+        "permalink": "https://www.instagram.com/reel/DhTOe-JBGDB/",
+        "timestamp": "2026-12-23T18:04:15+0000"
+      },
+      {
+        "account": "@shreyesbagall",
+        "comments": 59,
+        "likes": 0,
+        "hook": "Paida hui toh shirt par likha tha: GOOD BATTING. 🏏",
+        "has_send_cta": true,
+        "hashtag_count": 5,
+        "is_women_niche": true,
+        "permalink": "https://www.instagram.com/reel/DhZbWBtNgGt/",
+        "timestamp": "2026-12-26T03:51:37+0000"
+      },
+      {
+        "account": "@shreyesbagall",
+        "comments": 31,
+        "likes": 0,
+        "hook": "Papa ki sabzi ki dukaan ke peeche ek chhota sa ghar tha. Usi ghar se ek World Champion nik",
+        "has_send_cta": true,
+        "hashtag_count": 4,
+        "is_women_niche": true,
+        "permalink": "https://www.instagram.com/reel/DhW7oz9N9dc/",
+        "timestamp": "2026-12-25T04:36:05+0000"
+      }
+    ]
+  },
+  "algorithm_2026_digest": {
+    "confirmed_top_signals": [
+      "1. Sends Per Reach (DM Shares) — #1 driver of unconnected non-follower reach (target >= 1.0%)",
+      "2. Watch Time & 0-3s Skip Rate — >40% swipe in first 2s caps Reels at 100-300 views",
+      "3. Likes Per Reach — validates art/vibe quality (currently 3.3-3.7% on @jersey_unfolded)",
+      "4. Originality + Steady Cadence — 1 clean post/day with ZERO mid-day deletes/reposts"
+    ],
+    "fresh_articles": [
+      {
+        "source": "gnews_ig_algo",
+        "title": "The best time to post on Instagram [2027 data] - Hootsuite Blog",
+        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE51UUZGVURrS2poZWhqQWxfbmhiUExwTHRxYncxTVhFM0tBWkktWWZyRFNxVDAxYTc2TDVyVnNpM3RMa2ZOOUNmTlVwMDh5NFltQU5jejVyVWZTbkU0U0pwQUxzcTdRemFUWEE?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "How Many Reels Are There On Instagram? (2026 Data) - DemandSage",
+        "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBuY0hNaUNiRkN2ZG92MzIyN1dpc1JjaERrMU93N2UzUzR5YUZDNDBsMkxqbVkxM3VCdEJqSW5zb1BrbnJTRUtTQVN2cE5tQ1hVWnd0NkFFM1dWcGI1VVBCSXQ0RQ?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "Beat the IG Algorithm: How to Make Sure Your Content Gets Seen - Backstage",
+        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQZTdOTDloV0g5RUxVX0lrRDJaTzNpUnNyUkFiS19xcUxCVVBlYTBxUHRyRF9id3YyMWxSY1NzaDFzRG9NQllZeXhzM3JtNlhjNnhOZTlwV0FQbVlEQUlPWnU2SlEybGtNTDB4cEswRUVLd0lUYkJoS1dEc3ViWU1NM1ZLX1BIVjJ2YlNZ?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "Instagram vs. TikTok in 2026: What Does the Data Say You Should Do? - Metricool",
+        "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1TMWZ6U2REcUtZbVhRbURFNHI1ZTZ4Y2VNUGNLOXgxSHM2ZXNlX05JTEFyZHotdV9HbUJ3TXNFUjYwRmJVLVhXX3RIUkFsQ0lLbFFyYQ?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "Instagram Algorithm 2026: What You Need To Know - Shopify",
+        "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFA4VUJfSUdFeHVsYnBTUHdGUDBPVW1IUGlPOEQ2S2swakM2WmpKLV94VWJpcWJZU1lNNFZ0STc3aTNFTDQybGd2TzNBTXAxTzRhblNPQ0FoYl9FNWt5?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "Where to Buy Instagram Views for Reels in 2026 - InsideNoVa",
+        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOXzY2OWMyM203WWNwTnpDWUM0amlfLUg1TmF5akxtdV9GanNTTUNSYVcwUlBENmVuZ3FDSmdaeWI2ci1XaENMc2NHem0xcXItZWlMSF9rUV9mM2xSVXlEZ1d4a2NBRy1yckZoVDg5NDM1ZV9Tcl8zQm5JcldLQ3oyZjhCMEotcU90czZBMWpna0RTdFQxNm92SUtJOVlPdw?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "Instagram “Sends per Reach” Playbook: Designing Posts People Send In DMs - Influencer Marketing Hub",
+        "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1CamhPemg4c29pLVVpZ1A5VG9LY0RDd0h4cnN6aHpsdFZVeEY2eG9VVHpxRWxweXNCZ2NRQTlDNmJERVNhRTdtUGh5NTI0NkhPZDE2VTJQWmpnZklES0YxVjFCaS1TcHUxcmp5UHUzZU5JX0J3Nkc1SlVB?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "How to Promote Your Instagram Reels in the Age of Attention Scarcity - Modern Diplomacy",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQaUhVVmRNU1FxTFJ5UzBQbnZ5bG5VQlJySS02WDZJeUYwUzFkNzV4MER3bkVWZTVEUWpqWFctY1ctdTk4bG9lMDVvM1l4aEgxa2puSXVSUFJ0SmttV0c2cjNZbTlsb2wzbGp2aEtDRTE5b1ZDVVFmZjhTN2lORnlMWEg5OGdPaHV5SUU0T2JNNm5kbFdOS1ZPYjhjRFp1LUZVZVY4ck1EZm9ORkU?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "How to Go Viral on Reels: What’s Actually Working Right Now - That Eric Alper",
+        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNbGlUWVA4YTBmUXRBQ3dpdkphV2RwNW5sNDcybkVDYnVMTFV6ajZReHJwZE1GRy1hSm1rZEZKaTJJVjYza1NLa0w1R2JLRFlNenFjUGlTMm1QZnVteDdXeTRPc1BzWENWU3BEeVBNUC0tNTRZZ1Z5aU5RVWdDa3lCRWg3RmpmLVhkUk5NUTJ4VldQSkhSM1dHSm9sZ1Jhbi1i?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "Best Time To Post Reels on Instagram 2026 (Upload Guide) - DemandSage",
+        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1ZLVh2STh3SGhUU1RIV3Q2NEV0MGNRXzU4LTNQRWlWb2oxSWZia3RXQWpscjNCWFFVZVdXbFNJeDFsMUxfc2NXZkFMaTZLRFdTNWs5TnhUdFRNZk9JOV9DUHpBVTh3SmExenc?oc=5"
+      }
+    ]
+  },
+  "top_opportunities": [
+    {
+      "hero": "Ishan Kishan",
+      "viral_score": 86,
+      "already_produced": false,
+      "sub_niche": "underdog_comeback",
+      "saturation": "low",
+      "wiki_views_7d": 15470,
+      "wiki_velocity_x": 2.5,
+      "live_mentions": 14,
+      "emotional_mentions": 5,
+      "google_trends_hit": false,
+      "why_now": "14 live articles (5 emotional) · 15,470 7-day Wiki searches · 2.5x search spike · low Instagram saturation",
+      "top_headlines": [
+        "Ishan Kishan 82 off 54: singles, restraint and a record at Cuttack",
+        "India vs Sri Lanka Highlights 2nd T20I: Ishan Kishan’s knock powers IND to 30-run win vs SL in Cuttack",
+        "Selectors considered Ishan Kishan for captaincy before picking Shreyas Iyer"
+      ],
+      "hook_seed": "Central contract chhin gaya, team se bahar kar diya gaya, sabne kaha career khatam — chupchaap domestic mein paseena bahaya aur zabardast wapsi se sabka munh band kar diya!"
+    },
+    {
+      "hero": "Smriti Mandhana",
+      "viral_score": 85,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 17706,
+      "wiki_velocity_x": 1.92,
+      "live_mentions": 6,
+      "emotional_mentions": 4,
+      "google_trends_hit": false,
+      "why_now": "6 live articles (4 emotional) · 17,706 7-day Wiki searches · 1.9x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "'May you score at least 78': Why Akhtar wants Mandhana to achieve this special feat",
+        "Mandhana: Playing the longer format helps getting a lot of things right",
+        "Smriti Mandhana receives special message from Javed Akhtar as India captain stares at world record - Moneycontrol.com"
+      ],
+      "hook_seed": "9 saal ki umar mein bade bhai ki practice dekhne jaati thi, sabne kaha ladkiyon ka khel nahi — aaj Team India ki vice-captain aur har ladki ki aawaz ban gayi!"
+    },
+    {
+      "hero": "Tilak Varma",
+      "viral_score": 84,
+      "already_produced": false,
+      "sub_niche": "underdog_comeback",
+      "saturation": "low",
+      "wiki_views_7d": 6404,
+      "wiki_velocity_x": 3.12,
+      "live_mentions": 4,
+      "emotional_mentions": 1,
+      "google_trends_hit": false,
+      "why_now": "4 live articles (1 emotional) · 6,404 7d Wiki · 3.1x search spike · low Instagram saturation",
+      "top_headlines": [
+        "Shreyas Iyer’s form not a concern as long India are winning, says Tilak Varma",
+        "Will India wrap up the T20I series against Sri Lanka in the second game on Thursday?",
+        "Tilak Varma's Blunt Remark On Shreyas Iyer's Batting Struggles Ahead Of 3rd Sri Lanka T20I"
+      ],
+      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!"
+    },
+    {
+      "hero": "Varun Chakravarthy",
+      "viral_score": 83,
+      "already_produced": false,
+      "sub_niche": "underdog_comeback",
+      "saturation": "low",
+      "wiki_views_7d": 5388,
+      "wiki_velocity_x": 4.41,
+      "live_mentions": 3,
+      "emotional_mentions": 2,
+      "google_trends_hit": false,
+      "why_now": "3 live articles (2 emotional) · 5,388 7d Wiki · 4.4x search spike · low Instagram saturation",
+      "top_headlines": [
+        "I am aspiring to play the upcoming World Cup too: Varun Chakaravarthy",
+        "I try to improve step by step every day: Varun Chakaravarthy",
+        "'Aspiring to play the World Cup': Varun Chakravarthy eyes ODI comeback despite stiff competition - The Times of India"
+      ],
+      "hook_seed": "25 saal ki umar mein architecture ki naukri chhod kar dobara cricket pakda, 2021 World Cup ke baad dhamkiyan mili aur team se bahar hua — 3 saal baad India ka sabse bada mystery weapon ban kar lauta!"
+    },
+    {
+      "hero": "Harmanpreet Kaur",
+      "viral_score": 71,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 6623,
+      "wiki_velocity_x": 0.64,
+      "live_mentions": 3,
+      "emotional_mentions": 3,
+      "google_trends_hit": false,
+      "why_now": "3 live articles (3 emotional) · 6,623 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "Top moments from Harmanpreet Kaur's India captaincy reign - ICC",
+        "On This Day: India won its first Women’s ODI World Cup after beating South Africa — Relive that Harmanpreet Kaur catch - Sportstar",
+        "Harmanpreet Kaur resigns as India women’s cricket team captain: India’s record under Harmanpreet in all formats - Sportstar"
+      ],
+      "hook_seed": "Paida hui toh pehli t-shirt par likha tha GOOD BATTING — 2017 haar, 2020 haar, sab bole ab khatam. Phir World Cup final ka aakhri match-winning catch usi ke haath mein aaya!"
+    },
+    {
+      "hero": "Shafali Verma",
+      "viral_score": 71,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 6608,
+      "wiki_velocity_x": 6.43,
+      "live_mentions": 0,
+      "emotional_mentions": 0,
+      "google_trends_hit": false,
+      "why_now": "6,608 7d Wiki · 6.4x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [],
+      "hook_seed": "Ladkiyon ki team nahi thi, toh bhai ke baal jaisa cut karwaya aur bhai ki jersey pehen kar ladkon ke beech kheli — phir World Cup final mein apni asli jersey pehen kar duniya hila di!"
+    },
+    {
+      "hero": "Shreyas Iyer",
+      "viral_score": 69,
+      "already_produced": false,
+      "sub_niche": "active_star",
+      "saturation": "medium",
+      "wiki_views_7d": 11173,
+      "wiki_velocity_x": 2.29,
+      "live_mentions": 14,
+      "emotional_mentions": 3,
+      "google_trends_hit": false,
+      "why_now": "14 live articles (3 emotional) · 11,173 7-day Wiki searches · 2.3x search spike",
+      "top_headlines": [
+        "Shreyas Iyer’s form not a concern as long India are winning, says Tilak Varma",
+        "Sunil Gavaskar bats for giving Shreyas Iyer a long rope after ODI drop",
+        "‘It has been a turbulent year’: Aakash Chopra on Shreyas Iyer"
+      ],
+      "hook_seed": "Central contract chhin gaya, short ball ke taane maare gaye — chupchaap Ranji aur IPL jeet kar dikhaya aur Champions Trophy mein India ka sabse bada match-winner bana!"
+    },
+    {
+      "hero": "Jemimah Rodrigues",
+      "viral_score": 68,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 2730,
+      "wiki_velocity_x": 1.24,
+      "live_mentions": 3,
+      "emotional_mentions": 2,
+      "google_trends_hit": false,
+      "why_now": "3 live articles (2 emotional) · 2,730 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "India ask South Africa to field, hand Prema Rawat her ODI debut",
+        "Jemimah Rodrigues recovers from hamstring injury, gears up for India comeback - Olympics",
+        "Jemimah Rodrigues Profile - Cricinfo"
+      ],
+      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!"
+    },
+    {
+      "hero": "Sanju Samson",
+      "viral_score": 65,
+      "already_produced": false,
+      "sub_niche": "underdog_comeback",
+      "saturation": "low",
+      "wiki_views_7d": 4597,
+      "wiki_velocity_x": 2.21,
+      "live_mentions": 1,
+      "emotional_mentions": 1,
+      "google_trends_hit": false,
+      "why_now": "1 live articles (1 emotional) · 4,597 7d Wiki · 2.2x search spike · low Instagram saturation",
+      "top_headlines": [
+        "Vaibhav Sooryavanshi makes home T20I debut as India bowl first"
+      ],
+      "hook_seed": "Delhi Police constable papa ne VRS le liya aur Kerala laut aaye taaki beta cricket khel sake — 10 saal bench par intezaar kiya, aur mauka milte hi record book faad di!"
+    },
+    {
+      "hero": "Vaibhav Sooryavanshi",
+      "viral_score": 63,
+      "already_produced": false,
+      "sub_niche": "breakout_prodigy",
+      "saturation": "low",
+      "wiki_views_7d": 31,
+      "wiki_velocity_x": 0.07,
+      "live_mentions": 15,
+      "emotional_mentions": 8,
+      "google_trends_hit": false,
+      "why_now": "15 live articles (8 emotional) · 31 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "top_headlines": [
+        "I’ll be there as an elder brother: Abhishek on chat with Sooryavanshi in Rajkot",
+        "India vs. Sri Lanka first T20I: Axar, top-order fire Men in Blue to a 1-0 lead",
+        "Shreyas Iyer to lead India in Zimbabwe ODIs as Test regulars prepare for BGT"
+      ],
+      "hook_seed": "Bihar ke chhote se gaon mein papa ne apni zameen bech di taaki beta cricket khel sake — sirf 13 saal mein IPL ka sabse chhota crorepati aur India ke liye itihaas racha!"
+    },
+    {
+      "hero": "Suryakumar Yadav",
+      "viral_score": 60,
+      "already_produced": false,
+      "sub_niche": "active_star",
+      "saturation": "medium",
+      "wiki_views_7d": 6944,
+      "wiki_velocity_x": 2.39,
+      "live_mentions": 2,
+      "emotional_mentions": 2,
+      "google_trends_hit": false,
+      "why_now": "2 live articles (2 emotional) · 6,944 7d Wiki · 2.4x search spike",
+      "top_headlines": [
+        "Agarkar opens up on why Suryakumar Yadav was dropped after T20 World Cup win",
+        "Hamstring injury sidelines Shardul Thakur from Vijay Hazare Trophy"
+      ],
+      "hook_seed": "10 saal domestic mein run maare par India ka call nahi aaya, 30 par sab bole umar nikal gayi — 31 par debut ki pehli ball par chhakka maara aur World Cup final mein boundary par itihaas pakad liya!"
+    },
+    {
+      "hero": "Jasprit Bumrah",
+      "viral_score": 56,
+      "already_produced": false,
+      "sub_niche": "active_star",
+      "saturation": "medium",
+      "wiki_views_7d": 10639,
+      "wiki_velocity_x": 0.58,
+      "live_mentions": 4,
+      "emotional_mentions": 3,
+      "google_trends_hit": false,
+      "why_now": "4 live articles (3 emotional) · 10,639 7-day Wiki searches",
+      "top_headlines": [
+        "Axar Patel overtakes Bumrah, Pandya in elite list after Rajkot heroics",
+        "\"Giving Free Indian Caps\": Krishnamachari Srikkanth's Explosive Rant Over BCCI Selection For Zimbabwe ODIs",
+        "India look to restore normalcy as Sri Lanka eye milestone win"
+      ],
+      "hook_seed": "Dopahar mein maa soti thi, aawaz na ho isliye ball deewar ke sabse neeche wale kone mein maarta tha — maa ki neend bachate bachate woh duniya ka sabse khatarnak yorker seekh gaya!"
+    },
+    {
+      "hero": "Richa Ghosh",
+      "viral_score": 56,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 1699,
+      "wiki_velocity_x": 1.07,
+      "live_mentions": 1,
+      "emotional_mentions": 1,
+      "google_trends_hit": false,
+      "why_now": "1 live articles (1 emotional) · 1,699 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "South Africa field six debutants, ask India to bowl in Gqeberha"
+      ],
+      "hook_seed": "Siliguri ki galiyon mein papa ke saath roz practice karti thi — 16 saal ki umar mein India debut kiya aur aaj World Cup finisher ban gayi!"
+    },
+    {
+      "hero": "Nitish Kumar Reddy",
+      "viral_score": 54,
+      "already_produced": false,
+      "sub_niche": "breakout_prodigy",
+      "saturation": "low",
+      "wiki_views_7d": 2694,
+      "wiki_velocity_x": 0.2,
+      "live_mentions": 1,
+      "emotional_mentions": 0,
+      "google_trends_hit": false,
+      "why_now": "1 live articles (0 emotional) · 2,694 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "top_headlines": [
+        "Nitish Kumar Reddy: I 'really want game time' during ODI series against Sri Lanka"
+      ],
+      "hook_seed": "Papa ne apni pakki sarkari naukri chhod di taaki beta cricketer ban sake, rishtedaaron ne taane maare — aur bete ne Melbourne ke MCG mein Test century maar kar papa ki aankhon mein aansu la diye!"
+    },
+    {
+      "hero": "Ravindra Jadeja",
+      "viral_score": 53,
+      "already_produced": false,
+      "sub_niche": "active_star",
+      "saturation": "medium",
+      "wiki_views_7d": 8050,
+      "wiki_velocity_x": 0.37,
+      "live_mentions": 3,
+      "emotional_mentions": 3,
+      "google_trends_hit": false,
+      "why_now": "3 live articles (3 emotional) · 8,050 7d Wiki",
+      "top_headlines": [
+        "Jadeja hopes to realise his dream of playing for India",
+        "Sri Lanka bowl; India pick Jadeja, Reddy and Kuldeep",
+        "NZ vs IND: How did fans react to Mohammed Siraj & Ravindra Jadeja being dropped again for 2nd Test? - Khel Now"
+      ],
+      "hook_seed": "Watchman papa chahte the beta army mein jaaye, maa ke jaane ke baad 17 saal ka ladka cricket chhodne baitha tha — par maa ka aakhri sapna yaad kar ke maidan lauta aur World Champion bana!"
+    }
+  ],
+  "memory_sync": {
+    "synced": true,
+    "backlog_count": 23,
+    "added_new_heroes": [
+      "Ishan Kishan",
+      "Varun Chakravarthy",
+      "Shreyas Iyer",
+      "Vaibhav Sooryavanshi"
+    ],
+    "top_5": [
+      "Ishan Kishan",
+      "Smriti Mandhana",
+      "Tilak Varma",
+      "Varun Chakravarthy",
+      "Shafali Verma"
+    ]
+  }
+}

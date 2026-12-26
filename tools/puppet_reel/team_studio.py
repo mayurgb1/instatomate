@@ -282,7 +282,34 @@ def cmd_status(args) -> int:
         "top_hooks": (p2.get("top_hooks") or [])[:3],
         **plan,
     }
+    bp_path = REPO_ROOT / "viral_blueprint.json"
+    if bp_path.exists():
+        bp = _load_json(bp_path, {})
+        unprod = [r for r in (bp.get("top_opportunities") or []) if not r.get("already_produced")][:3]
+        out["live_intel_updated_at"] = bp.get("generated_at", "")
+        out["live_intel_top_3"] = [
+            {"hero": r["hero"], "viral_score": r["viral_score"], "why_now": r["why_now"]}
+            for r in unprod
+        ]
     print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_intel(args) -> int:
+    from src.growth_intel import run_full_growth_intel
+
+    bp = run_full_growth_intel(sync_memory=not args.no_memory_sync, send_telegram=args.telegram)
+    top5 = [r for r in (bp.get("top_opportunities") or []) if not r.get("already_produced")][:5]
+    print(json.dumps({
+        "generated_at": bp.get("generated_at"),
+        "scrape_summary": bp.get("scrape_summary"),
+        "own_bottlenecks": (bp.get("own_channel_autopsy") or {}).get("bottlenecks", []),
+        "winning_sub_niche": (bp.get("competitor_autopsy") or {}).get("winning_sub_niche", ""),
+        "top_5_unproduced": [
+            {"hero": r["hero"], "viral_score": r["viral_score"], "why_now": r["why_now"]}
+            for r in top5
+        ],
+    }, indent=2, ensure_ascii=False))
     return 0
 
 
@@ -426,10 +453,24 @@ def cmd_write_script(args) -> int:
             break
 
     verified_facts = _verify_hero_facts_web(hero, angle)
+    bp_data = _load_json(REPO_ROOT / "viral_blueprint.json", {})
+    intel_notes: list[str] = []
+    for opp in bp_data.get("top_opportunities") or []:
+        if str(opp.get("hero", "")).lower() == hero.lower():
+            if opp.get("why_now"):
+                intel_notes.append(f"LIVE INTERNET MOMENTUM ({opp.get('viral_score', 0)}/100): {opp['why_now']}")
+            if opp.get("top_headlines"):
+                intel_notes.append("RECENT LIVE HEADLINES: " + " | ".join(opp["top_headlines"][:3]))
+            break
+    for dline in ((bp_data.get("own_channel_autopsy") or {}).get("directives") or [])[:3]:
+        intel_notes.append(f"CHANNEL DIRECTIVE: {dline}")
+    intel_block = ("\nLIVE GROWTH INTELLIGENCE BRIEF:\n" + "\n".join(f"- {n}" for n in intel_notes) + "\n") if intel_notes else ""
     facts_block = (
         f"\nVERIFIED WEB & BIOGRAPHY FACTS FOR {hero.upper()} (ONLY use real facts supported here; NEVER invent hardship, dates, scores, or quotes! If the requested angle conflicts with real facts, adjust strictly to the true verified story):\n{verified_facts}\n"
+        + intel_block
         if verified_facts
         else f"\nFACT-CHECK RULE: {hero} is a real cricketer — use ONLY 100% historically verified dates, numbers, places, and family details. NEVER invent hardship or quotes!\n"
+        + intel_block
     )
 
     writer_schema = {
@@ -608,6 +649,16 @@ def cmd_write_script(args) -> int:
     )
     (out_dir / "jersey_reel_package.md").write_text(pkg_md, encoding="utf-8")
 
+    from src.growth_intel import score_reel_prepublish
+
+    gate = score_reel_prepublish(
+        hero=hero,
+        script=best_draft["script"],
+        top_strips=best_draft.get("top_strips") or [],
+        caption=best_draft["caption"],
+        first_comment=best_draft.get("first_comment", ""),
+        blueprint=bp_data or None,
+    )
     (out_dir / "brief.json").write_text(
         json.dumps(
             {
@@ -621,6 +672,7 @@ def cmd_write_script(args) -> int:
                 "word_count": best_draft["word_count"],
                 "score": best_score,
                 "critic": best_draft["critic"],
+                "viral_gate": gate,
             },
             indent=2,
             ensure_ascii=False,
@@ -628,7 +680,7 @@ def cmd_write_script(args) -> int:
         + "\n",
         encoding="utf-8",
     )
-    print(f"SAVED SCRIPT ({best_score}/100, {best_draft['word_count']}w) -> {out_dir}")
+    print(f"SAVED SCRIPT ({best_score}/100, gate={gate['score']}/100 {gate['verdict']}, {best_draft['word_count']}w) -> {out_dir}")
     return 0
 
 
@@ -723,6 +775,11 @@ def main(argv=None) -> int:
     p_st = sub.add_parser("status", help="Agent 1 (Growth Analyst): buffer status & next recommended heroes")
     p_st.add_argument("--queue-count", type=int, default=None, help="Live unposted reel count from Drive")
     p_st.set_defaults(fn=cmd_status)
+
+    p_in = sub.add_parser("intel", help="Active Internet Growth Intelligence: scrape news, Wiki surge, competitors & own audit")
+    p_in.add_argument("--telegram", action="store_true", help="Send daily Viral Growth Brief to Telegram")
+    p_in.add_argument("--no-memory-sync", action="store_true", help="Do not update channel_memory.json")
+    p_in.set_defaults(fn=cmd_intel)
 
     p_ws = sub.add_parser("write-script", help="Agent 2 & 3 (Scriptwriter + Critic): generate & score script + caption")
     p_ws.add_argument("--hero", required=True)

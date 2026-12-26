@@ -274,6 +274,7 @@ def test_empty_drive_triggers_cloud_self_healing_when_cf_configured(tmp_path, mo
     fake_mp4 = tmp_path / "Jersey_Unfolded_03_MS_Dhoni.mp4"
     fake_mp4.write_bytes(b"fake-video-bytes")
 
+    monkeypatch.setenv("ALLOW_CLOUD_FALLBACK", "1")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc_123")
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok_456")
     orig_ctx = pj.Context
@@ -323,6 +324,7 @@ def test_empty_drive_triggers_cloud_self_healing_when_cf_configured(tmp_path, mo
 
 
 def test_empty_drive_without_cf_secrets_alerts_safely(tmp_path, monkeypatch):
+    monkeypatch.delenv("ALLOW_CLOUD_FALLBACK", raising=False)
     monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
     p2 = PageConfig("page2", "Jersey Unfolded", ["13:00"], ig_id="ig2", folder_id="f2", auto_publish=True)
@@ -332,6 +334,22 @@ def test_empty_drive_without_cf_secrets_alerts_safely(tmp_path, monkeypatch):
     state = State()
 
     ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 25, 13, 0, tzinfo=IST))
+    assert ok is False
+    assert len(tg.sent) == 1
+    assert "no reels left in Drive" in tg.sent[0]["text"]
+
+
+def test_empty_drive_blocks_cloud_flux_autopost_by_default(tmp_path, monkeypatch):
+    monkeypatch.delenv("ALLOW_CLOUD_FALLBACK", raising=False)
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc_123")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok_456")
+    p2 = PageConfig("page2", "Jersey Unfolded", ["13:00"], ig_id="ig2", folder_id="f2", auto_publish=True)
+    cfg = Config(pages={"page2": p2}, telegram_user_id=1, gemini_api_key="gem_test")
+    drive = _FakeDrive([])
+    tg = _FakeTG()
+    state = State()
+
+    ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 26, 21, 0, tzinfo=IST))
     assert ok is False
     assert len(tg.sent) == 1
     assert "no reels left in Drive" in tg.sent[0]["text"]

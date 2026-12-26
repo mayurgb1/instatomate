@@ -1,0 +1,52 @@
+name: growth-intel
+
+on:
+  schedule:
+    # Daily 08:30 IST (03:00 UTC) active internet growth research & Telegram brief
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      send_telegram:
+        description: "Send Morning Viral Growth Brief to Telegram"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instatomate-state
+  cancel-in-progress: false
+
+jobs:
+  growth-intel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run Active Internet Growth Intelligence
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_USER_ID: ${{ secrets.TELEGRAM_USER_ID }}
+          IG_PAGE2_ID: ${{ secrets.IG_PAGE2_ID }}
+          IG_PAGE2_TOKEN: ${{ secrets.IG_PAGE2_TOKEN }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.send_telegram }}" = "false" ]; then
+            python -m src.growth_intel --run
+          else
+            python -m src.growth_intel --run --telegram
+          fi
+      - name: Commit viral blueprint & ranked backlog
+        if: always()
+        env:
+          FILES: "growth_intel.json viral_blueprint.json growth.json tools/puppet_reel/channel_memory.json"
+        run: bash scripts/commit_state.sh growth-intel
