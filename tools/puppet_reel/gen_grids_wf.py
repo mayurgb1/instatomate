@@ -33,7 +33,8 @@ mode = str(args.get("mode") or "hybrid").strip().lower()
 hero_name = str(plan.get("cricketer_name") or "").strip()
 hero = plan["hero_desc"]
 ref_portrait = str(plan.get("ref_portrait") or (D / "ref_portrait.jpg"))
-if not (ref_portrait and os.path.exists(ref_portrait)):
+# Only pass raw real-world photo to image-generator if explicitly requested (raw celebrity photos with logos can trigger empty responses)
+if not (args.get("use_photo_ref", False) and ref_portrait and os.path.exists(ref_portrait)):
     ref_portrait = ""
 style_ref = str(args.get("style_ref") or "").strip()
 if not (style_ref and os.path.exists(style_ref)):
@@ -146,8 +147,17 @@ def slice_grid_to_indices(grid_path: Path, slot_indices: list[int]) -> list[str]
         "print(json.dumps(out))\n",
         encoding="utf-8",
     )
+    py_exe = "python"
+    for cand in (
+        r"C:\Users\mayur\AppData\Local\Programs\Python\Python311\python.exe",
+        shutil.which("python3") or "",
+        shutil.which("python") or "",
+    ):
+        if cand and os.path.exists(cand):
+            py_exe = cand
+            break
     res = subprocess.run(
-        ["python", str(helper_file), str(grid_path), str(panels_dir), json.dumps(slot_indices)],
+        [py_exe, str(helper_file), str(grid_path), str(panels_dir), json.dumps(slot_indices)],
         capture_output=True, text=True, check=True,
     )
     try:
@@ -203,10 +213,11 @@ def prompt_for_2x2_grid(grid_idx: int, slot_indices: list[int], anchor_path: str
     for lbl, p_idx in zip(labels, padded):
         item = panels[min(p_idx, len(panels) - 1)]
         mood = MOOD_TXT.get(str(item.get("mood", "GOLD")).upper(), MOOD_TXT["GOLD"])
+        is_adult = (p_idx >= reveal_idx) or ("mature adult" in str(item.get("scene") or "").lower())
         age_tag = (
-            f"ADULT ICON STAGE (full sculpted iconic beard, plain solid royal-blue jersey, NO logos/numbers)"
-            if p_idx >= reveal_idx
-            else f"EARLY-CAREER STAGE (younger 18-year-old look with light/clean stubble, exact same bone structure/eyes/brows/nose, humble white kit, NO helmet)"
+            "ADULT ICON STAGE (full sculpted iconic beard/adult face, plain solid royal-blue jersey, NO logos/numbers)"
+            if is_adult
+            else "EARLY-CAREER STAGE (younger early-career look, exact same bone structure/eyes/brows/nose, humble Act-1 outfit, NO helmet)"
         )
         q_lines.append(f"- {lbl} (Panel {p_idx + 1}): [{age_tag}] {item['scene']} Lighting: {mood}")
 
@@ -345,9 +356,15 @@ if not quota_stopped and needed:
                 break
     else:
         chunks = [needed[i : i + 4] for i in range(0, len(needed), 4)]
-        phase(f"Phase 2 (Hybrid): Generate {len(chunks)} Sequential 2x2 Storyboard Grid(s) for {len(needed)} Panels")
+        phase(f"Phase 2 (Hybrid): Generate {len(chunks)} Batch(es) for {len(needed)} Panels")
         for g_idx, slot_indices in enumerate(chunks):
-            ok, q_hit = await gen_grid_with_retry(g_idx, slot_indices, anchor_path=anchor, reveal_idx=reveal_panel_idx)
+            if len(slot_indices) == 1:
+                idx_only = slot_indices[0]
+                _, q_hit = await gen_single_with_retry(
+                    idx_only, anchor_path=anchor, is_reveal=(idx_only >= reveal_panel_idx)
+                )
+            else:
+                _, q_hit = await gen_grid_with_retry(g_idx, slot_indices, anchor_path=anchor, reveal_idx=reveal_panel_idx)
             if q_hit:
                 quota_stopped = True
                 break
