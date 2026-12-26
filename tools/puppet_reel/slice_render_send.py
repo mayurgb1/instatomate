@@ -42,12 +42,12 @@ FLECKS = [dict(x=random.uniform(0, W), y=random.uniform(0, H), vx=random.uniform
                s=random.uniform(6, 14), r=random.uniform(0, 6.28), vr=random.uniform(-1.5, 1.5),
                c=random.choice(COLORS), n=random.choice([3, 4])) for _ in range(26)]
 
-# Precompute subtle 1080p cold-pressed paper micro-tooth + bright pastel stage vignette (zero per-frame cost!)
+# Precompute subtle 1080p cold-pressed paper micro-tooth + gentle edge vignette (zero per-frame cost!)
 _rng = np.random.default_rng(42)
-_GRAIN = _rng.normal(0.0, 2.2, (H, W, 1)).astype(np.float32)
+_GRAIN = _rng.normal(0.0, 0.9, (H, W, 1)).astype(np.float32)
 _yy = np.linspace(-1.0, 1.0, H, dtype=np.float32)[:, None]
 _xx = np.linspace(-1.0, 1.0, W, dtype=np.float32)[None, :]
-_VIG = (1.0 - 0.08 * np.clip((_xx * _xx * 0.85 + _yy * _yy * 0.65) ** 1.45, 0.0, 1.0))[..., None]
+_VIG = (1.0 - 0.06 * np.clip((_xx * _xx * 0.85 + _yy * _yy * 0.65) ** 1.45, 0.0, 1.0))[..., None]
 # Smooth foreground marionette articulation mask (upper body/arms/head pivot at brass pins while backdrop stays 100% anchored)
 _PUPPET_Y = np.exp(-0.5 * ((np.linspace(0.0, 1.0, H, dtype=np.float32) - 0.44) / 0.14) ** 2)[:, None]
 _PUPPET_X = np.exp(-0.5 * ((np.linspace(0.0, 1.0, W, dtype=np.float32) - 0.50) / 0.21) ** 2)[None, :]
@@ -125,20 +125,18 @@ def slice_2x2_grid(grid_path: str, grid_idx: int, panels_dir: str):
         panel.save(os.path.join(panels_dir, f"p{grid_idx * 4 + q_idx}.jpg"), quality=96)
 
 
-def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_dir: str):
-    img = cover(Image.open(os.path.join(panels_dir, f"p{panel_idx}.jpg")).convert("RGB"), W, H)
-    # Crisp detail polish + bright @shreyesbagall pastel watercolor paper luminosity lift (never dark/muddy on mobile!)
-    img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=92, threshold=2))
+def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_dir: str, *, max_push: float = 1.045):
+    # Prefer lossless PNG if present to avoid extra JPEG generation loss
+    png_path = os.path.join(panels_dir, f"p{panel_idx}.png")
+    src_path = png_path if os.path.exists(png_path) else os.path.join(panels_dir, f"p{panel_idx}.jpg")
+    img = cover(Image.open(src_path).convert("RGB"), W, H)
+    # Gentle watercolor ink-line polish (avoid over-sharpen halos when paired with ffmpeg CAS)
+    img = img.filter(ImageFilter.UnsharpMask(radius=0.95, percent=65, threshold=3))
     a = np.asarray(img, dtype=np.float32) / 255.0
     if grade == "night":
-        # Luminous royal-indigo pastel night (keeps faces & highlights bright instead of murky dark!)
         lum = a.mean(axis=2, keepdims=True)
         tint = np.array([0.74, 0.78, 1.06], np.float32)
-        a = np.clip((0.72 * a + 0.28 * lum * tint) ** 0.92, 0.0, 1.0)
-    else:
-        # Clean sunlit pastel paper midtone lift (+6% warm cream readability)
-        warm = np.array([1.015, 1.008, 0.985], np.float32)
-        a = np.clip((a ** 0.93) * warm, 0.0, 1.0)
+        a = np.clip((0.78 * a + 0.22 * lum * tint) ** 0.98, 0.0, 1.0)
     arr = (a * 255.0) * _VIG + _GRAIN
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     if flip:
@@ -147,7 +145,7 @@ def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_d
         cw, ch = int(W / zoom), int(H / zoom)
         ox, oy = (W - cw) // 2, int((H - ch) * 0.45)
         img = img.crop((ox, oy, ox + cw, oy + ch)).resize((W, H), Image.LANCZOS)
-    return img.resize((int(W * 1.18) + 4, int(H * 1.18) + 4), Image.LANCZOS)
+    return img.resize((int(W * max_push) + 2, int(H * max_push) + 2), Image.LANCZOS)
 
 
 def detect_sub_beats(sc: dict) -> list[dict]:
@@ -235,7 +233,25 @@ def _draw_flying_paper_six(fr: Image.Image, beat_idx: int, local_t: float, b_dur
     return Image.alpha_composite(fr.convert("RGBA"), overlay).convert("RGB")
 
 
-def scene_art(big, t, dur, sub_beats=None, words=None, scene_idx=0):
+def scene_art(
+    big,
+    t,
+    dur,
+    sub_beats=None,
+    words=None,
+    scene_idx=0,
+    *,
+    enable_dynamic_fx: bool = False,
+):
+    if not enable_dynamic_fx:
+        # Clean, rock-steady MS-Dhoni cinema push-in: single LANCZOS crop, ZERO jelly warp, ZERO tilt, ZERO jump-cuts!
+        p = min(1.0, max(0.0, t) / max(dur, 0.01))
+        ease = 1.0 - (1.0 - p) * (1.0 - p)
+        z = 1.0 + 0.042 * ease
+        cw, ch = big.width / z, big.height / z
+        cx, cy = big.width / 2.0, big.height / 2.0
+        return big.resize((W, H), Image.LANCZOS, box=(cx - cw / 2.0, cy - ch / 2.0, cx + cw / 2.0, cy + ch / 2.0))
+
     beats = sub_beats or [{"t0": 0.0, "t1": max(dur, 0.01), "power": False, "word": ""}]
     bi = 0
     for idx, b in enumerate(beats):
@@ -530,12 +546,19 @@ def render_board_frame(
     score_events=None,
     split_big=None,
     scene_idx=0,
+    enable_dynamic_fx: bool = False,
 ):
     split_dur = float(sc.get("split_dur") or (1.28 if split_big is not None else 0.0))
     if split_big is not None and t < split_dur:
         fr = compose_paper_split_screen(split_big, big, t)
     else:
-        fr = scene_art(big, t, dur, sub_beats=sub_beats, words=sc.get("words"), scene_idx=scene_idx)
+        fr = scene_art(
+            big, t, dur,
+            sub_beats=sub_beats,
+            words=sc.get("words"),
+            scene_idx=scene_idx,
+            enable_dynamic_fx=enable_dynamic_fx,
+        )
 
     # Compact documentary stamp high in the sky band (y = 13.5% H) so puppet heads & bats stay 100% unobstructed!
     k = min(1.0, t / 0.14)
@@ -640,40 +663,50 @@ def render_one_scene_worker(task: dict) -> str:
     n, prev_n, g0 = task["n"], task["prev_n"], task["g0"]
     panels_dir, clips_dir = task["panels_dir"], task["clips_dir"]
 
+    enable_fx = bool(sc.get("dynamic_fx", False))
     bcache = {}
-    big = load_panel_big(sc["panel_idx"], sc.get("zoom", 1.0), bool(sc.get("flip")), sc.get("grade", ""), panels_dir)
-    sub_beats = detect_sub_beats(sc)
-    score_events = extract_scorecard_events(sc)
+    big = load_panel_big(
+        sc["panel_idx"], sc.get("zoom", 1.0), bool(sc.get("flip")), sc.get("grade", ""), panels_dir,
+        max_push=1.18 if enable_fx else 1.045,
+    )
+    sub_beats = detect_sub_beats(sc) if enable_fx else None
+    score_events = extract_scorecard_events(sc) if bool(sc.get("show_scorecards", False)) else None
     s_rgb, s_mask = torn_strip(sc["top_strip"])
     bub_txt = (sc.get("bubble") or "").strip().upper()
     bub_im = make_bubble(bub_txt) if bub_txt else None
 
-    # Optional paper split-screen (explicit split_panel_idx OR automatic past-vs-comeback split on turning-point scene 4!)
+    # Only use split-screen when a scene explicitly sets `split_panel_idx` (never auto-jam unrelated scenes!)
     split_idx = sc.get("split_panel_idx")
-    if split_idx is None and i == 4 and prev_sc is not None and sc["dur"] >= 2.2:
-        split_idx = prev_sc["panel_idx"]
     split_big = None
-    if split_idx is not None and os.path.exists(os.path.join(panels_dir, f"p{int(split_idx)}.jpg")):
-        split_big = load_panel_big(int(split_idx), 1.0, False, "", panels_dir)
+    if split_idx is not None and (
+        os.path.exists(os.path.join(panels_dir, f"p{int(split_idx)}.png"))
+        or os.path.exists(os.path.join(panels_dir, f"p{int(split_idx)}.jpg"))
+    ):
+        split_big = load_panel_big(int(split_idx), 1.0, False, "", panels_dir, max_push=1.045)
 
     prev_last = None
     if i > 0 and prev_sc is not None:
-        p_big = load_panel_big(prev_sc["panel_idx"], prev_sc.get("zoom", 1.0), bool(prev_sc.get("flip")), prev_sc.get("grade", ""), panels_dir)
-        p_beats = detect_sub_beats(prev_sc)
-        p_scores = extract_scorecard_events(prev_sc)
+        prev_fx = bool(prev_sc.get("dynamic_fx", False))
+        p_big = load_panel_big(
+            prev_sc["panel_idx"], prev_sc.get("zoom", 1.0), bool(prev_sc.get("flip")), prev_sc.get("grade", ""),
+            panels_dir, max_push=1.18 if prev_fx else 1.045,
+        )
+        p_beats = detect_sub_beats(prev_sc) if prev_fx else None
+        p_scores = extract_scorecard_events(prev_sc) if bool(prev_sc.get("show_scorecards", False)) else None
         ps_rgb, ps_mask = torn_strip(prev_sc["top_strip"])
         pb_txt = (prev_sc.get("bubble") or "").strip().upper()
         pb_im = make_bubble(pb_txt) if pb_txt else None
         prev_last = render_board_frame(
             p_big, prev_sc, (prev_n - 1) / FPS, prev_sc["dur"], ps_rgb, ps_mask, pb_im, bcache,
-            sub_beats=p_beats, score_events=p_scores, scene_idx=i - 1,
+            sub_beats=p_beats, score_events=p_scores, scene_idx=i - 1, enable_dynamic_fx=prev_fx,
         )
 
     out_clip = os.path.join(clips_dir, f"seg_{i:02d}.mp4")
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "16",
-         "-maxrate", "6500k", "-bufsize", "13000k",
+         "-r", str(FPS), "-i", "-", "-vf", "cas=0.38",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "15",
+         "-maxrate", "10000k", "-bufsize", "20000k",
          "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", out_clip],
         stdin=subprocess.PIPE,
     )
@@ -683,6 +716,7 @@ def render_one_scene_worker(task: dict) -> str:
         fr = render_board_frame(
             big, sc, t, dur, s_rgb, s_mask, bub_im, bcache,
             sub_beats=sub_beats, score_events=score_events, split_big=split_big, scene_idx=i,
+            enable_dynamic_fx=enable_fx,
         )
         if i > 0 and f < TR and prev_last is not None:
             p = (f + 1) / (TR + 1)
@@ -958,12 +992,13 @@ def main(argv=None) -> int:
     trans_times = [sf / float(FPS) for sf in start_frames[1:]]
     power_times: list[float] = []
     for sf, sc in zip(start_frames, scenes):
-        sc_t0 = sf / float(FPS)
-        for b in detect_sub_beats(sc):
-            if b.get("power"):
-                power_times.append(sc_t0 + float(b["t0"]))
-            elif b["t0"] > 0.05:
-                trans_times.append(sc_t0 + float(b["t0"]))
+        if bool(sc.get("dynamic_fx", False)):
+            sc_t0 = sf / float(FPS)
+            for b in detect_sub_beats(sc):
+                if b.get("power"):
+                    power_times.append(sc_t0 + float(b["t0"]))
+                elif b["t0"] > 0.05:
+                    trans_times.append(sc_t0 + float(b["t0"]))
     mixed_audio = mix_voice_with_bgm(
         work_dir / "voice_track.wav",
         total_dur,
