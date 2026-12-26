@@ -10,3 +10,10 @@
   6. **5. CAPTION:** Two short human lines (no SEO filler, max 1 emoji), blank line + `"Yeh us [dost/papa/maa/behen] ko bhejo jo... ❤️"` + `"Kal [Next Hero] ki asli kahani — follow kar lo 👇"`, blank line + **exactly 5 hashtags** (`#PlayerName #TeamIndia #CricketStory #OriginStory #1EmotionTag`).
   7. **6. FIRST COMMENT:** One personal question about the viewer's own parents, friends, or struggle.
 - Never disturb `page1` (`@stickman.dimension`).
+
+## Mandatory Solo-HD Visual & Render Standard for `@jersey_unfolded` (`page2`)
+- **Artwork (NO blurry `2x2` grid quadrants in final videos!):** Generate all 10 panels (`p0–p9`) as **standalone native 9:16 images (`756×1344`, `4.5×` more pixels than a `348×636` grid slice)** sequentially (`1` call at a time to avoid `503` spikes, `mode="single"` in `tools/puppet_reel/gen_grids_wf.py`), saved as **lossless `1080×1920` PNGs (`p0.png..p9.png`)**.
+  - Embed the exact `jersey-reel` watercolor cardstock style block in every prompt, keep the **top `24–26%` clean open sky/backdrop** above heads/props so top strips never overlap, avoid decorative theater curtains/arch frames on story panels (`p0–p7`), and **omit literal celebrity proper names** inside `image-generator` prompts (describe exact real facial features/age/hair/facial hair instead to avoid empty-response drops).
+- **Motion & Sharpness (`tools/puppet_reel/slice_render_send.py`):** Keep the rock-steady cinema ease-out push-in (`~4.2%`, single `LANCZOS` pass, lossless PNG inputs, `cas=0.38`, `CRF 15` `10M` maxrate) — **OFF by default:** `_articulate_marionette_foreground` horizontal pixel warp, sub-beat jump-cuts/tilt/shake, automatic Scene 4 split-screen, and unrequested chalkboard scorecards.
+- **Mandatory QA Gate:** Watch AND listen to the complete rendered MP4 end-to-end before delivering or uploading (confirming sharp linework, zero weird motion, zero TTS glitches, zero head overlap, and clean karaoke word sync).
+- **Output Destination:** Only send to Telegram or upload to Google Drive when requested; honor user requests to keep previews in chat.

@@ -29,7 +29,7 @@ plan = json.loads((D / "plan.json").read_text(encoding="utf-8"))
 tl_path = D / "timeline.json"
 tl = json.loads(tl_path.read_text(encoding="utf-8")) if tl_path.exists() else plan
 
-mode = str(args.get("mode") or "hybrid").strip().lower()
+mode = str(args.get("mode") or "single").strip().lower()
 hero_name = str(plan.get("cricketer_name") or "").strip()
 hero = plan["hero_desc"]
 ref_portrait = str(plan.get("ref_portrait") or (D / "ref_portrait.jpg"))
@@ -82,8 +82,7 @@ CRAFT_RULES = (
     "exact nose bridge & cheek structure, exact signature hairstyle, and exact beard/mustache silhouette! "
     "Do NOT put any celebrity proper names in your `generate_image` prompt, and run a SINGLE `generate_image` call without follow-up edit retries once generated. "
     "NEVER cover the face with a batting helmet grille!\n"
-    "- COMPOSITION: Keep main puppet and props framed cleanly inside the middle 28%-72% vertical band of each frame so top and bottom "
-    "caption zones stay unobstructed. ABSOLUTELY NO text, letters, numbers, words, logos, or watermarks anywhere in the art!\n\n"
+    "- COMPOSITION: Keep main puppet and props framed cleanly inside the middle 28%-72% vertical band of each frame with the top 24%-26% clean open sky/backdrop above heads and props so top caption strips never overlap. NO decorative theater arch or curtain borders on story panels. ABSOLUTELY NO text, letters, numbers, words, logos, or watermarks anywhere in the art!\n\n"
     f"LOCKED HERO CHARACTER SHEET: {hero_safe}\n"
 )
 
@@ -260,21 +259,47 @@ def prompt_for_2x2_grid(grid_idx: int, slot_indices: list[int], anchor_path: str
     )
 
 
+def _save_lossless_png(src_path: str, dst_png: Path) -> None:
+    """Upscale a standalone 9:16 image cleanly via system Python Lanczos into lossless 1080x1920 PNG."""
+    import subprocess
+
+    py_exe = "python"
+    for cand in (
+        r"C:\Users\mayur\AppData\Local\Programs\Python\Python311\python.exe",
+        shutil.which("python3") or "",
+        shutil.which("python") or "",
+    ):
+        if cand and os.path.exists(cand):
+            py_exe = cand
+            break
+    script = (
+        "import math, sys; from PIL import Image; "
+        "src, dst = sys.argv[1], sys.argv[2]; W, H = 1080, 1920; "
+        "im = Image.open(src).convert('RGB'); s = max(W/im.width, H/im.height); "
+        "im = im.resize((math.ceil(im.width*s), math.ceil(im.height*s)), Image.LANCZOS); "
+        "ox, oy = (im.width-W)//2, (im.height-H)//2; "
+        "im.crop((ox, oy, ox+W, oy+H)).save(dst)"
+    )
+    subprocess.run([py_exe, "-c", script, str(src_path), str(dst_png)], check=True)
+
+
 async def gen_single_with_retry(p_idx: int, anchor_path: str = "", is_reveal: bool = False) -> tuple[str, bool]:
     dest = panels_dir / f"p{p_idx}.jpg"
+    dest_png = panels_dir / f"p{p_idx}.png"
     quota_hits = 0
     for attempt in range(1, 4):
         r = await agent(
             prompt_for_panel(p_idx, anchor_path=anchor_path, is_reveal=is_reveal),
             schema={"type": "string"},
-            role=f"Anchor Panel {p_idx:02d} (try {attempt})",
+            role=f"Solo HD Panel {p_idx:02d} (try {attempt})",
             type_name="image-generator",
         )
         src = extract_jpg(r)
         if src and os.path.exists(src):
             shutil.copy2(src, dest)
-            log(f"PANEL_{p_idx:02d}|{dest}")
-            return str(dest), False
+            _save_lossless_png(src, dest_png)
+            log(f"PANEL_{p_idx:02d}|{dest_png}")
+            return str(dest_png), False
         if is_quota_error(r):
             quota_hits += 1
             log(f"PANEL_{p_idx:02d} QUOTA HIT ({quota_hits}/2): {str(r)[:140]}")
@@ -361,9 +386,14 @@ elif (panels_dir / f"p{reveal_panel_idx}.jpg").exists():
 # 4) Phase 2: Sequential 2x2 Grids (hybrid) OR targeted single panels (single)
 if not quota_stopped and needed:
     if mode == "single":
-        phase(f"Phase 2 (Single): Generate {len(needed)} Targeted Panel(s)")
+        use_anchor_ref = bool(args.get("use_anchor_ref", False))
+        phase(f"Phase 2 (Solo HD): Generate {len(needed)} Standalone 9:16 Panel(s)")
         for idx in needed:
-            _, q_hit = await gen_single_with_retry(idx, anchor_path=anchor, is_reveal=(idx >= reveal_panel_idx))
+            _, q_hit = await gen_single_with_retry(
+                idx,
+                anchor_path=(anchor if use_anchor_ref else ""),
+                is_reveal=(idx >= reveal_panel_idx),
+            )
             if q_hit:
                 quota_stopped = True
                 break
