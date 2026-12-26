@@ -42,12 +42,24 @@ FLECKS = [dict(x=random.uniform(0, W), y=random.uniform(0, H), vx=random.uniform
                s=random.uniform(6, 14), r=random.uniform(0, 6.28), vr=random.uniform(-1.5, 1.5),
                c=random.choice(COLORS), n=random.choice([3, 4])) for _ in range(26)]
 
-# Precompute subtle 1080p cold-pressed paper micro-tooth + soft optical stage vignette (zero per-frame cost!)
+# Precompute subtle 1080p cold-pressed paper micro-tooth + bright pastel stage vignette (zero per-frame cost!)
 _rng = np.random.default_rng(42)
-_GRAIN = _rng.normal(0.0, 2.6, (H, W, 1)).astype(np.float32)
+_GRAIN = _rng.normal(0.0, 2.2, (H, W, 1)).astype(np.float32)
 _yy = np.linspace(-1.0, 1.0, H, dtype=np.float32)[:, None]
 _xx = np.linspace(-1.0, 1.0, W, dtype=np.float32)[None, :]
-_VIG = (1.0 - 0.14 * np.clip((_xx * _xx * 0.85 + _yy * _yy * 0.65) ** 1.35, 0.0, 1.0))[..., None]
+_VIG = (1.0 - 0.08 * np.clip((_xx * _xx * 0.85 + _yy * _yy * 0.65) ** 1.45, 0.0, 1.0))[..., None]
+# Smooth foreground marionette articulation mask (upper body/arms/head pivot at brass pins while backdrop stays 100% anchored)
+_PUPPET_Y = np.exp(-0.5 * ((np.linspace(0.0, 1.0, H, dtype=np.float32) - 0.44) / 0.14) ** 2)[:, None]
+_PUPPET_X = np.exp(-0.5 * ((np.linspace(0.0, 1.0, W, dtype=np.float32) - 0.50) / 0.21) ** 2)[None, :]
+_RAW_MASK = (_PUPPET_Y * _PUPPET_X).astype(np.float32)
+_PUPPET_MASK = np.where(_RAW_MASK >= 0.05, _RAW_MASK, 0.0).astype(np.float32)
+_WARP_Y0, _WARP_Y1 = 220, 1480
+_BASE_X = np.arange(W, dtype=np.float32)[None, :]
+
+_POWER_BEAT_WORDS = {
+    "CHHAKKA", "CHHAKKE", "CHAUKA", "SIX", "OUT", "WICKET", "FIFTY", "PACHAAS",
+    "SHATAK", "CENTURY", "CHHATTEES", "TEES", "SALUTE", "NAAM", "JEET", "CHAMPION",
+}
 
 
 def font(sz):
@@ -115,9 +127,19 @@ def slice_2x2_grid(grid_path: str, grid_idx: int, panels_dir: str):
 
 def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_dir: str):
     img = cover(Image.open(os.path.join(panels_dir, f"p{panel_idx}.jpg")).convert("RGB"), W, H)
-    # Crisp detail polish + native 1080p cold-pressed paper micro-tooth so upscaled edges look razor-sharp 1080p!
-    img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=95, threshold=2))
-    arr = np.asarray(img, dtype=np.float32) * _VIG + _GRAIN
+    # Crisp detail polish + bright @shreyesbagall pastel watercolor paper luminosity lift (never dark/muddy on mobile!)
+    img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=92, threshold=2))
+    a = np.asarray(img, dtype=np.float32) / 255.0
+    if grade == "night":
+        # Luminous royal-indigo pastel night (keeps faces & highlights bright instead of murky dark!)
+        lum = a.mean(axis=2, keepdims=True)
+        tint = np.array([0.74, 0.78, 1.06], np.float32)
+        a = np.clip((0.72 * a + 0.28 * lum * tint) ** 0.92, 0.0, 1.0)
+    else:
+        # Clean sunlit pastel paper midtone lift (+6% warm cream readability)
+        warm = np.array([1.015, 1.008, 0.985], np.float32)
+        a = np.clip((a ** 0.93) * warm, 0.0, 1.0)
+    arr = (a * 255.0) * _VIG + _GRAIN
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     if flip:
         img = img.transpose(Image.FLIP_LEFT_RIGHT)
@@ -125,21 +147,152 @@ def load_panel_big(panel_idx: int, zoom: float, flip: bool, grade: str, panels_d
         cw, ch = int(W / zoom), int(H / zoom)
         ox, oy = (W - cw) // 2, int((H - ch) * 0.45)
         img = img.crop((ox, oy, ox + cw, oy + ch)).resize((W, H), Image.LANCZOS)
-    if grade == "night":
-        a = np.asarray(img).astype(np.float32) / 255.0
-        lum = a.mean(axis=2, keepdims=True)
-        tint = np.array([0.50, 0.36, 0.95], np.float32)
-        img = Image.fromarray(np.clip((0.30 * a + 0.70 * lum * tint * 1.5) * 0.78 * 255, 0, 255).astype(np.uint8))
-    return img.resize((int(W * 1.045) + 2, int(H * 1.045) + 2), Image.LANCZOS)
+    return img.resize((int(W * 1.18) + 4, int(H * 1.18) + 4), Image.LANCZOS)
 
 
-def scene_art(big, t, dur):
-    p = min(1.0, t / max(dur, 0.01))
-    # Smooth ease-out camera push-in with BICUBIC resampling (vastly sharper than BILINEAR!)
-    z = 1.0 + 0.045 * (1.0 - (1.0 - p) * (1.0 - p))
-    cx, cy = big.width / 2.0, big.height / 2.0
+def detect_sub_beats(sc: dict) -> list[dict]:
+    """Break any multi-sentence or >1.45s scene into rapid <=1.4s visual beat cuts & power-word impacts."""
+    words = sc.get("words") or []
+    dur = float(sc.get("dur") or 2.0)
+    if not words:
+        return [{"t0": 0.0, "t1": dur, "power": False, "word": ""}]
+
+    beats = [{"t0": 0.0, "power": clean_word(words[0][2]).strip("!?") in _POWER_BEAT_WORDS, "word": clean_word(words[0][2])}]
+    last_t = 0.0
+    for idx in range(1, len(words)):
+        w_start = float(words[idx][0])
+        prev_raw = str(words[idx - 1][2]).strip()
+        cur_clean = clean_word(words[idx][2]).strip("!?")
+        prev_ended_sentence = prev_raw.endswith((".", "!", "?", "।"))
+        is_power = cur_clean in _POWER_BEAT_WORDS or str(words[idx][2]).strip().endswith("!")
+        gap = w_start - last_t
+        if (is_power and gap >= 0.38) or (prev_ended_sentence and gap >= 0.55) or (gap >= 1.42):
+            if dur - w_start >= 0.34:
+                beats.append({"t0": w_start, "power": is_power, "word": cur_clean})
+                last_t = w_start
+
+    for bi in range(len(beats)):
+        beats[bi]["t1"] = beats[bi + 1]["t0"] if bi + 1 < len(beats) else dur
+    return beats
+
+
+def _articulate_marionette_foreground(fr_img: Image.Image, t: float, words: list, is_power: bool, local_t: float) -> Image.Image:
+    """Apply real hinged paper-marionette torso/arm/head sway & speaking pulse while background stays 100% parallax-locked."""
+    word_pulse = 0.0
+    for w0, w1, _ in words:
+        dt = t - float(w0)
+        if 0.0 <= dt <= 0.24:
+            word_pulse = max(word_pulse, math.sin(math.pi * dt / 0.24))
+    hit_swing = (13.0 * math.exp(-local_t * 14.0) * math.sin(local_t * 36.0)) if (is_power and local_t < 0.32) else 0.0
+    sway_px = 6.2 * math.sin(2.0 * math.pi * 0.92 * t) + 7.4 * word_pulse * math.cos(2.0 * math.pi * 1.85 * t) + hit_swing
+    if abs(sway_px) < 0.35:
+        return fr_img
+
+    arr = np.asarray(fr_img).copy()
+    band = arr[_WARP_Y0:_WARP_Y1]
+    shift = (sway_px * _PUPPET_MASK[_WARP_Y0:_WARP_Y1]).astype(np.float32)
+    src_x = np.clip(_BASE_X - shift, 0.0, W - 1.001)
+    x0 = src_x.astype(np.int32)
+    fx = (src_x - x0)[..., None]
+    rows = np.arange(_WARP_Y1 - _WARP_Y0)[:, None]
+    arr[_WARP_Y0:_WARP_Y1] = ((1.0 - fx) * band[rows, x0] + fx * band[rows, np.minimum(x0 + 1, W - 1)]).astype(np.uint8)
+    return Image.fromarray(arr)
+
+
+def _draw_flying_paper_six(fr: Image.Image, beat_idx: int, local_t: float, b_dur: float) -> Image.Image:
+    """Launch a handcrafted die-cut red leather paper cricket ball with cream border & golden arc across the stadium sky."""
+    u = min(1.0, local_t / min(0.56, max(0.32, b_dur * 0.88)))
+    if u >= 0.99:
+        return fr
+    # Alternate trajectories (high lofted cover-drive right, square-leg launch left, straight sightscreen rocket)
+    trajs = (
+        (0.60, 0.37, 0.93, 0.09, -150.0),
+        (0.54, 0.38, 0.10, 0.11, -165.0),
+        (0.58, 0.36, 0.82, 0.06, -180.0),
+    )
+    x0, y0, x1, y1, arc_h = trajs[beat_idx % len(trajs)]
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    # Soft cream/gold paper motion trail behind the soaring ball
+    trail_pts = []
+    for k in range(8):
+        uk = max(0.0, u - (7 - k) * 0.032)
+        tx = W * (x0 + (x1 - x0) * uk)
+        ty = H * (y0 + (y1 - y0) * uk) + arc_h * math.sin(math.pi * uk)
+        trail_pts.append((tx, ty))
+    for k in range(1, len(trail_pts)):
+        alpha = int(175 * (k / len(trail_pts)) * (1.0 - 0.55 * u))
+        w_ln = max(2, int(11 * (k / len(trail_pts))))
+        d.line([trail_pts[k - 1], trail_pts[k]], fill=(252, 232, 162, alpha), width=w_ln)
+
+    bx, by = trail_pts[-1]
+    r = int(28 * (1.05 - 0.38 * u))
+    # Drop shadow + cream die-cut cardstock rim + crimson leather ball + white stitched seam
+    d.ellipse([bx - r + 4, by - r + 6, bx + r + 4, by + r + 6], fill=(0, 0, 0, 95))
+    d.ellipse([bx - r - 5, by - r - 5, bx + r + 5, by + r + 5], fill=CREAM + (255,))
+    d.ellipse([bx - r, by - r, bx + r, by + r], fill=(186, 38, 42, 255))
+    d.arc([bx - int(r * 0.75), by - int(r * 0.75), bx + int(r * 0.75), by + int(r * 0.75)], start=25, end=205, fill=CREAM + (235,), width=3)
+    return Image.alpha_composite(fr.convert("RGBA"), overlay).convert("RGB")
+
+
+def scene_art(big, t, dur, sub_beats=None, words=None, scene_idx=0):
+    beats = sub_beats or [{"t0": 0.0, "t1": max(dur, 0.01), "power": False, "word": ""}]
+    bi = 0
+    for idx, b in enumerate(beats):
+        if t >= b["t0"] - 1e-4:
+            bi = idx
+    b = beats[bi]
+    b_dur = max(0.18, b["t1"] - b["t0"])
+    local_t = max(0.0, t - b["t0"])
+    p = min(1.0, local_t / b_dur)
+    ease = 1.0 - (1.0 - p) * (1.0 - p)
+
+    # Distinct camera framing per sub-beat so no static frame ever sits still >1.4s!
+    presets = (
+        (1.02, 1.06, 0.50, 0.50, 0.0),    # 0: clean full puppet stage
+        (1.12, 1.16, 0.50, 0.43, 1.3),    # 1: expressive upper-body / face push-in
+        (1.07, 1.11, 0.47, 0.48, -1.4),   # 2: dynamic left marionette stage angle
+        (1.15, 1.19, 0.53, 0.44, 1.7),    # 3: tight hero action cut
+    )
+    if len(beats) == 1:
+        z0, z1, fx, fy, tilt = presets[scene_idx % 2]
+        tilt *= 0.45
+    else:
+        z0, z1, fx, fy, tilt = presets[(scene_idx + bi) % len(presets)]
+
+    # Tactile damped spring pop + micro camera shake on sub-beat cuts & power words ("Chhakka!", "Naam!", "50!")
+    pop = 0.0
+    shake_x = shake_y = 0.0
+    if (bi > 0 or b.get("power")) and local_t < 0.18:
+        amp = 0.036 if b.get("power") else 0.020
+        pop = amp * math.exp(-local_t * 22.0) * math.cos(local_t * 46.0)
+        if b.get("power"):
+            jolt = 9.0 * math.exp(-local_t * 26.0)
+            shake_x = jolt * math.sin(local_t * 95.0)
+            shake_y = -abs(jolt) * 0.65
+
+    z = max(1.005, z0 + (z1 - z0) * ease + pop)
     cw, ch = big.width / z, big.height / z
-    return big.resize((W, H), Image.BICUBIC, box=(cx - cw / 2.0, cy - ch / 2.0, cx + cw / 2.0, cy + ch / 2.0))
+    cx = np.clip(big.width * fx + shake_x, cw / 2.0, big.width - cw / 2.0)
+    cy = np.clip(big.height * fy + shake_y, ch / 2.0, big.height - ch / 2.0)
+    fr = big.resize((W, H), Image.BICUBIC, box=(cx - cw / 2.0, cy - ch / 2.0, cx + cw / 2.0, cy + ch / 2.0))
+    if abs(tilt) > 0.15:
+        fr = fr.rotate(tilt * (0.65 + 0.35 * ease), resample=Image.BICUBIC, expand=False)
+        # Crop tiny 1.8% outer margin after rotation so corners never show black triangles
+        mx, my = int(W * 0.022), int(H * 0.022)
+        fr = fr.crop((mx, my, W - mx, H - my)).resize((W, H), Image.BICUBIC)
+
+    fr = _articulate_marionette_foreground(fr, t, words or [], bool(b.get("power")), local_t)
+    if str(b.get("word") or "").strip("!?") in {"CHHAKKA", "CHHAKKE"}:
+        fr = _draw_flying_paper_six(fr, bi, local_t, b_dur)
+
+    # Warm stadium golden flash rim on power impacts (e.g. each six / reveal!)
+    if b.get("power") and local_t < 0.12:
+        fl = (1.0 - local_t / 0.12) * 0.14
+        arr = np.asarray(fr, dtype=np.float32)
+        arr = arr * (1.0 - fl) + np.array([255.0, 236.0, 175.0], dtype=np.float32) * fl
+        fr = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    return fr
 
 
 def split_rgba(im_rgba):
@@ -147,27 +300,147 @@ def split_rgba(im_rgba):
 
 
 def torn_strip(text):
-    sz = 82
+    sz = 68
     f = font(sz)
-    while f.getlength(text) > 900 and sz > 48:
+    while f.getlength(text) > 860 and sz > 44:
         sz -= 2; f = font(sz)
     tw = int(f.getlength(text))
-    pw, ph = tw + 90, sz + 44
-    im = Image.new("RGBA", (pw + 40, ph + 40), (0, 0, 0, 0))
+    pw, ph = tw + 82, sz + 38
+    im = Image.new("RGBA", (pw + 40, ph + 44), (0, 0, 0, 0))
     rnd = random.Random(hash(text) & 0xffff)
-    top = [(20 + x, 20 + rnd.randint(0, 7)) for x in range(0, pw + 1, 14)]
-    bot = [(20 + x, 20 + ph - rnd.randint(0, 7)) for x in range(pw, -1, -14)]
-    poly = top + [(20 + pw, 20 + ph)] + bot
+    top = [(20 + x, 22 + rnd.randint(0, 6)) for x in range(0, pw + 1, 14)]
+    bot = [(20 + x, 22 + ph - rnd.randint(0, 6)) for x in range(pw, -1, -14)]
+    poly = top + [(20 + pw, 22 + ph)] + bot
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).polygon([(x + 5, y + 7) for x, y in poly], fill=(0, 0, 0, 110))
-    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(6)))
+    ImageDraw.Draw(sh).polygon([(x + 4, y + 6) for x, y in poly], fill=(0, 0, 0, 95))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(5)))
     d = ImageDraw.Draw(im)
     d.polygon(poly, fill=PAPER + (255,))
-    for _ in range(45):
-        x, y = rnd.randint(24, pw + 16), rnd.randint(26, ph + 14)
+    for _ in range(36):
+        x, y = rnd.randint(24, pw + 16), rnd.randint(28, ph + 14)
         d.line([(x, y), (x + rnd.randint(4, 14), y + rnd.randint(-2, 2))], fill=(225, 218, 205, 255), width=1)
-    d.text((20 + pw / 2, 20 + ph / 2 + 3), text, font=f, fill=CHARCOAL, anchor="mm")
-    return split_rgba(im.rotate(1, resample=Image.BICUBIC, expand=True))
+    # Small shiny gold brass split-pin rivet pinning the documentary stamp at top-center
+    pin_x, pin_y = int(20 + pw / 2), 23
+    d.ellipse([pin_x - 8, pin_y - 8, pin_x + 8, pin_y + 8], fill=(196, 152, 48, 255), outline=(120, 88, 22, 255), width=2)
+    d.ellipse([pin_x - 3, pin_y - 5, pin_x + 2, pin_y], fill=(252, 232, 146, 255))
+    d.text((20 + pw / 2, 22 + ph / 2 + 4), text, font=f, fill=CHARCOAL, anchor="mm")
+    return split_rgba(im.rotate(0.7, resample=Image.BICUBIC, expand=True))
+
+
+_NUM_WORD_MAP = {
+    "EK": "1", "DO": "2", "TEEN": "3", "CHAAR": "4", "PAANCH": "5", "CHHE": "6",
+    "SAAT": "7", "AATH": "8", "DAS": "10", "BAARAH": "12", "CHAUDAH": "14",
+    "UNNEES": "19", "BEES": "20", "TEES": "30", "CHHATTEES": "36", "PACHAAS": "50", "SAU": "100",
+}
+
+
+def extract_scorecard_events(sc: dict) -> list[dict]:
+    """Extract in-world die-cut paper scoreboard popups (progressive 6x6 counter or key match stats) like @shreyesbagall."""
+    words = sc.get("words") or []
+    dur = float(sc.get("dur") or 2.0)
+    strip = str(sc.get("top_strip") or "").upper()
+    roman_low = str(sc.get("roman") or "").lower()
+    events: list[dict] = []
+
+    # Keep the Hero Name Reveal portrait ("Naam — [Full Name]!") 100% clean around the raised bat & confetti!
+    if "naam" in roman_low and len(words) <= 6:
+        return []
+
+    # 1) Progressive live scoreboard counter for repeated sixes ("Chhakka. Chhakka...")!
+    six_hits = [w for w in words if clean_word(w[2]).strip("!?") in {"CHHAKKA", "CHHAKKE"}]
+    if len(six_hits) >= 3:
+        for idx, w in enumerate(six_hits, start=1):
+            t0 = float(w[0])
+            dots = " ".join(["6"] * idx)
+            events.append({"t0": t0, "header": f"BALL {idx} OF 6", "big": f"{idx * 6} RUNS", "sub": dots})
+        # Follow-up milestone cards in the same climax scene ("36 run", "12 gend 50")
+        for i, w in enumerate(words):
+            cw = clean_word(w[2]).strip("!?")
+            if cw in {"CHHATTEES", "36"}:
+                events.append({"t0": float(w[0]), "header": "1 OVER RECORD", "big": "36 RUNS", "sub": "6 BALLS • 6 SIXES"})
+            elif cw in {"PACHAAS", "50", "FIFTY"}:
+                events.append({"t0": float(w[0]), "header": "WORLD RECORD", "big": "50*", "sub": "SIRF 12 BALLS"})
+        events.sort(key=lambda e: e["t0"])
+        for i in range(len(events)):
+            events[i]["t1"] = events[i + 1]["t0"] if i + 1 < len(events) else dur
+        return events
+
+    # 2) Concrete match scoreboard / stat stamp ONLY for genuine cricket scores & records (NEVER calendar days/years!)
+    m_score = re.search(r"\b(\d{1,3}/\d{1,2}|\d{1,3}\*)\b", strip + " " + str(sc.get("roman") or ""))
+    if m_score:
+        return [{"t0": 0.18, "t1": dur, "header": "SCOREBOARD", "big": m_score.group(1), "sub": strip[:20]}]
+
+    m_pair = re.search(r"\b(\d+)\s+(GEND|OVER|RUN|CHHAKKE|WICKET|BALL)\b", strip)
+    if m_pair and "DOST KO BHEJO" not in strip:
+        num_s, unit_s = m_pair.group(1), m_pair.group(2)
+        rhs = strip.split("—")[-1].strip() if "—" in strip else f"{num_s} {unit_s}"
+        if len(rhs) <= 16:
+            return [{"t0": 0.20, "t1": dur, "header": f"{num_s} {unit_s}", "big": rhs, "sub": "SCOREBOARD"}]
+
+    for i, w in enumerate(words):
+        cw = clean_word(w[2]).strip("!?")
+        if cw in {"TEES", "30"} and any(clean_word(x[2]).strip("!?") == "RUN" for x in words):
+            return [{"t0": max(0.15, float(w[0]) - 0.1), "t1": dur, "header": "1 OVER COST", "big": "30 RUNS", "sub": "5 SIXES CONCEDED"}]
+        if cw in {"PACHAAS", "FIFTY", "SHATAK", "100"}:
+            val = "100*" if cw in {"SHATAK", "100"} else "50*"
+            return [{"t0": max(0.15, float(w[0]) - 0.1), "t1": dur, "header": "MILESTONE", "big": val, "sub": strip[:20]}]
+    return []
+
+
+def make_paper_scorecard(header: str, big_stat: str, sub_label: str, cache: dict):
+    """Render an @shreyesbagall-style die-cut dark-emerald/navy stadium chalkboard paper card with brass pin."""
+    key = ("sc_card", header, big_stat, sub_label)
+    if key in cache:
+        return cache[key]
+    f_hdr = font(30)
+    sz_big = 74
+    f_big = font(sz_big)
+    while f_big.getlength(big_stat) > 236 and sz_big > 36:
+        sz_big -= 3; f_big = font(sz_big)
+    f_sub = font(26)
+
+    cw, ch = 276, 186
+    im = Image.new("RGBA", (cw + 36, ch + 44), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([22, 26, 22 + cw, 26 + ch], radius=18, fill=(0, 0, 0, 115))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(6)))
+
+    d = ImageDraw.Draw(im)
+    # Cream cardstock die-cut backing + dark stadium scoreboard slate inner card
+    d.rounded_rectangle([16, 18, 16 + cw, 18 + ch], radius=18, fill=CREAM + (255,))
+    d.rounded_rectangle([24, 26, 8 + cw, 10 + ch], radius=13, fill=(24, 48, 42, 255))
+    # Brass split-pin rivet at top center
+    px, py = 16 + cw // 2, 20
+    d.ellipse([px - 9, py - 9, px + 9, py + 9], fill=(204, 158, 52, 255), outline=(120, 88, 22, 255), width=2)
+    d.ellipse([px - 3, py - 5, px + 2, py], fill=(255, 238, 156, 255))
+
+    cx = 16 + cw / 2
+    d.text((cx, 52), header[:20], font=f_hdr, fill=CREAM + (235,), anchor="mm")
+    d.line([(38, 70), (cw - 6, 70)], fill=(246, 198, 60, 130), width=2)
+    d.text((cx, 114), big_stat, font=f_big, fill=YELLOW + (255,), anchor="mm")
+    d.text((cx, 164), sub_label[:22], font=f_sub, fill=CREAM + (230,), anchor="mm")
+    res = im.rotate(-2.0, resample=Image.BICUBIC, expand=True)
+    cache[key] = res
+    return res
+
+
+def compose_paper_split_screen(left_big: Image.Image, right_big: Image.Image, t: float) -> Image.Image:
+    """Compose an @shreyesbagall-style vertical split-screen paper stage (e.g. confrontation / past vs comeback)."""
+    half_w = W // 2
+    l_crop = cover(left_big, int(W * 0.62), H).crop((int(W * 0.06), 0, int(W * 0.06) + half_w, H))
+    r_crop = cover(right_big, int(W * 0.62), H).crop((int(W * 0.06), 0, int(W * 0.06) + (W - half_w), H))
+    slide = min(1.0, t / 0.18)
+    ease = 1.0 - (1.0 - slide) ** 3
+    canvas = Image.new("RGB", (W, H), PAPER)
+    lx = int(-(1.0 - ease) * 60)
+    rx = half_w + int((1.0 - ease) * 60)
+    canvas.paste(l_crop, (lx, 0))
+    canvas.paste(r_crop, (rx, 0))
+    d = ImageDraw.Draw(canvas)
+    # Crisp cream cardstock vertical divider strip + subtle drop shadow
+    d.rectangle([half_w - 10, 0, half_w - 5, H], fill=(35, 35, 42))
+    d.rectangle([half_w - 6, 0, half_w + 6, H], fill=CREAM)
+    return canvas
 
 
 def clean_word(w):
@@ -243,11 +516,47 @@ def make_bubble(text):
     return im
 
 
-def render_board_frame(big, sc, t, dur, s_rgb, s_mask, bub_im, bcache):
-    fr = scene_art(big, t, dur)
+def render_board_frame(
+    big,
+    sc,
+    t,
+    dur,
+    s_rgb,
+    s_mask,
+    bub_im,
+    bcache,
+    *,
+    sub_beats=None,
+    score_events=None,
+    split_big=None,
+    scene_idx=0,
+):
+    split_dur = float(sc.get("split_dur") or (1.28 if split_big is not None else 0.0))
+    if split_big is not None and t < split_dur:
+        fr = compose_paper_split_screen(split_big, big, t)
+    else:
+        fr = scene_art(big, t, dur, sub_beats=sub_beats, words=sc.get("words"), scene_idx=scene_idx)
+
+    # Compact documentary stamp high in the sky band (y = 13.5% H) so puppet heads & bats stay 100% unobstructed!
     k = min(1.0, t / 0.14)
     m = s_mask if k >= 0.999 else s_mask.point(lambda v: int(v * k))
-    fr.paste(s_rgb, (int(W / 2 - s_rgb.width / 2), int(H * 0.215 - (1 - k) * 34 - s_rgb.height / 2)), m)
+    fr.paste(s_rgb, (int(W / 2 - s_rgb.width / 2), int(H * 0.135 - (1 - k) * 28 - s_rgb.height / 2)), m)
+
+    # Pop-in @shreyesbagall die-cut paper scoreboard card whenever concrete match stats / sixes trigger!
+    if score_events:
+        active_ev = None
+        for ev in score_events:
+            if ev["t0"] <= t <= ev["t1"]:
+                active_ev = ev
+        if active_ev is not None:
+            card_rgba = make_paper_scorecard(active_ev["header"], active_ev["big"], active_ev["sub"], bcache)
+            dt_ev = max(0.0, t - active_ev["t0"])
+            drop = min(1.0, dt_ev / 0.16)
+            swing_deg = 7.5 * math.exp(-dt_ev * 9.0) * math.cos(dt_ev * 26.0)
+            c_im = card_rgba if abs(swing_deg) < 0.25 else card_rgba.rotate(swing_deg, resample=Image.BILINEAR, expand=True)
+            cx_pos = int(W * 0.79 - c_im.width / 2)
+            cy_pos = int(H * 0.255 - (1.0 - drop) * 42 - c_im.height / 2)
+            fr.paste(c_im.convert("RGB"), (cx_pos, cy_pos), c_im.getchannel("A"))
 
     words = sc["words"]
     chunks = chunk_words(words)
@@ -263,7 +572,7 @@ def render_board_frame(big, sc, t, dur, s_rgb, s_mask, bub_im, bcache):
             active = j
     labels = [clean_word(w[2]) for w in ch]
     b_rgb, b_mask = make_badge(labels, active, bcache)
-    fr.paste(b_rgb, (int(W / 2 - b_rgb.width / 2), int(H * 0.75 - b_rgb.height / 2)), b_mask)
+    fr.paste(b_rgb, (int(W / 2 - b_rgb.width / 2), int(H * 0.79 - b_rgb.height / 2)), b_mask)
 
     if bub_im is not None and t >= 0.22:
         u = (t - 0.22) / 0.16
@@ -333,17 +642,32 @@ def render_one_scene_worker(task: dict) -> str:
 
     bcache = {}
     big = load_panel_big(sc["panel_idx"], sc.get("zoom", 1.0), bool(sc.get("flip")), sc.get("grade", ""), panels_dir)
+    sub_beats = detect_sub_beats(sc)
+    score_events = extract_scorecard_events(sc)
     s_rgb, s_mask = torn_strip(sc["top_strip"])
     bub_txt = (sc.get("bubble") or "").strip().upper()
     bub_im = make_bubble(bub_txt) if bub_txt else None
 
+    # Optional paper split-screen (explicit split_panel_idx OR automatic past-vs-comeback split on turning-point scene 4!)
+    split_idx = sc.get("split_panel_idx")
+    if split_idx is None and i == 4 and prev_sc is not None and sc["dur"] >= 2.2:
+        split_idx = prev_sc["panel_idx"]
+    split_big = None
+    if split_idx is not None and os.path.exists(os.path.join(panels_dir, f"p{int(split_idx)}.jpg")):
+        split_big = load_panel_big(int(split_idx), 1.0, False, "", panels_dir)
+
     prev_last = None
     if i > 0 and prev_sc is not None:
         p_big = load_panel_big(prev_sc["panel_idx"], prev_sc.get("zoom", 1.0), bool(prev_sc.get("flip")), prev_sc.get("grade", ""), panels_dir)
+        p_beats = detect_sub_beats(prev_sc)
+        p_scores = extract_scorecard_events(prev_sc)
         ps_rgb, ps_mask = torn_strip(prev_sc["top_strip"])
         pb_txt = (prev_sc.get("bubble") or "").strip().upper()
         pb_im = make_bubble(pb_txt) if pb_txt else None
-        prev_last = render_board_frame(p_big, prev_sc, (prev_n - 1) / FPS, prev_sc["dur"], ps_rgb, ps_mask, pb_im, bcache)
+        prev_last = render_board_frame(
+            p_big, prev_sc, (prev_n - 1) / FPS, prev_sc["dur"], ps_rgb, ps_mask, pb_im, bcache,
+            sub_beats=p_beats, score_events=p_scores, scene_idx=i - 1,
+        )
 
     out_clip = os.path.join(clips_dir, f"seg_{i:02d}.mp4")
     ff = subprocess.Popen(
@@ -356,7 +680,10 @@ def render_one_scene_worker(task: dict) -> str:
     dur = sc["dur"]
     for f in range(n):
         t = f / FPS
-        fr = render_board_frame(big, sc, t, dur, s_rgb, s_mask, bub_im, bcache)
+        fr = render_board_frame(
+            big, sc, t, dur, s_rgb, s_mask, bub_im, bcache,
+            sub_beats=sub_beats, score_events=score_events, split_big=split_big, scene_idx=i,
+        )
         if i > 0 and f < TR and prev_last is not None:
             p = (f + 1) / (TR + 1)
             kind = (i - 1) % 3
@@ -398,6 +725,7 @@ def synthesize_emotional_bgm(
     out_wav: Path,
     *,
     transition_times: list[float] | None = None,
+    power_beat_times: list[float] | None = None,
     sr: int = 44100,
 ) -> Path:
     """Synthesize a warm, copyright-free emotional felt-piano + cello strings bed (Am -> F -> C -> G)
@@ -513,21 +841,19 @@ def synthesize_emotional_bgm(
             if i1 > i0:
                 rev[i0:i1] += whoosh[: i1 - i0]
 
-    # Subtle warm stadium crowd-cheer swell during the final 25% reveal climax (goosebumps immersion!)
-    c_start = int(max(0.0, duration_s * 0.72) * sr)
-    c_len = min(total_n - c_start, int(max(1.0, duration_s * 0.28) * sr))
-    if c_len > sr // 2:
-        rng_c = np.random.default_rng(2026)
-        raw_c = rng_c.normal(0.0, 1.0, c_len).astype(np.float32)
-        # Warm mid-band crowd texture (LP smooth then subtract ultra-low rumble)
-        k_lp = np.ones(27, dtype=np.float32) / 27.0
-        k_sub = np.ones(145, dtype=np.float32) / 145.0
-        warm = np.convolve(np.convolve(raw_c, k_lp, mode="same"), k_lp, mode="same")
-        warm = warm - np.convolve(warm, k_sub, mode="same")
-        tc = np.linspace(0.0, 1.0, c_len, dtype=np.float32)
-        c_env = np.minimum(1.0, tc / 0.28) * np.minimum(1.0, (1.0 - tc) / 0.18)
-        crowd = (warm / (float(np.max(np.abs(warm))) or 1.0)) * c_env * 0.085
-        rev[c_start : c_start + c_len] += crowd
+    # Crisp wooden cricket-bat knock / tactile paper-thump transient on power beats ("Chhakka!", "50!", "Naam!")
+    if power_beat_times:
+        k_n = int(0.095 * sr)
+        tk = np.arange(k_n, dtype=np.float32) / sr
+        wood_knock = (
+            0.70 * np.sin(2.0 * np.pi * 185.0 * tk) * np.exp(-tk * 42.0)
+            + 0.30 * np.sin(2.0 * np.pi * 620.0 * tk) * np.exp(-tk * 85.0)
+        ) * 0.24
+        for pt in power_beat_times:
+            i0 = max(0, int(pt * sr))
+            i1 = min(total_n, i0 + k_n)
+            if i1 > i0:
+                rev[i0:i1] += wood_knock[: i1 - i0]
 
     peak = float(np.max(np.abs(rev))) or 1.0
     pcm = np.clip((rev / peak) * 0.85 * 32767.0, -32767, 32767).astype(np.int16)
@@ -546,11 +872,12 @@ def mix_voice_with_bgm(
     out_wav: Path,
     *,
     transition_times: list[float] | None = None,
+    power_beat_times: list[float] | None = None,
     bgm_volume: float = 0.28,
 ) -> Path:
     """Mix synthesized emotional BGM cleanly underneath the voiceover (normalize=0 so BGM stays warm & audible!)."""
     bgm_wav = out_wav.with_name(out_wav.stem + "_bgm_raw.wav")
-    synthesize_emotional_bgm(duration_s, bgm_wav, transition_times=transition_times)
+    synthesize_emotional_bgm(duration_s, bgm_wav, transition_times=transition_times, power_beat_times=power_beat_times)
     fade_out_st = max(0.8, duration_s - 1.5)
     subprocess.run(
         [
@@ -629,11 +956,20 @@ def main(argv=None) -> int:
 
     total_dur = sum(frame_counts) / float(FPS)
     trans_times = [sf / float(FPS) for sf in start_frames[1:]]
+    power_times: list[float] = []
+    for sf, sc in zip(start_frames, scenes):
+        sc_t0 = sf / float(FPS)
+        for b in detect_sub_beats(sc):
+            if b.get("power"):
+                power_times.append(sc_t0 + float(b["t0"]))
+            elif b["t0"] > 0.05:
+                trans_times.append(sc_t0 + float(b["t0"]))
     mixed_audio = mix_voice_with_bgm(
         work_dir / "voice_track.wav",
         total_dur,
         work_dir / "voice_with_bgm.wav",
-        transition_times=trans_times,
+        transition_times=sorted(trans_times),
+        power_beat_times=sorted(power_times),
     )
 
     out_mp4 = work_dir / "final_puppet_reel.mp4"

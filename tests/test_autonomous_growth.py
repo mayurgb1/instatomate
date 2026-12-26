@@ -605,3 +605,83 @@ def test_jersey_reel_skill_installed_and_loaded(monkeypatch):
     # Verify Growth Brain scales up to @shreyesbagall 38-48s epic length once watch & share gates pass
     scaling = diagnose_growth(avg_watch_time_s=24.0, like_rate_pct=4.5, share_rate_pct=1.8, total_shares=12, total_views=5000)
     assert scaling["status"] == "scaling" and scaling["target_words_max"] >= 140 and scaling["max_hashtags"] == 5
+
+
+def test_marionette_motion_scorecards_splitscreen_and_hook_gate():
+    import numpy as np
+    from PIL import Image
+    from tools.puppet_reel.slice_render_send import (
+        _articulate_marionette_foreground,
+        compose_paper_split_screen,
+        detect_sub_beats,
+        extract_scorecard_events,
+        make_paper_scorecard,
+    )
+    from tools.puppet_reel.team_studio import _check_hook_quality
+
+    # 1) Second 0-2 Cricket + Concrete Sacrifice Hook Gate
+    ok_bad, reason_bad = _check_hook_quality(
+        "Raat teen baje phone baja. Doosri taraf se aawaz aayi, sab khatam ho gaya! Subah bada match tha."
+    )
+    assert ok_bad is False and "raat teen baje phone" in reason_bad.lower()
+
+    ok_vague, _ = _check_hook_quality("Andhere kamre mein woh akela baitha soch raha tha ki zindagi kahan le jayegi.")
+    assert ok_vague is False
+
+    ok_yuvraj, _ = _check_hook_quality("Ek over. Paanch gend. Paanch chhakke. Aur gend uske haath mein thi.")
+    assert ok_yuvraj is True
+
+    ok_jurel, _ = _check_hook_quality("Papa Kargil mein lade the. Bat ke liye maa ne sone ki chain bech di.")
+    assert ok_jurel is True
+
+    # 2) Rapid Sub-Beat Cutting (<=1.4s rhythm + 8 beat cuts on Yuvraj's 7.69s 6-sixes climax!)
+    climax_sc = {
+        "dur": 7.69,
+        "top_strip": "6 GEND — 6 CHHAKKE",
+        "roman": "Chhakka. Chhakka. Chhakka. Chhakka. Chhakka. Chhakka! Ek over mein chhattees run. Sirf baarah gend mein pachaas.",
+        "words": [
+            [0.02, 0.62, "Chhakka."],
+            [0.62, 1.23, "Chhakka."],
+            [1.23, 1.83, "Chhakka."],
+            [1.83, 2.44, "Chhakka."],
+            [2.44, 3.04, "Chhakka."],
+            [3.04, 3.65, "Chhakka!"],
+            [3.65, 3.85, "Ek"],
+            [3.85, 4.17, "over"],
+            [4.17, 4.49, "mein"],
+            [4.49, 5.12, "chhattees"],
+            [5.12, 5.48, "run."],
+            [5.48, 5.80, "Sirf"],
+            [5.80, 6.24, "baarah"],
+            [6.24, 6.56, "gend"],
+            [6.56, 6.88, "mein"],
+            [6.88, 7.49, "pachaas."],
+        ],
+    }
+    beats = detect_sub_beats(climax_sc)
+    assert len(beats) >= 8
+    assert max(b["t1"] - b["t0"] for b in beats) <= 1.95
+    assert sum(1 for b in beats if b["power"]) >= 6
+
+    # 3) Progressive Die-Cut Paper Scoreboard Counter ("BALL 1 OF 6" .. "36 RUNS" .. "50*")
+    evs = extract_scorecard_events(climax_sc)
+    assert len(evs) == 8
+    assert evs[0]["big"] == "6 RUNS" and evs[5]["big"] == "36 RUNS" and evs[-1]["big"] == "50*"
+    card_im = make_paper_scorecard(evs[5]["header"], evs[5]["big"], evs[5]["sub"], {})
+    assert card_im.mode == "RGBA" and card_im.width > 250
+
+    # 4) Foreground Marionette Articulation + Paper Split-Screen Stage
+    stripes = ((np.arange(1080)[None, :] // 12) % 2 * 200 + 30).astype(np.uint8)
+    base = Image.fromarray(np.dstack([
+        np.broadcast_to(stripes, (1920, 1080)),
+        np.full((1920, 1080), 140, dtype=np.uint8),
+        np.full((1920, 1080), 190, dtype=np.uint8),
+    ]))
+    moved = _articulate_marionette_foreground(base, t=0.09, words=[[0.02, 0.30, "Chhakka!"]], is_power=True, local_t=0.07)
+    diff = np.abs(np.asarray(moved, dtype=np.int16) - np.asarray(base, dtype=np.int16))
+    # Center puppet band moves crisply while top sky border stays parallax-anchored!
+    assert diff[780:900, 400:680].mean() > 8.0
+    assert diff[10:40, 10:100].mean() < 0.2
+
+    split_fr = compose_paper_split_screen(base, base, t=0.20)
+    assert split_fr.size == (1080, 1920)

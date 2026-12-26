@@ -33,9 +33,9 @@ W, H = 1080, 1920
 MODEL = "@cf/black-forest-labs/flux-1-schnell"
 
 MOOD_TXT = {
-    "NIGHT": "deep purple starry night sky with tiny paper stars, sad dramatic mood.",
-    "GOLD": "warm golden-hour yellow sky with soft layered paper clouds, hopeful family mood.",
-    "STADIUM": "night cricket stadium with bright floodlights and colorful blurred crowd dots behind, electric climax mood.",
+    "NIGHT": "bright luminous pastel royal-indigo night watercolor paper sky with cream paper stars and warm golden lamp glow, high contrast.",
+    "GOLD": "bright sunlit pastel cream-amber watercolor paper sky with clean layered paper clouds and vibrant emerald grass.",
+    "STADIUM": "bright pastel-navy stadium watercolor paper backdrop with golden floodlights, vibrant green pitch, and colorful crowd dots.",
 }
 
 
@@ -50,8 +50,8 @@ def build_panel_prompt(hero_desc: str, panel: dict) -> str:
     mood = MOOD_TXT.get(str(panel.get("mood", "GOLD")).upper(), MOOD_TXT["GOLD"])
     scene = str(panel.get("scene") or "").strip()
     return (
-        "Handcrafted 2D paper-cutout puppet theater diorama on heavy cold-pressed watercolor paper texture "
-        "with a soft dark edge vignette. Every character is a flat front-facing cardstock marionette with thin "
+        "Handcrafted 2D paper-cutout puppet theater diorama on bright clean pastel cold-pressed watercolor paper texture "
+        "with minimalist uncluttered stage props. Every character is a flat front-facing cardstock marionette with thin "
         "cream die-cut outlines, soft drop shadows, and visible round gold brass split-pin brad rivets at shoulders, "
         "elbows, and knees. Crisp foreground puppet; softly blurred paper buildings, cobblestone ground, and bushes behind. "
         "Simple stylized cute face with expressive caricature likeness (NOT generic dot eyes!). "

@@ -328,6 +328,41 @@ def sanitize_shreyes_hashtags(caption: str, hero: str, max_tags: int = 5) -> str
     return f"{body}\n\n{' '.join(clean_tags)}".strip()
 
 
+_BANNED_VAGUE_OPENERS = (
+    "raat teen baje phone",
+    "raat ke teen baje phone",
+    "sab khatam ho gaya",
+    "ek aisa ladka",
+    "kismat ko kuch aur",
+    "sapne bahut bade the",
+)
+
+_CONCRETE_HOOK_NOUNS = {
+    "over", "gend", "ball", "bat", "chhakka", "chhakke", "chauka", "run", "wicket",
+    "stumps", "pitch", "maidan", "jersey", "cricket", "cricketer", "match", "world",
+    "cup", "test", "team", "bowler", "batting", "keeper", "gloves", "pads", "academy",
+    "coach", "trial", "selector", "chain", "gehne", "sone", "fauji", "kargil",
+    "dukaan", "carpenter", "lakdi", "ticket", "platform", "tiffin", "udhar", "kiraya",
+    "medal", "skating", "gold", "deewar", "neend", "khoon", "bus", "train", "station",
+    "cycle", "scooter", "chappal", "school",
+}
+
+
+def _check_hook_quality(script: str) -> tuple[bool, str]:
+    """Enforce Second 0-2 Cricket + Concrete Sacrifice Hook Gate:
+    First 14 words (~3.5s) MUST establish a concrete cricket or physical family-sacrifice cue
+    and MUST NEVER open on vague soap-opera melodrama ('Raat teen baje phone baja — sab khatam ho gaya')."""
+    words = re.findall(r"[A-Za-z0-9]+", (script or "").lower())
+    opening_blob = " ".join(words[:14])
+    for cliche in _BANNED_VAGUE_OPENERS:
+        if cliche in opening_blob:
+            return False, f"Banned vague melodrama opener ('{cliche}') with zero cricket context"
+    hit_nouns = [w for w in words[:14] if w in _CONCRETE_HOOK_NOUNS]
+    if not hit_nouns:
+        return False, "Zero concrete cricket or tangible family-sacrifice cue in first 14 words (~3.5s)"
+    return True, f"Concrete Second 0-2 cue ({hit_nouns[0]})"
+
+
 def _check_name_leak(script: str, hero: str) -> tuple[bool, float]:
     """Return (leaked_early, first_pct). True if any hero name token (>=4 chars) appears before 70% word mark."""
     words = re.findall(r"[A-Za-z0-9]+", script.lower())
@@ -477,7 +512,7 @@ def cmd_write_script(args) -> int:
             + (f"\nChannel benchmark hooks (match their raw human simplicity, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
             + revision_block
             + "\nADDITIONAL STRICT CHECKS BEFORE RETURNING JSON:\n"
-            f"- `script`: Count words carefully — MUST be strictly {w_min} to {w_max} words! Short 4–8 word staccato sentences. Hide name/nickname/jersey number until ~80%, then 'Naam — {hero}!'. End with 1 memorable human life-truth line (NO like/share/follow in audio).\n"
+            f"- `script`: Count words carefully — MUST be strictly {w_min} to {w_max} words! Natural spoken Hindi storytelling sentences (6–12 words each) — NEVER chop into robotic 2–3 word telegram fragments ('Ek over. Paanch gend. Durban.') and NEVER recite dry Wikipedia scoreboard stats everyone already knows! SECOND 0–2 RULE: Your very first 1–2 sentences (first <=14 words) MUST open with a concrete childhood wound or tangible physical family/personal sacrifice object (e.g., skating gold medal thrown out a car window, mother's gold chain sold for a kit bag, hitting a bottom baseboard so a sleeping mother wouldn't wake up) — NEVER vague melodrama like 'Raat teen baje phone baja, sab khatam ho gaya'! Build through ONE visceral unseen human moment of pain/refusal to quit (zero match-stat filler). Hide name/nickname/jersey number until ~80%, then 'Naam — {hero}!'. End with ONE specific opening-callback payoff line that directly echoes the object/wound from line 1 (NEVER a generic WhatsApp motivational quote, and NO like/share/follow in audio).\n"
             "- `voiceover`: Exact same lines in clean Devanagari ONLY — ZERO `[acting tags]` and ZERO English words/instructions.\n"
             "- `top_strips`: Exactly 10 strings, UPPERCASE, <= 32 chars each, concrete documentary stamps (e.g. 'BACHPAN — 1990S'), NO name before reveal, 10th strip MUST be a relational share nudge (e.g. 'HAAR MAANNE WALE — DOST KO BHEJO').\n"
             "- `image_prompts`: Embed the full mandatory style block from Section 4 of the skill inside EVERY ONE of the 4 prompts (`grid_1_scenes_1_to_4`, `grid_2_scenes_5_to_8`, `reveal_scene_9`, `reveal_scene_10`), keeping the cricketer's facial anatomy consistent.\n"
@@ -496,6 +531,7 @@ def cmd_write_script(args) -> int:
         # Enforce strictly 5 laser hashtags and strip noisy generic tags (#viralreels, #explorepage, etc.)
         draft["caption"] = sanitize_shreyes_hashtags(draft.get("caption", ""), hero, max_tags=5)
         leaked, reveal_pct = _check_name_leak(draft["script"], hero)
+        hook_ok, hook_reason = _check_hook_quality(draft["script"])
         tag_count = len(re.findall(r"#[A-Za-z0-9_]+", draft["caption"]))
 
         critic_prompt = (
@@ -503,20 +539,23 @@ def cmd_write_script(args) -> int:
             f"{skill_instructions}\n"
             + facts_block
             + f"\nScore this `{hero}` package strictly out of 100 across 5 rubrics (0-20 each):\n"
-            "1. hook_score (0-20): Raw family/personal sacrifice hook in 4-8 staccato words with ZERO cliché and 100% factually true to verified sources? Penalize <=10 if invented hardship or obvious Second-2 giveaway!\n"
+            f"1. hook_score (0-20): Concrete childhood wound or tangible physical family/personal sacrifice object in Second 0–2 (programmatic gate: {hook_reason}) in natural spoken Hindi with ZERO vague melodrama, ZERO dry scoreboard stats, and 100% factually true? Penalize <=8 if dry match-stat recital, vague non-cricket opening, or invented hardship!\n"
             f"2. reveal_score (0-20): Actual first name appearance is at {int(reveal_pct * 100)}% of words "
             f"({'EARLY LEAK — penalize <=10!' if leaked else 'ideal ~80% timing!'}). Exact 'Naam — {hero}!' reveal and zero pre-reveal name leak in `top_strips`?\n"
-            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT skill rule: 75–88 words!) and EVERY sentence is a crisp 4–8 word staccato beat with clean Devanagari `voiceover` (zero [tags]/English)? Penalize <=12 if outside 75–88 words or long clunky sentences!\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT skill rule: 75–88 words!) and written in natural spoken Hindi storytelling sentences (6–12 words each) with visceral unseen human detail — NOT robotic 2–3 word telegram fragments and NOT dry Wikipedia match-stat lists — with clean Devanagari `voiceover` (zero [tags]/English)? Penalize <=10 if robotic 2-word bullets or scoreboard stat-list!\n"
             f"4. emotion_score (0-20): Caption follows Section 5 strictly (2 short human lines, zero SEO filler, 'Yeh us [dost/papa/maa/behen] ko bhejo jo... ❤️', 'Kal {next_hero} ki asli kahani — follow kar lo 👇', exactly 5 hashtags actual={tag_count}) + personal `first_comment`?\n"
-            "5. callback_score (0-20): Ends with ONE memorable human life-truth line (no like/share/follow in audio) + 10 concrete <=32-char documentary `top_strips` ending with a relational share nudge?\n"
+            "5. callback_score (0-20): Ends with ONE specific opening-callback payoff line that directly echoes the childhood object/wound from line 1 (penalize <=10 if generic motivational quote that could fit any video!) + 10 concrete <=32-char documentary `top_strips` ending with a relational share nudge?\n"
             "Compute total_score = exact sum of the 5 scores.\n"
-            "Also write `suggested_hook` (19-20/20 crisp 4-8 word raw true sacrifice opening) and `suggested_closing` "
-            "(19-20/20 memorable 1-sentence human life truth) so the writer hits >=92/100 next round!\n\n"
+            "Also write `suggested_hook` (19-20/20 concrete true childhood wound or sacrifice opening in natural spoken Hindi) and `suggested_closing` "
+            "(19-20/20 specific callback payoff line echoing line 1) so the writer hits >=92/100 next round!\n\n"
             f"SCRIPT ({wc} words):\n{draft['script']}\n\nVOICEOVER:\n{draft['voiceover']}\n\n"
             f"TOP STRIPS:\n{json.dumps(draft['top_strips'], ensure_ascii=False)}\n\n"
             f"CAPTION:\n{draft['caption']}\n\nFIRST COMMENT:\n{draft.get('first_comment', '')}"
         )
         crit = _gemini_json(api_key, critic_prompt, critic_schema)
+        if not hook_ok and int(crit.get("hook_score", 20)) > 8:
+            crit["hook_score"] = 8
+            crit["feedback"] = f"[HOOK GATE FAILED: {hook_reason}] " + str(crit.get("feedback") or "")
         if leaked and int(crit.get("reveal_score", 20)) > 10:
             crit["reveal_score"] = 10
         score = (
@@ -536,7 +575,7 @@ def cmd_write_script(args) -> int:
         if score > best_score:
             best_score = score
             best_draft = {**draft, "critic": crit, "round": rnd}
-        if score >= min_score and not leaked and (w_min - 6) <= wc <= (w_max + 8):
+        if score >= min_score and not leaked and hook_ok and (w_min - 6) <= wc <= (w_max + 8):
             break
 
     out_dir = Path(args.out).resolve()
