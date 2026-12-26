@@ -24,11 +24,12 @@ Verify every date, number, place and family detail with a web search. These are 
 One compact reply with these six sections and no extra explanation.
 
 ### 1. SCRIPT (Roman Hinglish)
-- 75–88 words, about 24–27 seconds. Count the words before sending.
-- Staccato sentences of 4–8 words.
-- Open with a raw family or personal sacrifice hook, no cliché.
+- 75–88 words, about 24–28 seconds. Count the words before sending.
+- Natural spoken Hindi storytelling sentences (6–12 words each). NEVER chop into robotic 2–3 word telegram fragments ("Ek over. Paanch gend. Durban.") and NEVER recite dry Wikipedia scoreboard stats everyone already knows.
+- Open with a concrete childhood wound or tangible personal/family sacrifice object (e.g., a skating gold medal thrown out a car window, a mother selling her gold chain for a kit bag, hitting a bottom baseboard so a sleeping mother wouldn't wake up) — zero melodrama cliché.
+- Build through one visceral, unseen human moment of struggle or refusal to quit (zero match-stat filler).
 - Hide name, nickname and jersey number until about 80%, then "Naam — [Full Name]!"
-- End with one memorable human life-truth line. No like/share/follow.
+- End with one specific opening-callback payoff line that directly echoes the object or wound from line 1 (e.g., "Jiska bachpan ka medal chhin gaya, woh desh ko sabse badi trophy de gaya"). Never use generic motivational quotes or like/share/follow.
 
 ### 2. VOICEOVER
 The exact same lines in clean Devanagari. No acting tags or English instructions.
@@ -37,7 +38,7 @@ The exact same lines in clean Devanagari. No acting tags or English instructions
 - One per scene (10 scenes), UPPERCASE, max 32 characters.
 - Concrete documentary stamps, e.g. "BACHPAN — 1990S".
 - No name before the reveal.
-- Final strip is a relational share nudge, e.g. "HAAR MAANNE WALE — DOST KO BHEJO".
+- Final strip is a relational share nudge, e.g. "HAAR NA MAANNE WALE KO BHEJO".
 
 ### 4. IMAGE PROMPTS
 Scenes 1–4 as one clean 2x2 grid, scenes 5–8 as a second grid, scenes 9–10 as solo hero reveal prompts. Keep the character consistent across all of them. Put this full style block in every prompt:
