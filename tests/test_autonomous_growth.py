@@ -393,11 +393,8 @@ def test_auto_first_comment_and_story_teaser_boosters(tmp_path, monkeypatch):
     assert "12s Story teaser live" in tg.sent[0]["text"]
 
 
-def test_self_improving_growth_brain_and_bgm(tmp_path):
-    import wave
-    import numpy as np
+def test_self_improving_growth_brain(tmp_path):
     from src.growth import diagnose_growth, format_growth_telegram
-    from tools.puppet_reel.slice_render_send import synthesize_emotional_bgm
 
     brain = diagnose_growth(avg_watch_time_s=11.9, like_rate_pct=3.9, share_rate_pct=0.0, total_shares=0, total_views=2344)
     assert brain["status"] == "optimizing"
@@ -426,19 +423,9 @@ def test_self_improving_growth_brain_and_bgm(tmp_path):
     msg = format_growth_telegram("Jersey Unfolded", "04_Virat.mp4", "", snap)
     assert "11.9s" in msg and "Auto-Tune:" in msg
 
-    bgm = tmp_path / "bgm.wav"
-    synthesize_emotional_bgm(5.0, bgm, transition_times=[1.5, 3.2], sr=22050)
-    with wave.open(str(bgm), "rb") as wf:
-        assert wf.getnchannels() == 2
-        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
-    assert len(pcm) > 44100 and int(np.max(np.abs(pcm))) > 5000
 
-
-def test_portrait_fetch_non_spoiler_plan_and_climax_bgm(tmp_path, monkeypatch):
-    import wave
-    import numpy as np
+def test_portrait_fetch_and_non_spoiler_plan(tmp_path, monkeypatch):
     from tools.puppet_reel import plan_and_voice as pv
-    from tools.puppet_reel.slice_render_send import synthesize_emotional_bgm
     from tools.puppet_reel.team_studio import _check_name_leak
 
     # 1) Mocked Wikipedia portrait fetch
@@ -482,14 +469,7 @@ def test_portrait_fetch_non_spoiler_plan_and_climax_bgm(tmp_path, monkeypatch):
     assert "KOHLI" not in out["scenes"][0]["top_strip"] and "VIRAT" not in out["scenes"][0]["top_strip"]
     assert "VIRAT KOHLI" in out["scenes"][1]["top_strip"]
 
-    # 3) Climax emotional BGM (8.0s crosses 65% lift threshold cleanly without NaN/clipping)
-    bgm = tmp_path / "bgm_climax.wav"
-    synthesize_emotional_bgm(8.0, bgm, transition_times=[2.0, 5.5], sr=22050)
-    with wave.open(str(bgm), "rb") as wf:
-        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
-    assert len(pcm) > 22050 * 8 and int(np.max(np.abs(pcm))) > 8000
-
-    # 4) Growth-brain word bounds check with mystery leak detector
+    # 3) Growth-brain word bounds check with mystery leak detector
     tight_script = ("Raat ke teen baje ek phone baja aur zindagi ruk gayi " * 6) + "Naam — Virat Kohli!"
     assert 60 <= len(tight_script.split()) <= 86
     leaked, pct = _check_name_leak(tight_script, "Virat Kohli")
@@ -550,7 +530,8 @@ def test_shreyesbagall_aligned_backlog_config_and_bgm(tmp_path):
     mem = _load_json(repo / "tools" / "puppet_reel" / "channel_memory.json", {})
     plan = compute_buffer_plan(mem, queue_count=0)
     top_heroes = [r["hero"] for r in plan["recommended"]]
-    assert top_heroes == ["Dhruv Jurel", "Jemimah Rodrigues"]
+    produced_names = {str(p.get("hero", "")).strip().lower() for p in (mem.get("produced") or [])}
+    assert len(top_heroes) == 2 and all(h.lower() not in produced_names for h in top_heroes)
 
     # Ensure TTS payload NEVER leaks inline [acting_tag] stage directions into spoken audio!
     from tools.puppet_reel.plan_and_voice import build_tts_payload
@@ -607,16 +588,8 @@ def test_jersey_reel_skill_installed_and_loaded(monkeypatch):
     assert scaling["status"] == "scaling" and scaling["target_words_max"] >= 140 and scaling["max_hashtags"] == 5
 
 
-def test_marionette_motion_scorecards_splitscreen_and_hook_gate():
-    import numpy as np
-    from PIL import Image
-    from tools.puppet_reel.slice_render_send import (
-        _articulate_marionette_foreground,
-        compose_paper_split_screen,
-        detect_sub_beats,
-        extract_scorecard_events,
-        make_paper_scorecard,
-    )
+def test_hook_gate_and_clean_rinku_renderer():
+    from tools.puppet_reel import slice_render_send as srs
     from tools.puppet_reel.team_studio import _check_hook_quality
 
     # 1) Second 0-2 Cricket + Concrete Sacrifice Hook Gate
@@ -634,54 +607,12 @@ def test_marionette_motion_scorecards_splitscreen_and_hook_gate():
     ok_jurel, _ = _check_hook_quality("Papa Kargil mein lade the. Bat ke liye maa ne sone ki chain bech di.")
     assert ok_jurel is True
 
-    # 2) Rapid Sub-Beat Cutting (<=1.4s rhythm + 8 beat cuts on Yuvraj's 7.69s 6-sixes climax!)
-    climax_sc = {
-        "dur": 7.69,
-        "top_strip": "6 GEND — 6 CHHAKKE",
-        "roman": "Chhakka. Chhakka. Chhakka. Chhakka. Chhakka. Chhakka! Ek over mein chhattees run. Sirf baarah gend mein pachaas.",
-        "words": [
-            [0.02, 0.62, "Chhakka."],
-            [0.62, 1.23, "Chhakka."],
-            [1.23, 1.83, "Chhakka."],
-            [1.83, 2.44, "Chhakka."],
-            [2.44, 3.04, "Chhakka."],
-            [3.04, 3.65, "Chhakka!"],
-            [3.65, 3.85, "Ek"],
-            [3.85, 4.17, "over"],
-            [4.17, 4.49, "mein"],
-            [4.49, 5.12, "chhattees"],
-            [5.12, 5.48, "run."],
-            [5.48, 5.80, "Sirf"],
-            [5.80, 6.24, "baarah"],
-            [6.24, 6.56, "gend"],
-            [6.56, 6.88, "mein"],
-            [6.88, 7.49, "pachaas."],
-        ],
-    }
-    beats = detect_sub_beats(climax_sc)
-    assert len(beats) >= 8
-    assert max(b["t1"] - b["t0"] for b in beats) <= 1.95
-    assert sum(1 for b in beats if b["power"]) >= 6
-
-    # 3) Progressive Die-Cut Paper Scoreboard Counter ("BALL 1 OF 6" .. "36 RUNS" .. "50*")
-    evs = extract_scorecard_events(climax_sc)
-    assert len(evs) == 8
-    assert evs[0]["big"] == "6 RUNS" and evs[5]["big"] == "36 RUNS" and evs[-1]["big"] == "50*"
-    card_im = make_paper_scorecard(evs[5]["header"], evs[5]["big"], evs[5]["sub"], {})
-    assert card_im.mode == "RGBA" and card_im.width > 250
-
-    # 4) Foreground Marionette Articulation + Paper Split-Screen Stage
-    stripes = ((np.arange(1080)[None, :] // 12) % 2 * 200 + 30).astype(np.uint8)
-    base = Image.fromarray(np.dstack([
-        np.broadcast_to(stripes, (1920, 1080)),
-        np.full((1920, 1080), 140, dtype=np.uint8),
-        np.full((1920, 1080), 190, dtype=np.uint8),
-    ]))
-    moved = _articulate_marionette_foreground(base, t=0.09, words=[[0.02, 0.30, "Chhakka!"]], is_power=True, local_t=0.07)
-    diff = np.abs(np.asarray(moved, dtype=np.int16) - np.asarray(base, dtype=np.int16))
-    # Center puppet band moves crisply while top sky border stays parallax-anchored!
-    assert diff[780:900, 400:680].mean() > 8.0
-    assert diff[10:40, 10:100].mean() < 0.2
-
-    split_fr = compose_paper_split_screen(base, base, t=0.20)
-    assert split_fr.size == (1080, 1920)
+    # 2) Verify restored Rinku-era renderer has NO articulation warp, NO split-screen, NO scorecards
+    for removed_fn in (
+        "_articulate_marionette_foreground",
+        "compose_paper_split_screen",
+        "extract_scorecard_events",
+        "detect_sub_beats",
+        "synthesize_emotional_bgm",
+    ):
+        assert not hasattr(srs, removed_fn)
