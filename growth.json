@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-25T15:32:46+00:00",
+  "updated_at": "2026-12-26T07:33:12+00:00",
   "pages": {
     "page2": {
-      "updated_at": "2026-12-25T15:32:46+00:00",
+      "updated_at": "2026-12-26T07:33:12+00:00",
       "page_name": "Jersey Unfolded",
       "username": "jersey_unfolded",
       "followers_count": 5,
       "follows_count": 10,
-      "media_count": 3,
+      "media_count": 4,
       "followers_delta": 0,
       "followers_delta_today": 0,
-      "posts_today": 2,
+      "posts_today": 1,
       "daily_quota": 2,
-      "queue_remaining": 3,
-      "runway_days": 1.5,
+      "queue_remaining": 2,
+      "runway_days": 1.0,
       "milestone": {
         "target": 100,
         "target_label": "100",
@@ -21,34 +21,35 @@
         "bar": "░░░░░░░░░░",
         "stage": "🌱 Warm-Up"
       },
-      "recent_reels_count": 3,
-      "views": 2362,
-      "reach": 2042,
-      "likes": 80,
-      "comments": 2,
+      "recent_reels_count": 4,
+      "views": 2515,
+      "reach": 2181,
+      "likes": 86,
+      "comments": 3,
       "saves": 3,
       "shares": 0,
       "avg_replay_x": 1.15,
-      "avg_watch_time_s": 11.84,
-      "like_rate_pct": 3.92,
+      "avg_watch_time_s": 11.37,
+      "like_rate_pct": 3.94,
       "share_rate_pct": 0.0,
       "growth_brain": {
         "status": "optimizing",
         "art_validated": true,
-        "bottleneck": "Avg watch 11.8s + 0 shares",
-        "next_action": "Tighten to 24-28s + Anti-cliché mystery hook + Emotional BGM + 1-word debate CTA",
+        "bottleneck": "Avg watch 11.4s + 0 shares",
+        "next_action": "Tight 24-28s staccato story + relational DM-share + next-hero follow hook + 4-5 laser tags",
         "target_words_min": 70,
         "target_words_max": 86,
         "target_duration_s": "23-28s",
+        "max_hashtags": 5,
         "anti_cliche_mystery": true,
         "bgm_enabled": true,
-        "comment_cta_mode": "1-word YES/NO debate"
+        "comment_cta_mode": "personal life question + relational DM share + next-hero follow hook (4-5 hashtags)"
       },
       "best_reel": {
         "id": "18007704920805667",
         "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-        "views": 1204,
-        "reach": 1038,
+        "views": 1208,
+        "reach": 1044,
         "replay_x": 1.16,
         "shares": 0,
         "saves": 1,
@@ -63,10 +64,10 @@
         {
           "id": "18007704920805667",
           "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-          "views": 1204,
-          "reach": 1038,
+          "views": 1208,
+          "reach": 1044,
           "replay_x": 1.16,
-          "avg_watch_time_s": 13.79,
+          "avg_watch_time_s": 13.74,
           "saves": 1,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/"
@@ -74,10 +75,10 @@
         {
           "id": "18080278979782637",
           "hook": "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏",
-          "views": 1158,
-          "reach": 1004,
+          "views": 1171,
+          "reach": 1019,
           "replay_x": 1.15,
-          "avg_watch_time_s": 9.89,
+          "avg_watch_time_s": 9.86,
           "saves": 2,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhXPveBArxf/"
@@ -85,13 +86,24 @@
         {
           "id": "18126844249988201",
           "hook": "Raat ko pani puri ka thela, subah maali ka tent — aur phir Test mein dohra shatak! 🏏🔥",
+          "views": 136,
+          "reach": 118,
+          "replay_x": 1.15,
+          "avg_watch_time_s": 10.52,
+          "saves": 0,
+          "shares": 0,
+          "permalink": "https://www.instagram.com/reel/DhYGrNUhepm/"
+        },
+        {
+          "id": "18133611425488577",
+          "hook": "Raat teen baje phone baja — sab khatam ho gaya. 💔",
           "views": 0,
           "reach": 0,
           "replay_x": 0.0,
           "avg_watch_time_s": 0.0,
           "saves": 0,
           "shares": 0,
-          "permalink": "https://www.instagram.com/reel/DhYGrNUhepm/"
+          "permalink": "https://www.instagram.com/reel/DhZ0kN-MkuW/"
         }
       ],
       "history": [
@@ -168,6 +180,19 @@
           "saves": 3,
           "shares": 0,
           "queue_remaining": 3
+        },
+        {
+          "ts": "2026-12-26T07:33:12+00:00",
+          "day": "2026-12-26",
+          "followers": 5,
+          "media_count": 4,
+          "views": 2515,
+          "reach": 2181,
+          "avg_replay_x": 1.15,
+          "avg_watch_time_s": 11.37,
+          "saves": 3,
+          "shares": 0,
+          "queue_remaining": 2
         }
       ]
     }

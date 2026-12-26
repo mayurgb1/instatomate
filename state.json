@@ -32,6 +32,11 @@
         "empty_alerted": false,
         "posts": 2,
         "prompts": 0
+      },
+      "2026-12-26": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 0
       }
     }
   },
@@ -612,6 +617,22 @@
       "txt_id": null,
       "updated_at": "2026-12-19T18:37:00+00:00"
     },
+    "1fjYKKigZTTFTNNpn3I3clEkfu83JWk05": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17932403238220975",
+      "media_id": "18133611425488577",
+      "message_id": null,
+      "name": "Jersey_Unfolded_04_Virat_Kohli.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhZ0kN-MkuW/",
+      "queued_at": "2026-12-26T07:30:40+00:00",
+      "queued_day": "2026-12-26",
+      "status": "posted",
+      "txt_id": "1wttwxIlUvaSz-mhY6H0BFf-6q8-e9oC1",
+      "updated_at": "2026-12-26T07:33:07+00:00"
+    },
     "1gU5Kd9AFhjEc36OI7BB9lr1fqtjl75BD": {
       "attempts": 1,
       "caption": "6 people went in, 7 came out. Who is the intruder? 😳\n\nExperience a deadly moral dilemma in this survival choice animation where one family member isn't real.\n\nComment A or B below—the most votes will decide how this dark story ends!\n\n#stickmananimation #deadlychoice #whatwouldyoudo #survivalpov #creepyfacts #interactivestory #scarystories #darkanimation #plottwist #moralchoice #animation #reelsviral #explorepage #trendingreels #storytime",
@@ -789,7 +810,8 @@
       "2026-12-24 20:25",
       "2026-12-24 21:00",
       "2026-12-25 13:00",
-      "2026-12-25 21:00"
+      "2026-12-25 21:00",
+      "2026-12-26 13:00"
     ]
   },
   "telegram_offset": 131109100
