@@ -40,7 +40,7 @@
       },
       "2026-12-27": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 0
       }
     }
@@ -721,6 +721,22 @@
       "txt_id": null,
       "updated_at": "2026-12-21T13:43:00+00:00"
     },
+    "1b9GjFnz6Yg13O1z0B9duOAM2OE7jW5eO": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17932769016220975",
+      "media_id": "18140036234504665",
+      "message_id": null,
+      "name": "Jersey_Unfolded_09_Shafali_Verma.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhdQTIShx8I/",
+      "queued_at": "2026-12-27T15:30:43+00:00",
+      "queued_day": "2026-12-27",
+      "status": "posted",
+      "txt_id": "1rwnOGkQnDB1bFTfqG6Ajpukhz4SfN5Yk",
+      "updated_at": "2026-12-27T15:32:29+00:00"
+    },
     "1c31avWFwOLD8f5z7kV2ccH--fx3HLKxt": {
       "attempts": 1,
       "caption": "Part 3 | You covered the camera just in time, but now it’s looking right through the window. 😱\nInteractive scary story exploring what happens when the monster finds your secret camera feed.\nTeam blanket or team pull her away? Drop your choice in the comments!\n\n#stickmananimation #horrorrules #whatwouldyoudo #povhorror #scarystorytime #survivalstories #animatedstories #animation #story\ntime #viralanimation #animationart #explorepage",
@@ -1010,7 +1026,8 @@
       "2026-12-25 21:00",
       "2026-12-26 13:00",
       "2026-12-26 21:00",
-      "2026-12-27 13:00"
+      "2026-12-27 13:00",
+      "2026-12-27 21:00"
     ]
   },
   "telegram_offset": 131109108
