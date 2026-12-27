@@ -1,11 +1,6 @@
 {
   "daily": {
     "page1": {
-      "2026-12-24": {
-        "empty_alerted": true,
-        "posts": 4,
-        "prompts": 8
-      },
       "2026-12-25": {
         "empty_alerted": true,
         "posts": 4,
@@ -20,14 +15,14 @@
         "empty_alerted": false,
         "posts": 5,
         "prompts": 5
+      },
+      "2026-12-28": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 1
       }
     },
     "page2": {
-      "2026-12-24": {
-        "empty_alerted": true,
-        "posts": 1,
-        "prompts": 0
-      },
       "2026-12-25": {
         "empty_alerted": false,
         "posts": 2,
@@ -945,6 +940,28 @@
       "txt_id": null,
       "updated_at": "2026-12-27T12:32:02+00:00"
     },
+    "1yy0vU949IjhpyxV7x2IAvN3t7K3y8Bwv": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-27T21:02:18+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "He was eating dinner with his family until he realized he was the one missing. 💀\nA chilling 3D horror story about a family dinner and a supernatural plot twist you won't see coming.\nComment “TWIST” if you realized he was the ghost before the reveal!\n\n#horroranimation #hindihorror #bhootkikahani #darkstories #3danimation #supernatural #plottwist #creepy #urbanlegends #mystery #reels #viralreels #explorepage #trendingreels #reelsindia",
+      "container_id": "18124806467098148",
+      "last_autopost_alert_at": "2026-12-27T21:14:57+00:00",
+      "last_heartbeat": "2026-12-27T21:01:20+00:00",
+      "last_reminder_at": "2026-12-27T20:56:18+00:00",
+      "listen_since": "2026-12-27T20:31:08+00:00",
+      "media_id": "18144757330631635",
+      "message_id": 253,
+      "name": "2026-12-26_1225.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/Dhd2HHsB28N/",
+      "queued_at": "2026-12-27T20:31:08+00:00",
+      "queued_day": "2026-12-28",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-27T21:17:28+00:00"
+    },
     "cloud_ep06_a19fae68": {
       "attempts": 1,
       "autonomous": true,
@@ -997,11 +1014,6 @@
   ],
   "slots_done": {
     "page1": [
-      "2026-12-24 02:00",
-      "2026-12-24 12:00",
-      "2026-12-24 17:45",
-      "2026-12-24 19:00",
-      "2026-12-24 20:15",
       "2026-12-25 02:00",
       "2026-12-25 12:00",
       "2026-12-25 17:45",
@@ -1016,12 +1028,10 @@
       "2026-12-27 12:00",
       "2026-12-27 17:45",
       "2026-12-27 19:00",
-      "2026-12-27 20:15"
+      "2026-12-27 20:15",
+      "2026-12-28 02:00"
     ],
     "page2": [
-      "2026-12-24 20:23",
-      "2026-12-24 20:25",
-      "2026-12-24 21:00",
       "2026-12-25 13:00",
       "2026-12-25 21:00",
       "2026-12-26 13:00",
