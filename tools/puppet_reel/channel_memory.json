@@ -117,7 +117,7 @@
       "hero": "Ishan Kishan",
       "hook_seed": "Central contract chhin gaya, team se bahar kar diya gaya, sabne kaha career khatam — chupchaap domestic mein paseena bahaya aur zabardast wapsi se sabka munh band kar diya!",
       "live_viral_score": 84,
-      "why_now": "8 live articles (4 emotional) · 15,046 7-day Wiki searches · 2.3x search spike · low Instagram saturation",
+      "why_now": "10 live articles (4 emotional) · 15,046 7-day Wiki searches · 2.3x search spike · low Instagram saturation",
       "live_headline": "IND vs SL T20I series: Aim is to keep building on what we’ve done well this year, says Ishan Kishan"
     },
     {
@@ -146,14 +146,6 @@
     },
     {
       "priority": 6,
-      "hero": "Tilak Varma",
-      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha taaki papa udaas na hon — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!",
-      "live_viral_score": 70,
-      "why_now": "2 live articles (0 emotional) · 6,303 7d Wiki · 2.6x search spike · low Instagram saturation",
-      "live_headline": "Will India wrap up the T20I series against Sri Lanka in the second game on Thursday?"
-    },
-    {
-      "priority": 7,
       "hero": "Varun Chakravarthy",
       "hook_seed": "25 saal ki umar mein architecture ki naukri chhod kar dobara cricket pakda, 2021 World Cup ke baad dhamkiyan mili aur team se bahar hua — 3 saal baad India ka sabse bada mystery weapon ban kar lauta!",
       "live_viral_score": 70,
@@ -161,7 +153,7 @@
       "live_headline": "I try to improve step by step every day: Varun Chakaravarthy"
     },
     {
-      "priority": 8,
+      "priority": 7,
       "hero": "Jemimah Rodrigues",
       "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!",
       "live_viral_score": 70,
@@ -169,25 +161,33 @@
       "live_headline": "India ask South Africa to field, hand Prema Rawat her ODI debut"
     },
     {
-      "priority": 9,
+      "priority": 8,
       "hero": "Renuka Thakur",
       "hook_seed": "3 saal ki umar mein papa guzar gaye, maa ne Himachal ke chhote gaon mein akeli beti ko paala — kapde ki ball se swing seekhi aur aaj duniya ki sabse khatarnak new-ball bowler ban gayi!",
       "live_viral_score": 68,
       "why_now": "1,257 7d Wiki · 5.8x search spike · high-share niche (women_in_blue) · low Instagram saturation"
     },
     {
-      "priority": 10,
+      "priority": 9,
       "hero": "Amanjot Kaur",
       "hook_seed": "Gali ke ladkon ne kaha bat nahi toh khel nahi — carpenter papa ne poori raat jaag kar lakdi chheeli, aur subah beti ke haath mein uska apna bat tha! Aaj wahi beti World Champion hai!",
       "live_viral_score": 67,
       "why_now": "797 7d Wiki · 3.9x search spike · high-share niche (women_in_blue) · low Instagram saturation"
     },
     {
+      "priority": 10,
+      "hero": "Tilak Varma",
+      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha taaki papa udaas na hon — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!",
+      "live_viral_score": 66,
+      "why_now": "1 live articles (0 emotional) · 6,303 7d Wiki · 2.6x search spike · low Instagram saturation",
+      "live_headline": "Will India wrap up the T20I series against Sri Lanka in the second game on Thursday?"
+    },
+    {
       "priority": 11,
       "hero": "Shreyas Iyer",
       "hook_seed": "Central contract chhin gaya, short ball ke taane maare gaye — chupchaap Ranji aur IPL jeet kar dikhaya aur Champions Trophy mein India ka sabse bada match-winner bana!",
       "live_viral_score": 65,
-      "why_now": "6 live articles (2 emotional) · 10,708 7-day Wiki searches · 1.9x search spike",
+      "why_now": "5 live articles (2 emotional) · 10,708 7-day Wiki searches · 1.9x search spike",
       "live_headline": "Shreyas Iyer just an innings or two away from hitting form, says Tilak Verma ahead of third T20I against Sri Lanka"
     },
     {
@@ -195,7 +195,7 @@
       "hero": "Vaibhav Sooryavanshi",
       "hook_seed": "Bihar ke chhote se gaon mein papa ne apni zameen bech di taaki beta cricket khel sake — sirf 13 saal mein IPL ka sabse chhota crorepati aur India ke liye itihaas racha!",
       "live_viral_score": 63,
-      "why_now": "15 live articles (8 emotional) · 30 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "why_now": "14 live articles (8 emotional) · 30 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
       "live_headline": "India vs. Sri Lanka first T20I: Axar, top-order fire Men in Blue to a 1-0 lead"
     },
     {
@@ -299,5 +299,5 @@
       "why_now": "6,695 7d Wiki"
     }
   ],
-  "intel_synced_at": "2026-12-27T07:20:59+00:00"
+  "intel_synced_at": "2026-12-27T09:39:37+00:00"
 }

@@ -1,6 +1,6 @@
 {
-  "scraped_at": "2026-12-27T07:20:59+00:00",
-  "sources_ok": 12,
+  "scraped_at": "2026-12-27T09:39:36+00:00",
+  "sources_ok": 14,
   "sources_total": 15,
   "source_status": {
     "indian_express": "HTTP 403 (0)",
@@ -11,15 +11,15 @@
     "gnews_emotional": "ok (45)",
     "gnews_women_india": "ok (45)",
     "gnews_reddit_cricket": "ok (45)",
-    "yt_cricbuzz": "HTTP 503 (0)",
-    "yt_espncricinfo": "HTTP 503 (0)",
+    "yt_cricbuzz": "ok (15)",
+    "yt_espncricinfo": "ok (15)",
     "gnews_ig_algo": "ok (39)",
     "gnews_shorts_algo": "ok (43)",
     "gtrends_in": "ok (10)",
     "yt_suggest": "ok (9)",
     "reddit_live": "serper_reddit_ok (9)"
   },
-  "total_cricket_items": 273,
+  "total_cricket_items": 303,
   "total_algo_items": 80,
   "cricket_articles": [
     {
@@ -584,6 +584,26 @@
     },
     {
       "source": "toi_cricket",
+      "title": "A journey of grit, growth and glory: Matthew Breetzke's SA20 story",
+      "summary": "Breetzke eventually joined Sunrisers Eastern Cape for R6.1 million at the Season 4 auction. The move was particularly special as it brought him back to his Eastern Cape roots and reunited him with familiar teammates, inc",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/sa20/a-journey-of-grit-growth-and-glory-matthew-breetzkes-sa20-story/articleshow/137078345.cms",
+      "published": "2026-12-27T14:27:59+05:30",
+      "emotional_hits": [
+        "journey"
+      ]
+    },
+    {
+      "source": "toi_cricket",
+      "title": "Sri Lanka dealt double injury blow ahead of final T20I against India",
+      "summary": "Sri Lanka will be without Dushmantha Chameera and Binura Fernando for Sunday's T20I against India in Pune. Chameera is managing left ankle pain, while Fernando is recovering from chronic lower back pain; both are undergo",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-sri-lanka/sri-lanka-dealt-double-injury-blow-ahead-of-final-t20i-against-india/articleshow/137078517.cms",
+      "published": "2026-12-27T14:24:51+05:30",
+      "emotional_hits": [
+        "injury"
+      ]
+    },
+    {
+      "source": "toi_cricket",
       "title": "Steve Smith creates WTC history, only second after Root to achieve historic feat",
       "summary": "Steve Smith became the second batter after Joe Root to pass 5,000 World Test Championship runs, reaching the milestone against New Zealand at the MCG. Australia resumed at 81 for three, but Smith and Cameron Green fell i",
       "url": "https://timesofindia.indiatimes.com/sports/cricket/news/steve-smith-creates-wtc-history-becomes-only-the-second-batter-after-joe-root-to-achieve-historic-feat/articleshow/137074678.cms",
@@ -603,6 +623,22 @@
     },
     {
       "source": "toi_cricket",
+      "title": "SA vs ENG 2nd Test Day 2: England face uphill task on after losing three wickets",
+      "summary": "",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/south-africa-vs-england-live-score-sa-vs-eng-2nd-test-2026-match-today-scorecard-joe-root-temba-bavuma-weather-forecast-live-streaming/liveblog/137057114.cms",
+      "published": "2026-12-26T13:24:34+05:30",
+      "emotional_hits": []
+    },
+    {
+      "source": "toi_cricket",
+      "title": "Boxing Day Test: NZ reach 109/3 after Australia’s 228; visitors eye 2-0 lead",
+      "summary": "Australia were bowled out for 228 on Day 2, with Cummins top-scoring at 58 and Head adding 48. New Zealand closed on 109/3 after a 56-run opening stand between Latham and Conway. Hazlewood dismissed Latham for 29, while ",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/news/australia-fight-back-late-but-new-zealand-hold-firm-as-boxing-day-test-hangs-in-balance/articleshow/137077449.cms",
+      "published": "2026-12-27T13:07:07+05:30",
+      "emotional_hits": []
+    },
+    {
+      "source": "toi_cricket",
       "title": "Shafali Verma becomes first woman ever to reach 1,000-run T20I milestone",
       "summary": "Shafali Verma became the first batter in women's cricket to score 1,000 T20I runs in a calendar year after her unbeaten 61 helped India beat South Africa by five wickets in the opening T20I. Despite the historic mileston",
       "url": "https://timesofindia.indiatimes.com/sports/cricket/news/shafali-verma-scripts-history-becomes-first-woman-ever-to-reach-1000-run-t20-milestone/articleshow/137074832.cms",
@@ -613,10 +649,10 @@
     },
     {
       "source": "toi_cricket",
-      "title": "Australia vs New Zealand 3rd Test, Day 2 Live Score",
-      "summary": "",
-      "url": "https://timesofindia.indiatimes.com/sports/cricket/australia-vs-new-zealand-aus-vs-nz-live-score-3rd-test-updates-commentary-steve-smith-pat-cummins-tom-latham/liveblog/137051224.cms",
-      "published": "2026-12-26T06:11:11+05:30",
+      "title": "‘Might not even be on that plane’: Ponting drops bombshell on Lyon's BGT hopes",
+      "summary": "Ricky Ponting doubts Nathan Lyon will make Australia's squad for the India tour, citing his omission from Melbourne selection. Australia's spin injuries led to Mitchell Swepson, Matthew Kuhnemann and Todd Murphy being ca",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/news/might-not-even-be-on-that-plane-ricky-ponting-drops-bombshell-on-nathan-lyons-india-tour-hopes/articleshow/137078333.cms",
+      "published": "2026-12-27T14:10:44+05:30",
       "emotional_hits": []
     },
     {
@@ -634,6 +670,16 @@
       "url": "https://timesofindia.indiatimes.com/sports/cricket/news/no-indo-pak-cricket-no-money-wasim-akrams-blunt-take-on-biggest-rivalry-in-world-cricket/articleshow/137075737.cms",
       "published": "2026-12-27T11:08:27+05:30",
       "emotional_hits": []
+    },
+    {
+      "source": "toi_cricket",
+      "title": "‘Shut me down for India’: Mitchell Starc drops major hint on return from injury",
+      "summary": "Mitchell Starc remains uncertain for Sydney as he recovers from a hamstring injury that kept him out of Melbourne’s Test. He says the injury is healing, and bowling during the week should help determine his availability.",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/news/shut-me-down-for-india-mitchell-starc-drops-major-hint-on-return-from-injury/articleshow/137077523.cms",
+      "published": "2026-12-27T13:13:03+05:30",
+      "emotional_hits": [
+        "injury"
+      ]
     },
     {
       "source": "toi_cricket",
@@ -717,50 +763,6 @@
       "emotional_hits": []
     },
     {
-      "source": "toi_cricket",
-      "title": "‘Not a big concern’: Tilak backs Shreyas to bounce back, says India’s wins matter more",
-      "summary": "Tilak Varma backed Shreyas Iyer to bounce back after the batter scored two and zero against Sri Lanka. With India already leading the series 2-0, the team was aiming for a clean sweep on Sunday. Varma said Iyer needed a ",
-      "url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-sri-lanka/not-a-big-concern-tilak-varma-backs-shreyas-iyer-to-bounce-back-says-indias-wins-matter-more/articleshow/137061878.cms",
-      "published": "2026-12-26T17:52:45+05:30",
-      "emotional_hits": []
-    },
-    {
-      "source": "toi_cricket",
-      "title": "'Unfair to demand': PSL team owner says Pakistan players cannot expect overseas-level pay",
-      "summary": "Multan Sultans chief Gohar Shah says overseas players earn more as IPL competition lifts demand and contract values. He attributes pay gaps to market supply and national-team rankings, not Pakistani players’ ability, not",
-      "url": "https://timesofindia.indiatimes.com/sports/cricket/news/unfair-to-demand-the-same-valuations-psl-franchise-owner-says-pakistan-players-cannot-expect-overseas-level-pay/articleshow/137061192.cms",
-      "published": "2026-12-26T17:22:52+05:30",
-      "emotional_hits": [
-        "contract"
-      ]
-    },
-    {
-      "source": "toi_cricket",
-      "title": "'Step up and give the kids a chance': Gillespie wants Smith to shoulder No.3 in Tests",
-      "summary": "Jason Gillespie has urged Steve Smith to return to No. 3, pointing to his experience and strong record in the position. Australia needs stability there after leaving Marnus Labuschagne out, while replacement Jack Clayton",
-      "url": "https://timesofindia.indiatimes.com/sports/cricket/news/step-up-and-give-the-kids-a-chance-jason-gillespie-wants-steve-smith-to-shoulder-no-3-spot-in-tests/articleshow/137062478.cms",
-      "published": "2026-12-26T18:34:39+05:30",
-      "emotional_hits": [
-        "record"
-      ]
-    },
-    {
-      "source": "toi_cricket",
-      "title": "'Jaiswal will jump at the opportunity': Srikkanth slams selectors over ODIs snub",
-      "summary": "Former India captain Kris Srikkanth criticised selectors for excluding Yashasvi Jaiswal from Zimbabwe’s ODI squad after three consecutive Vijay Hazare Trophy centuries. He said the opener deserved a chance as India looks",
-      "url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-zimbabwe/jaiswal-will-jump-at-the-opportunity-srikkanth-lashes-out-at-selectors-over-openers-zimbabwe-odis-snub/articleshow/137061676.cms",
-      "published": "2026-12-26T17:51:29+05:30",
-      "emotional_hits": []
-    },
-    {
-      "source": "toi_cricket",
-      "title": "'Biggest test': Head expects challenging BGT; explains why he has a target on his back",
-      "summary": "Australia’s Head expects a demanding challenge in India across five Tests, where familiarity and preparation for spin may prove vital. He says previous tours taught him to adjust his game, including after moving to opene",
-      "url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-australia/the-biggest-test-travis-head-expects-challenging-bgt-series-says-he-has-a-target-on-his-back-since-2023-world-cup-final/articleshow/137060290.cms",
-      "published": "2026-12-26T16:34:50+05:30",
-      "emotional_hits": []
-    },
-    {
       "source": "espncricinfo_in",
       "title": "Vijay Hazare Trophy: Injured Sai Sudharsan to miss last two league games for Tamil Nadu",
       "summary": "C Andre Siddarth will lead Tamil Nadu in the absence of B Sai Sudharsan, who hurt his back during the last round of Vijay Hazare Trophy games",
@@ -773,7 +775,7 @@
       "title": "Sri Lanka seek to fix power game as India chase another milestone",
       "summary": "Hosts will be looking to complete a sweep and finish the year with a 29th win - unprecedented for a Full Member team",
       "url": "https://www.cricinfo.com/ci/content/story/1568382.html?ex_cid=OTC-RSS",
-      "published": "Sat, 26 Dec 2026 14:02:44 GMT",
+      "published": "Sun, 27 Dec 2026 07:36:42 GMT",
       "emotional_hits": []
     },
     {
@@ -1155,12 +1157,12 @@
     },
     {
       "source": "gnews_emotional",
-      "title": "India Women stage late comeback to restrict South Africa to 157/9 in T20I series opener - ANI News",
-      "summary": "India Women stage late comeback to restrict South Africa to 157/9 in T20I series opener ANI News",
-      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOTjJSRFVvRHgxVld1cFpWekpxOG1Jb01EcDVyeDZsWk9rM3NQWTVlUmRITmEzUGFUaG50YXQweFRtUG1kNk9pZ1djNjM0ekNjbmVmTGdlN3F2RFVHNGN3TldFR0tYNzNQZDFSempvZDYyUUtLZjZkV0tGODNJXzFvTU80azk4ZDFpbmVFeWl6ay1lbmk3bnNZU0pzeFZjWGd3VmFxNFhsaTVtNWhnUVVjU0pLWXBhT2dxcHNyZms1YnZLd254WFU1M3NKamFaWXFRRmNrVFRBUkljc1dO?oc=5",
-      "published": "Sat, 26 Dec 2026 17:53:00 GMT",
+      "title": "Mohammed Shami hints at political debut, says RLD will decide where he contests elections - ANI News",
+      "summary": "Mohammed Shami hints at political debut, says RLD will decide where he contests elections ANI News",
+      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQUUVrSkt5WG9vY3hBMmd3MmpjZGZ0VEc1UUlnQUZlX0w3cHhPR0I2SERlTUZLZ2RsdGRnYk1YRHpoMW1aYjNtWGJsT050SE5tSjBQMTdVUGNKSm9lalpQX0swc3BUT3Zla2VXUEtsRzhaVzBEMFF3MHlBVGZaRGk2UngtSmI3UDRXT1ZXeFVQcUM0dlc0dlgzaWZndkFFRFFDS25ZWk9zWm8wZzBNZ3JqX0RqLXlSdXN4NkNrM0QxMnZITUFWbmpwVDRNUWw2a1licUd0N1JJeGhwY0FmRm5B?oc=5",
+      "published": "Sun, 27 Dec 2026 08:14:00 GMT",
       "emotional_hits": [
-        "comeback"
+        "debut"
       ]
     },
     {
@@ -1169,6 +1171,24 @@
       "summary": "India vs Sri Lanka Playing 11, 3rd T20 Match: Gurnoor Brar in line to make T20I debut The Indian Express",
       "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNXzBHX0VXNVl2M3EyZnNmNXhwV0hjRGlsTmlMMXNJVmRpaDNTVklEZlUxQVQ1bVF3RnZjS2hlVmE0TG5fMUZCT0ZBT3Y5SU9hekhXVlpwcXJFZHl4NzRFeEg2WTRQb3VYbVA0UjZROE5SaUJXVGVaVE16S1gzc2tiNWlzQ2NucHNLYkN1Vl9nRm1rdVNkcXAyYjNNdGtWN1pKZmNOU0c1TGdsRHFNcnFUeG9KTnF6TU9maDNTbNIBwwFBVV95cUxPWWVsZlVMekhsQkx4d1lDeFBVTHBJYS1HOFZNUmV0eTMzbHhpM3Frend1YjI1cHN3eHZxWkJNZURpSVh1Nk9ubm1kelNNVDNoWFpLdENiaG1PT0MzXzc2MFkxeVRyQzBqTWhWYm9tUTNQNjE2YkhGNWtYcXJMTWQ0OXNwaXJibzlmeG9wRG9FaEVEN2o0cUJ6TVdhbmxUNTM0WlBodGJhZG5yMm9NM2tiLWZ5dEdkcVJvNHdOdEtMdDFXZmM?oc=5",
       "published": "Sun, 27 Dec 2026 04:26:53 GMT",
+      "emotional_hits": [
+        "debut"
+      ]
+    },
+    {
+      "source": "gnews_emotional",
+      "title": "Mohammed Shami joins RLD ahead of 2027 UP polls; constituency yet to be announced - The Pioneer",
+      "summary": "Mohammed Shami joins RLD ahead of 2027 UP polls; constituency yet to be announced The Pioneer",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNRHF6ZnZwSV9abk54R1BoSG9rcUx1Y1V0bEtWd0c5SlRidjdrME02MUVaOVgybVR1MVEzTzM0SWxpYlVmNUlZX3ZMZ3BlVFF0c2JqUzQ1YUFtTlhzMVVMajl6VEt4NU1Qa2xnQTFNck9JWHZNUy1Zak4zT205dXlXY01jc2VVeTcxVW9TbmFSZVNkZnlLNXfSAaMBQVVfeXFMT2tLX21QYm8zMVRxbnVXSUpLdVVTZ3l4ZzRoOC02aTBVNmV5Tm1SbmFWY1VZME9fNHFsWENMckR4b0tiT01NSmpTNUg5TG9mUkxVRmRpVER5WW5FNjQtbDJBeFdMaS1BR0ZXclFHUzJJMnBacUZzVk16TVBFN3BnRWZHajNtSFBKOTRMVy1OcGVLS29WMHlYdnJacUFEd0JaSkFYcw?oc=5",
+      "published": "Sun, 27 Dec 2026 09:24:56 GMT",
+      "emotional_hits": []
+    },
+    {
+      "source": "gnews_emotional",
+      "title": "'Now, opponents will be clean bowled by him': Cricketer Mohammed Shami makes political debut, joins RLD a - The Times of India",
+      "summary": "'Now, opponents will be clean bowled by him': Cricketer Mohammed Shami makes political debut, joins RLD a The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxNdXFsd3VBT2VhQjdmcU1WcEZ5dk0zTlF0YWtoVmFZSUxya0JJeUl4OTFpUDFLSUdGSHR2NDBYMHVhR1lJcjFPSlBjckJwNWV6bENtbms3UTR2SUZ0dWxONVJnU0xZRE5XOE9UX0lmQWZJRXRaRDFSaGt5Q0JpV2RIZFkxWmtjNlo3ajF6WWZMVVIyVGpkNmxKRFdNZXJ0WklCdGxabTVXbWppTFBfQUJOMlV4R0hjalR3aTVIUkx2UENiMHBDbFAzaXN4bVhpRVV3dHl2TVNldlFFLTRhcVV5UzRuVjl6QU5BYmtnWVFYNTRsU0VaUVJ6ZUtRalR6NW1xSklNRHNzc1pvRFdMUW1jd1d30gGXAkFVX3lxTE9fTnlkMDA5ZTVfV3hhOW44TkdfVXB6b0thSHlUOGJBOVdVSmdVTVdxR0hZVTU1VmVhUlAtQXV2TGRYNEpGTXlGRFQ5ZXdxZzJBSE9hd2N4MFZJQUgzTTZha3B1MmstcFpnbnBMMzgzWXc3Q3E4cnhrZU14TFJieUt1TlFIWDZZMlZ0bkFMQkVmZHZjYW01UW5femtrM2lEYkV5V1NVWjVDdFdpak1OMHNZOTJBN2haemFaejdTY0hHaFQtZW40T2lLbUdVbDVjNTcxOGJDUTNJby16eWI3aFlXUVZaZlV3dnMyWXZETWF1MTBnSm9xLWZBMkN5QzltalVoTDlsaS03aVNqVFdKQ0dsQy1vMlNUVQ?oc=5",
+      "published": "Sun, 27 Dec 2026 08:41:00 GMT",
       "emotional_hits": [
         "debut"
       ]
@@ -1189,16 +1209,6 @@
       "published": "Wed, 23 Dec 2026 12:34:54 GMT",
       "emotional_hits": [
         "debut"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
-      "title": "'It wasn't just about IPL': Parthiv Patel explains how domestic cricket shaped Ishan Kishan's comeback - The Times of India",
-      "summary": "'It wasn't just about IPL': Parthiv Patel explains how domestic cricket shaped Ishan Kishan's comeback The Times of India",
-      "url": "https://news.google.com/rss/articles/CBMingJBVV95cUxQODVoRC1CTXpobFU2Zkd5NEt2NkEtemc4V1RJOUdVUGs4R3JkLWVoUVJVeGVycTlfdk1pNVJmTjZ1VmVpZmFZTUdCX1VkdkxRbDFaT1hlSjhiN05rM3hWcTg3UTJnSGtmbW1XX3pyV0RYMXBnaVY3YmhEZkpidTJ0X0JVRjkxenFQdlc4eVJSRk1XUHhGdGJfdVN5X1plNEt5bUJVRWpEYTBWdHJLckE4dmxFdDFwTUJwMzlQMzRSTkdlVzBtQjl3RDBoT09pMkNkdnZrLUZ2NVUtTnJyeW15V3BLRlUxS2FjNm9OaDg4OUNZcXpjUmtZMXU3WGdqX3hSTmJLTlFKdTdTWTlCd3FWSXBvYmtIVnlSM05KalhB0gGjAkFVX3lxTE4tYU1zSVNzTUZpTUQyY0sza1VjdzJ2X2l1WDcxTGI0RmxUMllNdXNIaDdBbzRKNkhrWnJHRHlmdzNuTl9CYndsSWJlWGZGM0U5V1kzVEp1ZW9OUXdhR1JDTHQ3R0hJVXJhT0VabDdUYi1xeGJjZG1TY2pFX1dld3hXRUdLRzIwOGd0ci15aE9KQm8xRlFsbkpWY3FEUi1CS01WVVIybzNyNVR5cFBtbTNSMkl2Q2E3WnJfMjlBdzdNNmV0eXZET0lYYm9aWjBxdUF5ekJ4VmRZbE5OSFNGS3lPRlRqYnBJYVoyVy0tY2ZjYUg4R041Y2hXYkRmc19EMlgwTWJ6clRoaTBoT09LNlFmWER0c0xpV2FwM0sxUF90ZUs3RQ?oc=5",
-      "published": "Fri, 25 Dec 2026 10:29:00 GMT",
-      "emotional_hits": [
-        "comeback"
       ]
     },
     {
@@ -1242,11 +1252,31 @@
     },
     {
       "source": "gnews_emotional",
+      "title": "'We will meet someday...': Shikhar Dhawan pens emotional birthday message for son Zoravar - Livemint",
+      "summary": "'We will meet someday...': Shikhar Dhawan pens emotional birthday message for son Zoravar Livemint",
+      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPSXdfUTNRbHpyZThrY3E4MjB1VDlyMkJPMGNNeU1SdFNOeEk0Nnk4UEFPZ01oMWh4LUdCRm41NUNYaTJyVXliN3NFVEl3UEhRYWF4ZGRLZ2FPbWlFMHEyRmtEUWdPUGt1b0owVVkxN2lPNHFPQUtCZzFJbS16bHBwbEQ2dktQOThVTFhzaHZYdE1qS29qYXdZNHRPaTF4TlRfeDZ3YUhYVXowNWpSMHRyZ0s4VW16NDEtX0lRNFpHeXNidFNGRkxHN05JaHVmTHZRbWYxb29OQVdISjllWHZ0RWJ30gHnAUFVX3lxTE95eVN0cGpTMmhDNFExLUJ3MTNqLW5NUlVHN2ZQVEVPa2drdXFwaW51bjh6Z21wMEVXZnE0enh0NTFiQ1hsS0kyMTFrcUpkNWNvWHFULTRibWlYbmdlb0Rhd0hoSDdYaXdNQS0tM0hlc1JlWnNBZTN3S19FVDcxU1VsNGRKT2wxU1Vhb1pWdmxVQjhtY1RXbE5sdnBGa1lHZHFidG5YS1I1TUJRZUlSRjFrbGwwNFBDb0pIOG0tWE1RWlV1aU9pM09KMUhSZDN3TnMzR3lhMnVBQW5ITVlvLU9BVGttejhvTQ?oc=5",
+      "published": "Sat, 26 Dec 2026 08:34:19 GMT",
+      "emotional_hits": [
+        "emotional"
+      ]
+    },
+    {
+      "source": "gnews_emotional",
       "title": "Mohammed Shami's next innings? India pacer linked to RLD ahead of 2027 UP polls - Gulf News",
       "summary": "Mohammed Shami's next innings? India pacer linked to RLD ahead of 2027 UP polls Gulf News",
       "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdURpQk1GbGpQRl8zYkJCeExoekpkbHk3NFNPaV9aVkZXa0xra1BfcmYzMW9yTFFhblJ2aWxTNnY3ZEtvanZsODRYSy01ZXYxUFd1T01CYUJwWUZHX1dLdHNfOV9tLTBlSHh0S1Blb3RYa2lXUzdwYkhqUS1samZnajQ4NjM0dmhiS2xXMHEyNmtQUUh5V1VQRTd4R0VwOXJWWkNxSjNxMWQwSkNIblc2eFNDRVFFanlabWRRME9SanRld9IB1AFBVV95cUxObE84eU14S3BEaElmYUFZRWJNVXBpUlNyelFNZVBRX052YnhCVmF0eV9HMHFfdlpwT201NXB2R3M5eHB4SlF4TVd6ckowSmZEd1FMRUtiTjh1NFR5aTNQOUVVZG9rQjJDRFFzS2tIdTQtZWtBZENCcGVXVzlVTjR4RVg0YzdrY2ozVG9tLVBJQUgyM29fc1ptNVo2dlZOOXZRR1FZVEk4bEtBSWtwU0xmOFE3dkN5WEpuTXNNUzdyV05ab1p3SGJ3ZjYwYk1SUkV2a19JZw?oc=5",
       "published": "Mon, 21 Dec 2026 09:12:00 GMT",
       "emotional_hits": []
+    },
+    {
+      "source": "gnews_emotional",
+      "title": "India Women stage late comeback to restrict South Africa to 157/9 in T20I series opener - ANI News",
+      "summary": "India Women stage late comeback to restrict South Africa to 157/9 in T20I series opener ANI News",
+      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOTjJSRFVvRHgxVld1cFpWekpxOG1Jb01EcDVyeDZsWk9rM3NQWTVlUmRITmEzUGFUaG50YXQweFRtUG1kNk9pZ1djNjM0ekNjbmVmTGdlN3F2RFVHNGN3TldFR0tYNzNQZDFSempvZDYyUUtLZjZkV0tGODNJXzFvTU80azk4ZDFpbmVFeWl6ay1lbmk3bnNZU0pzeFZjWGd3VmFxNFhsaTVtNWhnUVVjU0pLWXBhT2dxcHNyZms1YnZLd254WFU1M3NKamFaWXFRRmNrVFRBUkljc1dO?oc=5",
+      "published": "Sat, 26 Dec 2026 17:53:00 GMT",
+      "emotional_hits": [
+        "comeback"
+      ]
     },
     {
       "source": "gnews_emotional",
@@ -1270,12 +1300,12 @@
     },
     {
       "source": "gnews_emotional",
-      "title": "\"We will meet someday...\": Shikhar Dhawan pens emotional birthday message for son Zoravar - ANI News",
-      "summary": "\"We will meet someday...\": Shikhar Dhawan pens emotional birthday message for son Zoravar ANI News",
-      "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPRGxLSzR4Rk81R2J4aUdIMVVjRnNqQUswUXBRQ0hZejlfRnFfcnRzd3REUm1VM0gyMlk1OWt5cTdQM3RhSFlXbEhramQtSklXX3AzeUtxemd5RkxETjhkd20zWGFjQ2hFSnRmNXZyUGRIc2JobHVCbW5ZTXl2OWhaWE5tUXA0d0taU3BGdVFOQ0hQTjd5cHBrNXpMekJUenJqU2Q1bFhWTkp2OE1XeGJXZFhkSDZMR3hUTWNOcnZ6NWs2VVJGVlF4eVBUa0ktS2VObU4wS180aDFjaEN2aDhrTmpwYW10QQ?oc=5",
-      "published": "Sat, 26 Dec 2026 08:27:00 GMT",
+      "title": "'It wasn't just about IPL': Parthiv Patel explains how domestic cricket shaped Ishan Kishan's comeback - The Times of India",
+      "summary": "'It wasn't just about IPL': Parthiv Patel explains how domestic cricket shaped Ishan Kishan's comeback The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMingJBVV95cUxQODVoRC1CTXpobFU2Zkd5NEt2NkEtemc4V1RJOUdVUGs4R3JkLWVoUVJVeGVycTlfdk1pNVJmTjZ1VmVpZmFZTUdCX1VkdkxRbDFaT1hlSjhiN05rM3hWcTg3UTJnSGtmbW1XX3pyV0RYMXBnaVY3YmhEZkpidTJ0X0JVRjkxenFQdlc4eVJSRk1XUHhGdGJfdVN5X1plNEt5bUJVRWpEYTBWdHJLckE4dmxFdDFwTUJwMzlQMzRSTkdlVzBtQjl3RDBoT09pMkNkdnZrLUZ2NVUtTnJyeW15V3BLRlUxS2FjNm9OaDg4OUNZcXpjUmtZMXU3WGdqX3hSTmJLTlFKdTdTWTlCd3FWSXBvYmtIVnlSM05KalhB0gGjAkFVX3lxTE4tYU1zSVNzTUZpTUQyY0sza1VjdzJ2X2l1WDcxTGI0RmxUMllNdXNIaDdBbzRKNkhrWnJHRHlmdzNuTl9CYndsSWJlWGZGM0U5V1kzVEp1ZW9OUXdhR1JDTHQ3R0hJVXJhT0VabDdUYi1xeGJjZG1TY2pFX1dld3hXRUdLRzIwOGd0ci15aE9KQm8xRlFsbkpWY3FEUi1CS01WVVIybzNyNVR5cFBtbTNSMkl2Q2E3WnJfMjlBdzdNNmV0eXZET0lYYm9aWjBxdUF5ekJ4VmRZbE5OSFNGS3lPRlRqYnBJYVoyVy0tY2ZjYUg4R041Y2hXYkRmc19EMlgwTWJ6clRoaTBoT09LNlFmWER0c0xpV2FwM0sxUF90ZUs3RQ?oc=5",
+      "published": "Fri, 25 Dec 2026 10:29:00 GMT",
       "emotional_hits": [
-        "emotional"
+        "comeback"
       ]
     },
     {
@@ -1301,6 +1331,16 @@
     },
     {
       "source": "gnews_emotional",
+      "title": "At 24, Indian cricketer Yashasvi Jaiswal buys Rs 230.9 million property with his mother - Gulf News",
+      "summary": "At 24, Indian cricketer Yashasvi Jaiswal buys Rs 230.9 million property with his mother Gulf News",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQb1M2M3RHeTdFQWxNQlpUbExnOTUxQjRNeXVTMVc5SmxiTUllUDBmYlVtQmszRVpQS3E2QVhNWVRnb0Q1ekNpRzRIMEQta0tONDRlalNNZ1dqVlJibjRxRW83c3BhWDZXYVZGdFh3eFdUblBKakZZaDN6RmlNeVdYVnpuOEtySDEwMXFLM3oyRjV2cW16ZWNCZ3BOd3BvMHBkTEEwaGlzUnRUQ1NNSVk0UlVBcDJNOHVJSWkxU1F0MGhrNjNVRXJrb2VUb1bSAd8BQVVfeXFMTWRDeTh1OWl5TEI0dll6UW9UdDM3LXRnZFhvdWFTNGZuWDNBcnRwLUVuUmhZNUZKeVpaS1pKUTgxQ05RelB6OWdGOWdkamtGM3JHd0txM3pnd3NwSWNPdEF0ZnlRaHpWNGxvV0pyY25PejRqTHB0d1phRzgwazVaajNTcElvWFd1WkkwM2JBS1dmMVlvRWZVeXNvNl95Vm1Ra0NZZE1fLUtwVUtQZlNsVHBhek1MSThEWl9jVFJCV3lQTl9jVGRNOEwxWTNVT2xCbl94YzBPa2hwTEpySUxvcw?oc=5",
+      "published": "Mon, 14 Dec 2026 08:00:00 GMT",
+      "emotional_hits": [
+        "mother"
+      ]
+    },
+    {
+      "source": "gnews_emotional",
       "title": "Watch: PM Modi hugs cricketer Mohammed Shami at UP rally amid buzz over political debut - The Times of India",
       "summary": "Watch: PM Modi hugs cricketer Mohammed Shami at UP rally amid buzz over political debut The Times of India",
       "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQa3FhclVVZUd2MTVRT0dNc1VEdFJwVWlhc0M4cmZKcDVFNUpfSHpiQTRSeWc1VkdrOWc5clg1LUo1akJHX0t6TmpRSktDeTFJZ2txWUczYTZ6SU5vUjVheVJHNXJKQmViLTU3V2VHX1J2ZnZmR1dqX0twTzZOSmtxUHFJUzRodXF0R0Nod3h4S2t1cF9hWW9yUUd3YUJsM0VmMFF1Q0VKZXJkQkxYVW5fYXZTZE1rOHgyUVpwUjA4TVE0NUNfX3IydkRaNUlQUl940gHWAUFVX3lxTE1Ra1NLYmNxdFdUV3FoZGx0RkdZdTNnejJESDJ5ZFJxRnVETWFYRzdicUZEQmMzXzRwRV93OGI4S3BBRGpxMkV4b2hyUWpiT2ZpVmJURVhsV3p1N2h0dnJ6TjMzdzI1SG95bE5sLWdKVmQwRW1HVTJDbDNMbnNlWVNWYVE3U3hvZE52Zm04ZHQtRS1neUVpWEk1ZjVkWmotaGRVblVfVTZtQTltYWlXUElnX1BDR3lleDJ3cy1UcjM0X09BOW1xclMybHJ2dU00cUFJa3VJdXc?oc=5",
@@ -1317,16 +1357,6 @@
       "published": "Mon, 21 Dec 2026 07:02:22 GMT",
       "emotional_hits": [
         "debut"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
-      "title": "At 24, Indian cricketer Yashasvi Jaiswal buys Rs 230.9 million property with his mother - Gulf News",
-      "summary": "At 24, Indian cricketer Yashasvi Jaiswal buys Rs 230.9 million property with his mother Gulf News",
-      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQb1M2M3RHeTdFQWxNQlpUbExnOTUxQjRNeXVTMVc5SmxiTUllUDBmYlVtQmszRVpQS3E2QVhNWVRnb0Q1ekNpRzRIMEQta0tONDRlalNNZ1dqVlJibjRxRW83c3BhWDZXYVZGdFh3eFdUblBKakZZaDN6RmlNeVdYVnpuOEtySDEwMXFLM3oyRjV2cW16ZWNCZ3BOd3BvMHBkTEEwaGlzUnRUQ1NNSVk0UlVBcDJNOHVJSWkxU1F0MGhrNjNVRXJrb2VUb1bSAd8BQVVfeXFMTWRDeTh1OWl5TEI0dll6UW9UdDM3LXRnZFhvdWFTNGZuWDNBcnRwLUVuUmhZNUZKeVpaS1pKUTgxQ05RelB6OWdGOWdkamtGM3JHd0txM3pnd3NwSWNPdEF0ZnlRaHpWNGxvV0pyY25PejRqTHB0d1phRzgwazVaajNTcElvWFd1WkkwM2JBS1dmMVlvRWZVeXNvNl95Vm1Ra0NZZE1fLUtwVUtQZlNsVHBhek1MSThEWl9jVFJCV3lQTl9jVGRNOEwxWTNVT2xCbl94YzBPa2hwTEpySUxvcw?oc=5",
-      "published": "Mon, 14 Dec 2026 08:00:00 GMT",
-      "emotional_hits": [
-        "mother"
       ]
     },
     {
@@ -1391,16 +1421,6 @@
     },
     {
       "source": "gnews_emotional",
-      "title": "Debut For Gurnoor Brar, No Siraj Again? India's Probable XI For 2nd T20I Against Sri Lanka | Cricket News - News18",
-      "summary": "Debut For Gurnoor Brar, No Siraj Again? India's Probable XI For 2nd T20I Against Sri Lanka | Cricket News News18",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNOHJTc2Rnc3VWT2dGY1lWa3liZGM0T2V4b2hNY3htZVE4TUw1WkVyNDgxR3RnRDQwckhvLW0xWkNMZktUdHNIQXo1enVMZVNwdktpcmtDcDJfS1lmYnZQR0I0UTFEQjVadlc1ZXpiVkx5YVRqSjhOa091cVpMMHJ3RXlZM0d0UnRBX3B0ZkpCWTh2enVtYlppaHZUejd5QVVZVDVQN3cyZGlnQ2E1cE5hQlBOOGhiRVZJVXdOMXBLZjFNQXhMR0x2SWVhNWdjRk1NMnU5dWUtRGhZX0E?oc=5",
-      "published": "Wed, 23 Dec 2026 15:01:15 GMT",
-      "emotional_hits": [
-        "debut"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
       "title": "Rashid makes T20I history in Afghanistan’s epic comeback - ICC",
       "summary": "Rashid makes T20I history in Afghanistan’s epic comeback ICC",
       "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQLU8ta3BPRWhHOFZDLVQyY1JTRWhHbzRtYmFUVV9uelNxekRPNmo2azBqZ2tpb2ZMZEw0UDBFdU5tUTF1Uk9MTDhwR0lBWEozNDBlR29JU0JWeDBLaFFGRWxIazBUa2EyaTBBV3ZESmlKZ2daWnVRYWJHenA5ZFhLdlIzSjRkZ3dNeEZ0TFZ4UGhIZkE?oc=5",
@@ -1426,16 +1446,6 @@
       "published": "Sat, 12 Dec 2026 08:00:00 GMT",
       "emotional_hits": [
         "mother"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
-      "title": "Jintimani Kalita makes Test debut in India vs South Africa one-off match - Sportstar",
-      "summary": "Jintimani Kalita makes Test debut in India vs South Africa one-off match Sportstar",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQODFzOGo2U3Y3dkdMM1ZzdHgzXzNRRjRwajVnSlpCd1JVTVhUSkxLM0oydDFYemZGTEJkWjZDSGlNOXpPUjYyb0VtQXlRRDlvWTU5NlVsQlJUZWIzQVNkQXpEdFJqVURkVTdBZnoyNkpjc09sZDQtZFFzckhkcktrcERORnRWYlA0RjhPSkNHbnVMTDNnMlNxZEdjWkVpVXN2MndIRnRvSHJXaHpZdnJZVnpkUUhxMWQySkhGQtIBwwFBVV95cUxPekhqMUZBZGZpcnRGU3N5cm9NMEhiQ0NVYjhOUDJHUXBCRWxqSnBGMU5FdFZUaGxJaW9VMzZGODh3ZkUyNXd6anVtMWkzQjA2b2VHN29uZnNOYmxKOVVMMEQxakUtaFdzREVvR1NCSG04eGFvWnZJcEpBTExoczFISmV0NC1WXzhteS1rb3ZTTFdWbjVXblNzckxpOXZUN29uSXBGQmNuZjlkV3Vrbnoxb01OdzF0U1B3X2cwOVlTZXdLUjQ?oc=5",
-      "published": "Wed, 09 Dec 2026 08:00:00 GMT",
-      "emotional_hits": [
-        "debut"
       ]
     },
     {
@@ -1478,6 +1488,16 @@
     },
     {
       "source": "gnews_emotional",
+      "title": "ISPL: Viren Nyanit shines on debut as Falcon Risers Hyderabad extend unbeaten run - ANI News",
+      "summary": "ISPL: Viren Nyanit shines on debut as Falcon Risers Hyderabad extend unbeaten run ANI News",
+      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQMjdjWGlwNGZwUWhKamhBLU1wSVcyeFFnY2dYSWNCYWZDWVRhQ2FwQm9PakhMWWZ0Qm9XcHZiM2JUa0tPT0VqTmpOWkRZN2J6SVA1R0plV1lnZGVScmRIbFZ1R1VwR2NWeXhabVgzWVhfUTh4d1B2WkZfWXQySGN5bDEyU0lFSTFiTnExWHBWOGFXbGU3VXpzYXItbk11SUxORzhiaTFPTEVYOHU3aEhnRkZWMXF1bGpJVTNqNnF5emdQRmpEeFZEeFUxbmtELTNoNV9yNA?oc=5",
+      "published": "Sat, 19 Dec 2026 08:00:00 GMT",
+      "emotional_hits": [
+        "debut"
+      ]
+    },
+    {
+      "source": "gnews_emotional",
       "title": "India draws with New Zealand: Venkatesh Prasad slams ’emotional’ Gambhir for ‘extremely poor’ remarks - ThePrint",
       "summary": "India draws with New Zealand: Venkatesh Prasad slams ’emotional’ Gambhir for ‘extremely poor’ remarks ThePrint",
       "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPcldoVnViQkN4eVZ2YWFmLTFhc01XSDVuR3FHMWZHSUpFVE5WOVk0QlhqcmRPbW5BbmVzeGZlT3pHT2hjLUZ5WE8wdnFtWFhhb1hjbWtvdzBFYjdRWjJOc25pTlBURnI0WV9WNTlSOTdmMFNmSXZNeDI5dzVIZWo2M2o2cjZMN2dxWFdPbzR0NWdMTjlIei1pbG1QUzl6Nk84bkFrUXJtclZVeWdkdFduU1pmWmxXbXRuWlZ6X2V3YWpjS1BITXFXSWN6MNIB0AFBVV95cUxPNEV6aC1uNnhZNVRKLTNtQkROd2NRN2NqQjMwZDlxbERXRDhzTC02REx0QjJ6alFZaGluQXpPWDBMQTVEcEVpTE1XQ0lxY2s4R3ZReWJzMWVvdUhXdHRnQzhLbm9kXzNYbmRjZngya3QwV01ka1k2b3dVSGZPN2VuV3B0ZlBBTFBkaDZsTlRwd3dEUTR2SkhBbnlfX0UtZlhwQ3BLdTRPQzZ1YXgzZVR5QUJKZWl5SnlLbmlMZjhRVWV4YjlxTzFwYUFMcENCX0hz?oc=5",
@@ -1488,22 +1508,22 @@
     },
     {
       "source": "gnews_emotional",
-      "title": "Pathum Nissanka back for India tour; Dinusha in line for ODI debut - Cricbuzz",
-      "summary": "Pathum Nissanka back for India tour; Dinusha in line for ODI debut Cricbuzz",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPM3JjbjNQQmNBaGp1a3JMSUVIZTB3UlJHdkZvejFSZGVHUVZwaC1NZzIzcFZSNkdubHJ3Zzc5enpqajlrSmhrX1dRczVXUUxJMndHT3RGb1k0cGlkakg1Njk3YVZjRTM3aDhmM0VxdkJ5QWFMbEgyNWI2clBtX1BkbzM2dC1zM05tczhtV3RUZENBdDRFalM0UVBUeWt1V0psZVBRempwUDhOMm1xcVpYeTJNa1Ewbl9lQXBGdWhqMA?oc=5",
-      "published": "Thu, 03 Dec 2026 08:00:00 GMT",
-      "emotional_hits": [
-        "debut"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
       "title": "‘Hard work has paid off’: Suresh Raina on Bhuvneshwar Kumar’s India comeback - The Indian Express",
       "summary": "‘Hard work has paid off’: Suresh Raina on Bhuvneshwar Kumar’s India comeback The Indian Express",
       "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOTkNXXzg5Q3ZyLXRvVFM0S2dwdDU2enU5MTNzQW13cmVzVENSYTdKUlM0TTRSWm1kQlUzdFZKSm52bjRYVTJrNWNLWWg0b2MzUU1Ib1RGUXdtTWJ4NEp3Zy1SOGdTU1J4Y0NHTTBJY2h4eHd4aXVSUWdhQmY2XzlpSUt3THdRWW5GWnczb0cyWnlvYnBwMW5pWk1pdERxQVVKWDluZ2ltONIBrgFBVV95cUxPX2FfX3ZDV25ucmhkSTJSeE5CaEgtaEVfaTd3dUZnMzV3Z19ta3NYWnVqTi1zdWl6MkFHSXhJQ1p2RDE0blJqSXJDQTdIdXJYbGNYYTA5M1JoSDI0b3RyQmZTVWxQWGJneTdaR0l3Zlk2U3RqTWpieWpOd29xeVU3Q0E1NXN5N1dGSUljTlFGZUszWGNSZFZQWnY0VjM0bTBDcUcxQzE3d2RlZHk1UGc?oc=5",
       "published": "Sun, 11 Oct 2026 07:00:00 GMT",
       "emotional_hits": [
         "comeback"
+      ]
+    },
+    {
+      "source": "gnews_emotional",
+      "title": "Pathum Nissanka back for India tour; Dinusha in line for ODI debut - Cricbuzz",
+      "summary": "Pathum Nissanka back for India tour; Dinusha in line for ODI debut Cricbuzz",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPM3JjbjNQQmNBaGp1a3JMSUVIZTB3UlJHdkZvejFSZGVHUVZwaC1NZzIzcFZSNkdubHJ3Zzc5enpqajlrSmhrX1dRczVXUUxJMndHT3RGb1k0cGlkakg1Njk3YVZjRTM3aDhmM0VxdkJ5QWFMbEgyNWI2clBtX1BkbzM2dC1zM05tczhtV3RUZENBdDRFalM0UVBUeWt1V0psZVBRempwUDhOMm1xcVpYeTJNa1Ewbl9lQXBGdWhqMA?oc=5",
+      "published": "Thu, 03 Dec 2026 08:00:00 GMT",
+      "emotional_hits": [
+        "debut"
       ]
     },
     {
@@ -1547,6 +1567,16 @@
     },
     {
       "source": "gnews_emotional",
+      "title": "Ashwin on Bhuvneshwar Kumar’s India comeback: ‘Never looked for the fruit’ - The Indian Express",
+      "summary": "Ashwin on Bhuvneshwar Kumar’s India comeback: ‘Never looked for the fruit’ The Indian Express",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOTzhpX2JHMVVJeVlncEtSa0JXWEFHbzNWWnBkejQyV0tJM0t4SWdZcDI3U1pzekJVTTZOZllfVkNhLVhESnRtQjZoY2FUZUFCQVpYc196cjNtRTJ5ZzEtU3VEd04xNlN6ckZfYlJnQi1NVE9Pa1AxczU3U19tQUo5REJGb0xKZ0VZVjFfRThLckpHTVFGNTU5S2RYemVjYVZFVTc1TWRlSHktRTJwYk1KX25EbmI0alVDMU96a21B0gHEAUFVX3lxTE5Lb0hybTA0YWZLUUxiOW9icmpnbGtkVHlsTzdXei1HeDl6YUJFa05kQkdHYTRsNzVhdXlFRmpJSzlGbkJSZHdXMEVzSWgwVXhJOEJacUp3djgxRTFaUmI2TmJqNDd3NEhaUkhfcTktTnBza0IzcVdsVHBKcXltSEF6WS00azBxbjZNdW9oQTV6OC1QSnNvVWVfNnhsTlFvSk5Qd0JPR21CLXNMUHR3NDgybERLUnNQTnRwcTRwNWdBQzNycVQ?oc=5",
+      "published": "Tue, 13 Oct 2026 07:00:00 GMT",
+      "emotional_hits": [
+        "comeback"
+      ]
+    },
+    {
+      "source": "gnews_emotional",
       "title": "India debut beckons for generational talent Sooryavanshi - cricket.com.au",
       "summary": "India debut beckons for generational talent Sooryavanshi cricket.com.au",
       "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxNbUtyZzVKd2xOdWdyRmRGYnpQdmlsQUNGN0dRT1RwbFI1VG5CTlJnNlRkVDJxaXpYUkJYTnB5OG9BZGppOXJhNFEzQVZXRXFBc1I5UmVTZkN4RkdLMmtOamxTel9RazJwaTJYVmtuUnV1bWl2bU5aXzRrV1FaRzF3QVV5Y1VBaGtRZUFoSm9XdGtKdG1GOWtiMndFYmVlNF9icFk5TEM5azBFODk0V2ZRVGpoNVFXN3hqeXpWM2R5VzNia2dXY0ZUM2o1emNJal9mMWZLaE03eXRTZTJLMnE2MGo4bHgyTmdhRVltNEhpVWJOZjBkc1BOczh3d29BQVgwcUpHM09uOHFITXBES1RN?oc=5",
@@ -1564,34 +1594,6 @@
       "emotional_hits": [
         "debut"
       ]
-    },
-    {
-      "source": "gnews_emotional",
-      "title": "Ashwin on Bhuvneshwar Kumar’s India comeback: ‘Never looked for the fruit’ - The Indian Express",
-      "summary": "Ashwin on Bhuvneshwar Kumar’s India comeback: ‘Never looked for the fruit’ The Indian Express",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOTzhpX2JHMVVJeVlncEtSa0JXWEFHbzNWWnBkejQyV0tJM0t4SWdZcDI3U1pzekJVTTZOZllfVkNhLVhESnRtQjZoY2FUZUFCQVpYc196cjNtRTJ5ZzEtU3VEd04xNlN6ckZfYlJnQi1NVE9Pa1AxczU3U19tQUo5REJGb0xKZ0VZVjFfRThLckpHTVFGNTU5S2RYemVjYVZFVTc1TWRlSHktRTJwYk1KX25EbmI0alVDMU96a21B0gHEAUFVX3lxTE5Lb0hybTA0YWZLUUxiOW9icmpnbGtkVHlsTzdXei1HeDl6YUJFa05kQkdHYTRsNzVhdXlFRmpJSzlGbkJSZHdXMEVzSWgwVXhJOEJacUp3djgxRTFaUmI2TmJqNDd3NEhaUkhfcTktTnBza0IzcVdsVHBKcXltSEF6WS00azBxbjZNdW9oQTV6OC1QSnNvVWVfNnhsTlFvSk5Qd0JPR21CLXNMUHR3NDgybERLUnNQTnRwcTRwNWdBQzNycVQ?oc=5",
-      "published": "Tue, 13 Oct 2026 07:00:00 GMT",
-      "emotional_hits": [
-        "comeback"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
-      "title": "Former Indian pacer on Bhuvneshwar’s comeback: ‘Youngsters should learn from this…’ - The Indian Express",
-      "summary": "Former Indian pacer on Bhuvneshwar’s comeback: ‘Youngsters should learn from this…’ The Indian Express",
-      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOaHBlcUxpOVc4d1Z1b1hnVlJfZ3JrVExSN0d3aE83RlhtRDQ4Q2Z4LWpIM0ZDSlZTMEdLclItUTRRand3cXRxNG1mU19pZ1h1RHdodXJxSUtyNExOODczcFhsTWoyS2w4SHhTUDRoUy1kOWhxS2V2Ymt5OEVobGdoVHl4SmdCR3VTZUFLTl9KREU2dnRpcjR3MXYyVWxBTUpsWDNqdVRJSUNSYWlyUDdOa0JLbGwxVWhmT2ZhVy04OU56a2ZnVTZaNFBxeGlDM0FlM2h30gHaAUFVX3lxTFBuaEF0b0lYOFdDOVBodU1rLVFfTHNjQjFaMkREYXJwUHh2S1ZqR3RfbjJXV3RlZnpLU3BIek5uckVIWGsyLU1NTWgyRVhkcU9wYXVjeGxEVjBoZDg0T0diazI3ZlN6ZzZxaXJVcjIyb2pwRDdpV2FkRGpmaFZMeDhVQTEwbF96d2pzb0xaWTBwQ0lRYnU1cHZSdTRpWHhvNFhLcmxmYnMzLXhpcFFBQ0ZZZURBdThxUzBPMTB4azBRa0xTQ2ItODdWTkpFYm1YbVUwdXZYdjJ4T3JR?oc=5",
-      "published": "Thu, 08 Oct 2026 07:00:00 GMT",
-      "emotional_hits": [
-        "comeback"
-      ]
-    },
-    {
-      "source": "gnews_emotional",
-      "title": "Vaibhav Sooryavanshi player profile - Cricinfo",
-      "summary": "Vaibhav Sooryavanshi player profile Cricinfo",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBDR3NKWWVPdHlNazhHTE1zV3R2ZVpUVC1DUVp6UVdRNjE1Vkd6MHBxakFReDJGXzFDa25pSTRGbW85OE80UVV1Z0s3T0xMc3hyTlh6UEdka3Fsa3U5Ui02YVE1cV9KR2NWOTJ6M2RWblJJQQ?oc=5",
-      "published": "Tue, 16 Jun 2026 14:09:13 GMT",
-      "emotional_hits": []
     },
     {
       "source": "gnews_women_india",
@@ -1658,22 +1660,22 @@
     },
     {
       "source": "gnews_women_india",
-      "title": "Smriti Mandhana receives special message from Javed Akhtar as India captain stares at world record - Moneycontrol.com",
-      "summary": "Smriti Mandhana receives special message from Javed Akhtar as India captain stares at world record Moneycontrol.com",
-      "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQWkY4M24zYVFtSmtvUmFNZlZFMzdPZHdsemNfbmMwYVdEUVhYb2VJYXJXdDRyakZnTFBUOF9LdkprTkN2cXM1WWxtMENCa2xjT2NRemJOTmJ3NHhYcGJvTFhCUmJPd3dLd2VUWUlFY3FMX2g2aW1kQzhxdTFla0RIeGNQUGw5bG9UR1I4MkhvWHBCWWdVemN4cTV4VTdhdnJ5U0tHd1hFZDk4S0pPb2VEd2h1X0NKb2JsQWpwVk1LbmgxYmM4UG5nV0hDQlVhYUZxVHg3bFNLbzJHaGhoT2JKV1JSeHdScWJOWVJ0X0o4SFFVc1ZzM2s0?oc=5",
-      "published": "Sat, 26 Dec 2026 10:22:10 GMT",
-      "emotional_hits": [
-        "record"
-      ]
-    },
-    {
-      "source": "gnews_women_india",
       "title": "Top moments from Harmanpreet Kaur's India captaincy reign - ICC",
       "summary": "Top moments from Harmanpreet Kaur's India captaincy reign ICC",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOTUNBaE9vMDh1LVVoa2RYOXN0aUZ4TDZXX0Fsd1duYjlrZ1RZS3dxdkRoREQzbW0ySGZEWWdkR1RndjZKTFhiMV9qYUJ6cU9sRS1WTVhYY2lCd1JMTkIza1ZNUTVUamo1Z2liWFpzU0ptU2paVzJINDd6TGVXSGdTOEFJNEtwOGNsSklUTzNjeHF4UUxD?oc=5",
       "published": "Tue, 06 Oct 2026 07:00:00 GMT",
       "emotional_hits": [
         "mom"
+      ]
+    },
+    {
+      "source": "gnews_women_india",
+      "title": "Smriti Mandhana receives special message from Javed Akhtar as India captain stares at world record - Moneycontrol.com",
+      "summary": "Smriti Mandhana receives special message from Javed Akhtar as India captain stares at world record Moneycontrol.com",
+      "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQWkY4M24zYVFtSmtvUmFNZlZFMzdPZHdsemNfbmMwYVdEUVhYb2VJYXJXdDRyakZnTFBUOF9LdkprTkN2cXM1WWxtMENCa2xjT2NRemJOTmJ3NHhYcGJvTFhCUmJPd3dLd2VUWUlFY3FMX2g2aW1kQzhxdTFla0RIeGNQUGw5bG9UR1I4MkhvWHBCWWdVemN4cTV4VTdhdnJ5U0tHd1hFZDk4S0pPb2VEd2h1X0NKb2JsQWpwVk1LbmgxYmM4UG5nV0hDQlVhYUZxVHg3bFNLbzJHaGhoT2JKV1JSeHdScWJOWVJ0X0o4SFFVc1ZzM2s0?oc=5",
+      "published": "Sat, 26 Dec 2026 10:22:10 GMT",
+      "emotional_hits": [
+        "record"
       ]
     },
     {
@@ -1721,13 +1723,11 @@
     },
     {
       "source": "gnews_women_india",
-      "title": "India set to script history against Sri Lanka, become only the third nation to reach this milestone - The Times of India",
-      "summary": "India set to script history against Sri Lanka, become only the third nation to reach this milestone The Times of India",
-      "url": "https://news.google.com/rss/articles/CBMinwJBVV95cUxNT0l5ZkIwYzFpQXdudjVLR0RUWGtVdzE5MDRmSUdTeXRlZFBhbzZDWEtvdjMzOC1vZFpxbDZpNDNJZmw5NVRnaE8xSV9KZVJFRGRhckE1bklmUVhEaFlVUGU4ak41YUtHQTQ4S3dfVmc0aGdyRTJXYVZTR3A4Z0toOFc5QU1JazJKZUZUbEVzQVFVMVFxVjl4bE9CeDdqaUZiTW5PLUcycEdNbmR4S1F1dXZpWHRJd2NLOEFqcWExSWc3NWh3ZGVxbUJkSjVWSWtCR1dXZVhucURpQjg4NHFPX3RSNXUyYzNUaXZjcXY2OHRZa0RlQmtrUUxpZ28xaFhTVDV4S1FVSVotZTJ5a3JwS3JKVElvSGxHc25YdkJ5MNIBpAJBVV95cUxNSTJIcVpmeGhMS2o3ejJfRmpBRF9DZFYta08xQ29FZmxXU2V4YW11ZUg1YUJuaHJKSWZGRE1tWmd0UXoxODNQU1NRVGs0N2Rjd1c4Wkg0UW1TMTlPa201OXluanBoQzBXc0hUTGhURVNtbVU2aTRwSWpRZEs2YjRqWVhuQ3hBSmxycFhtYU1GeHJGQXhXOFdwYmhMNFRmQ1N0UDFTTnYzMnRmS1hZbHJDQXhRZmJNZ19VU09tZk1WazJOQ1lMU0FmWlk4eklUY0dwWi1nc1hiODJfTUlET3F6NVdxVk5VeUhQcHdaaTBoWVpfU2lNR3RuWnpWYzVpY1ROMnAyaWRGRHBETm5DLTM5aU0zZWxNQjM2cVI5ZEhxTXN3T1U2?oc=5",
-      "published": "Thu, 24 Dec 2026 05:08:00 GMT",
-      "emotional_hits": [
-        "history"
-      ]
+      "title": "'Players purse must go up with rise in media rights value': Parth Jindal on IPL, WPL pay debate - The Times of India",
+      "summary": "'Players purse must go up with rise in media rights value': Parth Jindal on IPL, WPL pay debate The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxPWE1XcnpDYTVMWWxRZ0d3TEJXbGZGcXpzMjNaTFc3UzdMam8xSERlZHp4NXE2V0Q3OVRBTEVpNWl1NWhIbmFKSTdfbEV1TnpHWjdGWkdSSGROejI0LUFiWWktZEpfTlpVTzlGUFJMMjhSYWo1NEkwYVBHSkgzZkJBZjdKbTFZNGZLa3FIOVpBM2tBbmZPUHhzSjc5MjN3ZFlnanZsREFGT0dNcUxCNUkwOThXUWZUZEJkM1dMZlRlWGNGTERxUHlhcmhBWFdmNDhUTXJ6cjc0cVZ3Wm5WdXNKZU16TXdoYTVFSUhVODc5MkNVRnhqeTdOeWNYalFFNGxtX0lB0gGIAkFVX3lxTE01ck5xbkttYUxNV3N1c2x5d3BwTVRxSU5fUThaNDZSMGpQclIzTWZOa0dVZnFTMjM3Qm42VzZSOC1vVkw5RDZhcmRFUDJOSzJUd0RGb0RrUDltV3JzcExRc0EtSkVUS2dwSmNDbmlUajA3Y1Y1b2lzS3ZXck1DT0xicXNBaS02dkZRcFpxeDM0cmFObURkOFdGY2owdUt2UGlvWmNxWG5RbFRMMlNtRGRjT3JUVFNHOGpSS2tGX1FJaWhKQnl6OEtpblFTQXVIYmxSWEFSeGpGUHBGNVJwQnBXQlZnMVhjZlFTZ3g3Y3FzbUVFUUZJQVlDMmNGT2RXZE0yVERHVlVobQ?oc=5",
+      "published": "Sat, 26 Dec 2026 02:35:00 GMT",
+      "emotional_hits": []
     },
     {
       "source": "gnews_women_india",
@@ -2287,6 +2287,16 @@
     },
     {
       "source": "gnews_reddit_cricket",
+      "title": "T20 World Cup 2024: As USA edges out Pakistan, satirist Anwar Maqsood says team lost to secure IMF loan; fan rant, memes go viral - The Indian Express",
+      "summary": "T20 World Cup 2024: As USA edges out Pakistan, satirist Anwar Maqsood says team lost to secure IMF loan; fan rant, memes go viral The Indian Express",
+      "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNd1IyNVltRzdTZGtoYno2NlFlNG15aVJEb0xIZkVtOVNwTURablpJLVBlRHBuc1pMRGRrZnhVTmhIZ0tNa2VUeHRMVDhFZTdTUERRcUdTOVpqdlNnT1JtWGhEcjZqZUNObTFIdnlWU19WLTdsSnVRSDdkQTR4TXNsVC1Uek9yM1RRTVdQRE1XVUNyalVGMHRpZTVBd1lMSkdHZkdFTjdWT0s0UVZkdmhPTFE2SEtIak03TjJWcUVKRmVTb1AtREZVVjY0VU1BSlE0WEp2MC1WRHdBbU5pNHfSAeQBQVVfeXFMUEZ6d3ZYWTFTdlFqOV9vWG40anJRWVhNcElacUZqY2xJcGNjNDJuVTdUSElXME04OHRpMC1jNVRyRzVnWk9VdjRaSU0tN0pfMmtXYk9sVDU0S0Z4dGdNZTlUNE9lOTlHZHRscWxNUTd4TE9NNW12TE1XOEtwbUktRTRxTmEzaHpkZlpIdnJyZldYZmJ5WkxjU3RXS2plOFJVbWxrZGVMMkU1cmRJQm1VR0xSdU5rWDB2bUFsRFN5LXlCb25nWXU5dmtsaGxhanlyUG95cHZfM3BsN2R6WXhwY21EVEZi?oc=5",
+      "published": "Fri, 07 Jun 2024 07:00:00 GMT",
+      "emotional_hits": [
+        "world cup"
+      ]
+    },
+    {
+      "source": "gnews_reddit_cricket",
       "title": "'Do you know who Virat Kohli is?': Viral video of a man asking the question shows foreigners' surprising - The Times of India",
       "summary": "'Do you know who Virat Kohli is?': Viral video of a man asking the question shows foreigners' surprising The Times of India",
       "url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxPSEJTT0lFNXJjUjBBeVE4aXdpVzVaZ2tuckNTNU0yTmlPVXo5RHN3LVlZTWgzdm13Y0RUMGZsSTNRUjdqMEVNY1E5Ml8tNkhqOG4tS2wtT2tsWGY2MHdGa3JVTVZBTUxSSkdHR3FEdkFtYUl0WG51RW9EaGhGT1NDMzBzVjFTd0dfOG5GcS15dGtRRFJ3dHZsZUhpSlVfUGxXOHd2SFFvV2ZxWnVIRVMwbnZJVnloWnh6ZmhCa2w5ZkpOMy1KLXI1czdVWElmSkdwcm9vbkM2cHFvUnRvX04wbldhM3JkcHBPeFhmNVRUa01INWZma2dYRk1COG9meDNDMkhEOWlNRFE0Z2Z5cEluNlVCSzk4WTTSAZwCQVVfeXFMUGpvbnowSHg4NUlrN2hqSXU5WmY1VlZ1V1V6ODh0QjZvb0RUWm80Z3pBRkNsZnAzcjBmRGxPNVE0V2t0c0hiQ1FxcEtKVlZaZ1JNWnVfUXVHTDdLejVUT3hxRC1BMDV5OElVWlVjeW1ZZllLUXNDMnhVQnhEX3pyV0FCUGQ3eHVRRlYyMVh1NVJpQUhWc1Nwd1JpX1pfQ3hyUXJqMXl2cjhxRW1WeVBJRUhOM3ZlZjZhcVRuYm1ZVXBVODdoNjdKVHlwdUhTOERGQ3lveDJlMnZhemZuSDNkUml0b1hRdzNiWVlETVVwTWVIbk9RNjg2RHRJYzJhSHMya18xa0hxNHlwZVBvNmlMS1VvMjgxSFNmMjNWQ2w?oc=5",
@@ -2418,17 +2428,255 @@
       ]
     },
     {
-      "source": "gnews_reddit_cricket",
-      "title": "Remember the ‘angry’ Pakistani fan meme guy? He now has shirts dedicated to him - The Indian Express",
-      "summary": "Remember the ‘angry’ Pakistani fan meme guy? He now has shirts dedicated to him The Indian Express",
-      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxONmQwZGF2UW9KMGwzSU15c0dOQlpJY01JMjdJMldSZUxheWlxZXp2ZHhuazNQNUxvRTVLd3g1Ym9sWE9ORTBDRnI1MXkwWDA4cHVPS1dtbFRocjdGU0tJTkJMcUtDVUV2c29NaHJLT1NCRkN2dnUwT01VWG11bkxmOVM5OG1sY21RcWFRU3lUQjFpcUZSa1MyZ3JTaWQ3VHdJMHVNTmRmeERaYldmbTJ1S1BySE9CdmFqdWlXSEdTejdQV1NYX3dsNWladlJUVWxEX05R0gHaAUFVX3lxTFBsNFpTUm9VcHlSd3RaZUh5ZVRTYWZyS2dJSDRHdUZUTFVhVlU3WE51MzYwRGkwOW0zdGNKbnh4VGVxYmo5aldmNENzdFdNU3ZaX19QeTZnUXBmN0hUQnBHaDZOVmdQdldZWHFJYnJaVC0yTk0xY0RRT3ZZR3lCdjNaOUx2WUUxbmIwMW1JLUx3UTdwak50eHdxc200Y3o1VmpEN0pXdkd3TE9QNW41VWFieGxmTUFFTWJYYTUzVC02a1N1clZmTW4xLVNGMnJYVXdzeU1paERmOFZn?oc=5",
-      "published": "Thu, 27 Jun 2019 07:00:00 GMT",
+      "source": "yt_cricbuzz",
+      "title": "IPL was meant to be 50 overs? #IPL2027",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/eKl2An7klCc",
+      "published": "2026-12-26T12:30:22+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "‘Does Shreyas know where he stands?’ #INDvSL #INDvZIM",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/TpbDtnc9PrY",
+      "published": "2026-12-26T11:30:16+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "India vs Sri Lanka, 3rd T20I: Preview",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=vKRIoOsF6H8",
+      "published": "2026-12-26T03:30:38+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "True or False: Kohli to get 100 tons?",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/dn6-38Ir7OM",
+      "published": "2026-12-25T13:18:36+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "True or False: Kohli to get 100 tons? Rohit to open in the World Cup?",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=MBsCwVvDnZ0",
+      "published": "2026-12-25T12:06:55+00:00",
+      "emotional_hits": [
+        "world cup"
+      ]
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Cricbuzz's overs feature: A game-changer!",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/yEflABb1Meg",
+      "published": "2026-12-25T06:28:19+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "‘Ishan can do anything’ #INDvSL",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/T0AVmPRvfOc",
+      "published": "2026-12-25T04:31:18+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Sensational Ishan does whatever asked of him: Harsha Bhogle",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=6lv5L70ZYmU",
+      "published": "2026-12-25T03:30:08+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Cricbuzz Live: Ishan Kishan and the bowlers combine as India seal the series 2-0",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=c3OxiLmAvcU",
+      "published": "2026-12-24T18:48:05+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Cricbuzz Comm Box: India bowlers wreak havoc as half of Sri Lanka's side is back in the pavilion",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=9lHO1Kd93dM",
+      "published": "2026-12-24T18:23:19+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Cricbuzz Live: Ishan's 82 helps India pile on 191 against Sri Lanka | Can they clinch the series?",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=2l4u59pUX1o",
+      "published": "2026-12-24T18:08:35+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Cricbuzz Comm Box: Ishan Kishan rebuilds India innings after early blows | IND - 89/3 (10)",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=gc6BjkY8QK4",
+      "published": "2026-12-24T16:26:53+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Cricbuzz Live: Sri Lanka win toss, opt to bowl first vs unchanged India | 3 changes for SL",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=WNj4eB0SxIE",
+      "published": "2026-12-24T13:37:41+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Pathirana at ₹28 Cr ➡️ B-tier? @bhogleharsha rates the IPL auction buys! 🔨#IPLAuction2027 #IPL2027",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/G9s6B6WQGT4",
+      "published": "2026-12-23T14:30:16+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_cricbuzz",
+      "title": "Rating IPL’s Biggest Buys: Pathirana at ₹28 Cr, Stokes to KKR & more!",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=NCfj1BV3BiY",
+      "published": "2026-12-23T13:34:43+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Razor Rae fandom outdoes local Boland love | Unplayable Podcast",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=Ny82Ec7MWIQ",
+      "published": "2026-12-27T08:35:56+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Australia v New Zealand 2026-27 | Third Test | Day Two Highlights",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=4nWUH2qji74",
+      "published": "2026-12-27T08:00:00+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "OH MY WORD! Is that the catch of the summer?",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/p1KRXGenjb4",
+      "published": "2026-12-26T23:33:24+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Gutsy Kiwi calling paying off again | Unplayable Podcast",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=V3LJ1WVcFgg",
+      "published": "2026-12-26T07:39:13+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Australia v New Zealand 2026-27 | Third Test | Day One Highlights",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=C2Yb3ceO3rQ",
+      "published": "2026-12-26T07:30:00+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Signature skill: Analysing 'flexible' Smith's unique cover drive",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=hNGj7nJsj3U",
+      "published": "2026-12-24T10:30:15+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Pat and Trav take on the Girlhood Quiz 💅",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/L7YedFzJZYE",
+      "published": "2026-12-23T06:42:47+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Kiwi history! Unheralded quicks Rae, Fisher seal dramatic win | Unplayable Podcast",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=07MvzN2E3So",
+      "published": "2026-12-21T11:33:59+00:00",
+      "emotional_hits": [
+        "history"
+      ]
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Australia v New Zealand 2026-27 | Second Test | Day Five Highlights",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=6-6oZTb6zCI",
+      "published": "2026-12-21T09:15:59+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "A scorer's nightmare! 😵‍💫",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/8Z3fmyVX8vw",
+      "published": "2026-12-20T13:54:30+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Latest on injury-hit Aussies ahead of final-day climax | Unplayable Podcast",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=OEMAuJo5I5Y",
+      "published": "2026-12-20T10:06:59+00:00",
+      "emotional_hits": [
+        "injury"
+      ]
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Australia v New Zealand 2026-27 | Second Test | Day Four Highlights",
+      "summary": "",
+      "url": "https://www.youtube.com/watch?v=EOHYv8j8suU",
+      "published": "2026-12-20T09:08:25+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Jake Weatherald's perfect runout",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/wCvqIior_MU",
+      "published": "2026-12-20T04:51:21+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "In perfect sync 🤣",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/bY7E6-zBlK0",
+      "published": "2026-12-20T04:24:33+00:00",
+      "emotional_hits": []
+    },
+    {
+      "source": "yt_espncricinfo",
+      "title": "Starc's \"proper smell of the leather\" bouncer 😲",
+      "summary": "",
+      "url": "https://www.youtube.com/shorts/I675FAmow4E",
+      "published": "2026-12-20T01:08:35+00:00",
       "emotional_hits": []
     },
     {
       "source": "serper_reddit_cricket",
       "title": "ODI Cricket Is Back: The Comeback We Never Saw Coming!",
-      "summary": "Even the final ODI witnessed a full house. Perhaps ODI cricket isn't dying after all; it's making a comeback!",
+      "summary": "Has ODI cricket finally regained its lost glory? Even the final ODI witnessed a full house. Perhaps ODI cricket isn't dying after all; it's making a comeback! ...",
       "url": "https://www.reddit.com/r/IndiaCricket/comments/1ypgtxe/odi_cricket_is_back_the_comeback_we_never_saw/",
       "emotional_hits": [
         "comeback"
@@ -2437,8 +2685,8 @@
     {
       "source": "serper_reddit_cricket",
       "title": "'Your contribution has been immense': Gautam Gambhir ...",
-      "summary": "Gautam Gambhir paid a tribute to head physiotherapist. Gautam Gambhir gets emotional as long-serving Team India member bid : r/Cricket Join The Times of India:",
-      "url": "https://www.google.com/goto?url=CAESngEBxCJF18BCcVscWbt9DHDmJX4aiouENqSKw-gslfvWbhLC2zowmBANJp8yIbjr71EwM4eQ1xGFnUX6SJPQ5zxOQ4-MqmFByMDZmFlwVCOVEJGfH0OluiStdUGtuNMRhBNnZq_-acp5TzU_DbqlYVKI1MK0iMUMuh-2gQPDbyM-uqCfRfXzmIhXdpBVrNEKGvku-93A6Si-GrakoknMMQ&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
+      "summary": "Gautam Gambhir gets emotional as long-serving Team India member bid ・ physiotherapist Kamlesh Jain ・ a very different mental picture",
+      "url": "https://www.reddit.com/r/Cricket/comments/1yqa4as/the_times_of_india_your_contribution_has_been/",
       "emotional_hits": [
         "emotional"
       ]
@@ -2446,15 +2694,15 @@
     {
       "source": "serper_reddit_cricket",
       "title": "Robinson savours \"surreal\" No.1 ranking after triumphant ...",
-      "summary": "In 2026, he's played 5 matches. He's averaged in each match, in order, 11, 10, 4.37 (yes really), 13.8, 20.4.",
-      "url": "https://www.google.com/goto?url=CAESmwEBxCJF104Vv16RgyksMLYc3q7ZRYP1hs8vaE6cUQcMuPN7dh4fbvt7xcXWDwUPqgfvSshdi8wgq09RZpEUj31PW3VUsMrrK7XF1mwc2RAdoztVDKvGhoiMBuQhHKwDN9WYsTF4jY9AXK1dbjbyjI-8u424-zst__SvLOUzSfbBBMLTmdd3M3N6IACG4BKnFKwZq6Kx4H_n0uqAPg&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
+      "summary": "He seems to have pulled his socks up a bit when his wife got pregnant. Having said that it seems like there was something more personality based and/or ...",
+      "url": "https://www.reddit.com/r/Cricket/comments/1yruvou/robinson_savours_surreal_no1_ranking_after/",
       "emotional_hits": []
     },
     {
       "source": "serper_reddit_cricket",
       "title": "A crucial half century from Ishan Kishan off 37 balls",
-      "summary": "Ishan Kishan led East Zone is into the Finals of Duleep Trophy. Unreal & Exceptional comeback of Ishan. Ishan Kishan remains not out scoring 111 on Day 1 of ...",
-      "url": "https://www.google.com/goto?url=CAESpQEBxCJF13vcsjk_W-UKARncEBqAsfPSfnAznh1AtoV6vSisR0WvPO7HLEQ-gQTFq6hIZp_XNfC0osMXJkkckAYvdTdokSD1iWJl0j_mEO5f01_C3MIyKv82HwEZ2RkVWun5nIpw-y9Ldvhb4ovODAaqwa7pUTjRbYkpC3RQ2hry6jcxu7tVy_FnZPoh1w1f7b9uOBQm1oeXJLvzrhdSTHWPcp1fmtM&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
+      "summary": "An Indian cricket player, Ishan Kishan, scores 53 runs off. Unreal & Exceptional comeback of Ishan Kishan. Ishan Kishan remains not out scoring 111 on Day 1 of ...",
+      "url": "https://www.google.com/goto?url=CAESpQEBxCJF1-gLyZnp3c_DVH0AWRTgnLb4yM9LNbvhhPyYuVNTKYxtcqUdRV5f0uwDm38HC0ivUvP5mXHsDEQnJbHMaf6nMKWWlPWLqjEWAO37z0Ybr_asV8VB26IW90IEmdeSFo8WQ-2SUnTXGbThy15ilKOFvMm0fmKIMBIDdPKkAEBs8w2niT3xHX5JtzhQO4YxzjN5m8y6tddmDubcOStrSGB6T5A&gsessionid=ltPpKzRZomH0io2dRmABaocplnwFr09VMH6CykucLlgBktQdis8o1A",
       "emotional_hits": [
         "comeback",
         "century"
@@ -2463,8 +2711,8 @@
     {
       "source": "serper_reddit_cricket",
       "title": "'Should not be dropped': Sunil Gavaskar's blunt verdict on ...",
-      "summary": "Shreyas Iyer post his comeback in 28 innings averages 29.92 striking at 151.16 (has been given a consistent run of matches) Samson in 2026 in 30 innings",
-      "url": "https://www.google.com/goto?url=CAESnAEBxCJF11C065n1k6U6SWimrj2y6wb_dLkjW2NGmYpODPgDRDncdWXkvsjOw2dxN-1c7Ja3R_mMhX1na0l4wJvLgOsRxAms1AQZNIq1dg683HJVchjfDKCl-PkWtK4FrQ4Aa38YnC_ieOaDPgl0lEWP4MJ9xmmlRJgX6-vLWhe9xcVURi0xruqg4ZpDDpFPlldejoOkR7UW4tdr7Qw&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
+      "summary": "Shreyas Iyer post his comeback in 28 innings averages 29.92 striking at 151.16 (has been given a consistent run of matches). Samson in 2026",
+      "url": "https://www.google.com/goto?url=CAESnAEBxCJF1-ZOWynSEVqjmiNU-IUpC5X2pR_CyS00TAzbMN0FWg6432StK0V3Sf6bPgUpTGik9NYY4hpaCVlUA6rJG_wgteBfku5BX-H-_TZ568RcPDpWLpZYFc4IRFFROvCT3yz3sgMmdFated6Piqlaxe-mC9ejcmruwpQA0Pa1m8UgBQoiAoxmZ_JmzJh4SEp-9MGg1R33D2ObkPA&gsessionid=ltPpKzRZomH0io2dRmABaocplnwFr09VMH6CykucLlgBktQdis8o1A",
       "emotional_hits": [
         "comeback",
         "dropped"
@@ -2473,15 +2721,18 @@
     {
       "source": "serper_reddit_cricket",
       "title": "One step more closer!!! : r/IndiaCricket",
-      "summary": "This is where the whole thing started. P.S who's right or wrong. That's for you to judge from your own perspective.[Highlights].",
-      "url": "https://www.google.com/goto?url=CAESkAEBxCJF131D1D10uUyDD_4kcJRKgbOJGZU-8ifIWhPcjfjFlmLVW2Hdwng6OCfCAu1ZuA9t-J4PvxUxyOwb0VmeNMmMmG03oKy2h6fK69RxlhONV58s52qiWhA5jctRBdg3r_sYJbeu-4v6X66pjy-6fUIh66nKIN_79KGEVApd1OJLxh0ezi6-57PSwPdFlBc&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
-      "emotional_hits": []
+      "summary": "This man need criticism and pressure to perform !! Can this guy make a comeback? Can we make a comeback r/IndiaCricket. Is it just me or there's not much Hype ...",
+      "url": "https://www.google.com/goto?url=CAESkAEBxCJF13sV4pjRkRKGg7RaHIcMZG46kA2P6-MRnl3FwQDQhy3jDdqsleuHO02swK3uJNBTrUy4cxfWZ2aZhc2ZA8MyEoudby7HjmWmnIz-zFR3z35Cc7LxxdrRLRkmaYzNqHjm6Jj3OIvbsYPtehoTXxe2nsLPSZKvcHKdi6atayBHLln3VJkGhAte_ACoWV0&gsessionid=ltPpKzRZomH0io2dRmABaocplnwFr09VMH6CykucLlgBktQdis8o1A",
+      "emotional_hits": [
+        "comeback",
+        "criticism"
+      ]
     },
     {
       "source": "serper_reddit_cricket",
       "title": "Harsha expresses concerns on the pitches of VHT, what's ...",
       "summary": "We need to seriously reconsider the pitches. Our players grow up playing on these pitches and then struggle on any pitch where the ball does something.",
-      "url": "https://www.google.com/goto?url=CAESpQEBxCJF1-dPdD6cy_vyV7ORA1XWWR17M1hixIotzyU4ok8wvZIxH3eK5ERg_XASRGZHGWrr8J9hRWmvtk7XY8STTCXx_6MBwRLzIHWUGmoDQ6Qj--V6-zyF3UVaMmozZnrKSg1b4pyja1bBXUe7difNQ6WBxI3_gxf1pL1IuNomu9q7gYOqf6qcPje36ixEUztaIbY-AyAfjfB9H16Onfo4fiV9Ep8&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
+      "url": "https://www.google.com/goto?url=CAESpQEBxCJF1yJcklMFs6-ggUDcih9jQp9cF6aPquVjr5BxQWCuDWKjfZ45AlInTTGJD1vJd5Z0L5W056_yvrc9udD4591e5NVXqxipKbyGhRQ2FHX4Yldl9WppMIrZptG7C9pMJqRYTC4bT2t1pZgh8lfaNDiX-HCMPN1TvdZ9cj00jrYuUL5mEH7VdoKJRSbRHGkPo8QBEAHt6eyk_iIAwh9rMDpn-2g&gsessionid=ltPpKzRZomH0io2dRmABaocplnwFr09VMH6CykucLlgBktQdis8o1A",
       "emotional_hits": [
         "struggle"
       ]
@@ -2489,12 +2740,21 @@
     {
       "source": "serper_reddit_cricket",
       "title": "Well looks like BCCI selectors are playing musical ...",
-      "summary": "Well looks like BCCI selectors are playing musical charades with Shreyas or else Shreyas only plays like Captain.",
-      "url": "https://www.google.com/goto?url=CAESoAEBxCJF10_a9RgpgN0brER_qHJRA_lHHZ7MOOYup3yf9OFtYKz9VmjmMQ_E8wuQEFoI7OSqg9pxk64YAse_WZZcs9Igbh8BWGt0uCQScaq-7ch4EGeSozQ3LUCvYyNesxy70YE3yKmWqURyZyMkCvroiRzzNvOXdtbZZp7NJJOeyjWQJq683WqxXljFCMHaDkjF3xtkJo98GcMN86L5BsSj&gsessionid=B0JHZQHTQqGVwuQRa37A9lA5QJDvdFg_0Y6oezQ3_WpJpfnvRwlArg",
-      "emotional_hits": []
+      "summary": "BCCI selectors are playing musical charades with Shreyas. BCCI Shuts Door On Comeback r/IndiaCricket. The BCCI's handling of players has been appalling if not ...",
+      "url": "https://www.google.com/goto?url=CAESoAEBxCJF10BwyuBfNp8Ur7tYofbdo5Lq3aeWKmCfxdHZ42vHEJB9LMePZpq4cD5Bm4Q1c_5HM5AjF-XvQcP6ONZdlcpcIIclPDWimS5aYSKK22ZMQqQSxmN5kD3oScttuL5Lj7CYLe8_2qYFvkuz3gkN-yeijq4UHQjDKY2lfXZuNcxIzQYdEuhM5r2GwSJT5SEDNokCeP6I3bqc_n8RjM0y&gsessionid=ltPpKzRZomH0io2dRmABaocplnwFr09VMH6CykucLlgBktQdis8o1A",
+      "emotional_hits": [
+        "comeback"
+      ]
     }
   ],
   "algorithm_articles": [
+    {
+      "source": "gnews_ig_algo",
+      "title": "Instagram vs. TikTok in 2026: What Does the Data Say You Should Do? - Metricool",
+      "summary": "Instagram vs. TikTok in 2026: What Does the Data Say You Should Do? Metricool",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1TMWZ6U2REcUtZbVhRbURFNHI1ZTZ4Y2VNUGNLOXgxSHM2ZXNlX05JTEFyZHotdV9HbUJ3TXNFUjYwRmJVLVhXX3RIUkFsQ0lLbFFyYQ?oc=5",
+      "published": "Wed, 23 Dec 2026 08:00:00 GMT"
+    },
     {
       "source": "gnews_ig_algo",
       "title": "The best time to post on Instagram [2027 data] - Hootsuite Blog",
@@ -2515,13 +2775,6 @@
       "summary": "Beat the IG Algorithm: How to Make Sure Your Content Gets Seen Backstage",
       "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQZTdOTDloV0g5RUxVX0lrRDJaTzNpUnNyUkFiS19xcUxCVVBlYTBxUHRyRF9id3YyMWxSY1NzaDFzRG9NQllZeXhzM3JtNlhjNnhOZTlwV0FQbVlEQUlPWnU2SlEybGtNTDB4cEswRUVLd0lUYkJoS1dEc3ViWU1NM1ZLX1BIVjJ2YlNZ?oc=5",
       "published": "Fri, 10 Apr 2026 07:00:00 GMT"
-    },
-    {
-      "source": "gnews_ig_algo",
-      "title": "Instagram vs. TikTok in 2026: What Does the Data Say You Should Do? - Metricool",
-      "summary": "Instagram vs. TikTok in 2026: What Does the Data Say You Should Do? Metricool",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1TMWZ6U2REcUtZbVhRbURFNHI1ZTZ4Y2VNUGNLOXgxSHM2ZXNlX05JTEFyZHotdV9HbUJ3TXNFUjYwRmJVLVhXX3RIUkFsQ0lLbFFyYQ?oc=5",
-      "published": "Mon, 13 Jul 2026 23:20:21 GMT"
     },
     {
       "source": "gnews_ig_algo",
@@ -2742,16 +2995,16 @@
     }
   ],
   "google_trends_in": [
-    "मंत्री",
-    "melbourne city fc vs auckland fc",
-    "सकरमाउथ कैटफिश",
-    "uday saharan",
-    "డేవిడ్ వార్నర్",
-    "टेंबा बावुमा",
-    "gujarat vs mumbai",
-    "australia national cricket team vs new zealand national cricket team",
-    "ऑस्ट्रेलिया राष्ट्रीय क्रिकेट टीम बनाम न्यूज़ीलैंड क्रिकेट टीम",
-    "వెండి"
+    "उदय सहारन",
+    "adelaide united vs central coast mariners",
+    "বেতন",
+    "జెండా",
+    "matt hennig",
+    "શ્રીલંકા રાષ્ટ્રીય ક્રિકેટ ટીમ",
+    "harry brook",
+    "exam city intimation slip rrb ntpc ug",
+    "ग्लेन फिलिप्स",
+    "rld"
   ],
   "yt_search_intent": [
     "indian cricketer struggle",

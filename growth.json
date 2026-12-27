@@ -246,9 +246,9 @@
     }
   },
   "growth_intel": {
-    "updated_at": "2026-12-27T07:20:59+00:00",
-    "sources_ok": 12,
-    "total_items_scraped": 353,
+    "updated_at": "2026-12-27T09:39:37+00:00",
+    "sources_ok": 14,
+    "total_items_scraped": 383,
     "winning_sub_niche": "women_in_blue",
     "top_5_heroes": [
       {
@@ -259,7 +259,7 @@
       {
         "hero": "Ishan Kishan",
         "score": 84,
-        "why_now": "8 live articles (4 emotional) · 15,046 7-day Wiki searches · 2.3x search spike · low Instagram saturation"
+        "why_now": "10 live articles (4 emotional) · 15,046 7-day Wiki searches · 2.3x search spike · low Instagram saturation"
       },
       {
         "hero": "Smriti Mandhana",
