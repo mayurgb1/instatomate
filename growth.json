@@ -222,41 +222,37 @@
     }
   },
   "growth_intel": {
-    "updated_at": "2026-12-26T16:41:38+00:00",
-    "sources_ok": 15,
-    "total_items_scraped": 431,
+    "updated_at": "2026-12-27T07:20:59+00:00",
+    "sources_ok": 12,
+    "total_items_scraped": 353,
     "winning_sub_niche": "women_in_blue",
     "top_5_heroes": [
       {
+        "hero": "Shafali Verma",
+        "score": 93,
+        "why_now": "6 live articles (4 emotional) · 7,138 7d Wiki · 3.2x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+      },
+      {
         "hero": "Ishan Kishan",
-        "score": 86,
-        "why_now": "14 live articles (5 emotional) · 15,470 7-day Wiki searches · 2.5x search spike · low Instagram saturation"
+        "score": 84,
+        "why_now": "8 live articles (4 emotional) · 15,046 7-day Wiki searches · 2.3x search spike · low Instagram saturation"
       },
       {
         "hero": "Smriti Mandhana",
-        "score": 85,
-        "why_now": "6 live articles (4 emotional) · 17,706 7-day Wiki searches · 1.9x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+        "score": 78,
+        "why_now": "7 live articles (6 emotional) · 17,584 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation"
       },
       {
-        "hero": "Tilak Varma",
-        "score": 84,
-        "why_now": "4 live articles (1 emotional) · 6,404 7d Wiki · 3.1x search spike · low Instagram saturation"
-      },
-      {
-        "hero": "Varun Chakravarthy",
-        "score": 83,
-        "why_now": "3 live articles (2 emotional) · 5,388 7d Wiki · 4.4x search spike · low Instagram saturation"
+        "hero": "Richa Ghosh",
+        "score": 73,
+        "why_now": "3 live articles (2 emotional) · 1,735 7d Wiki · 1.8x search spike · high-share niche (women_in_blue) · low Instagram saturation"
       },
       {
         "hero": "Harmanpreet Kaur",
         "score": 71,
-        "why_now": "3 live articles (3 emotional) · 6,623 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "3 live articles (3 emotional) · 5,948 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
       }
     ],
-    "top_directives": [
-      "Every Reel MUST target a specific DM recipient ('Yeh us papa/maa/behen/dost ko bhejo') + pick underserved emotional stories (Women in Blue / prodigy comebacks), NOT recycled male cliches.",
-      "Keep Reels strictly 25-28s (so 13s watch = ~50% completion) with an immediate 0-2s concrete childhood wound/object hook.",
-      "Keep the Rinku Solo-HD visual style (Like/Reach 3.89% proves viewers enjoy the art — fix topic freshness & DM-share trigger)."
-    ]
+    "top_directives": []
   }
 }
