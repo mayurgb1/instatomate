@@ -10,3 +10,4 @@ reel_downloader/
 cron curls
 
 tools/puppet_reel/out/
+tools/puppet_reel/bgm.mp3

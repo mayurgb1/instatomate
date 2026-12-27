@@ -368,6 +368,44 @@ def _upload_to_drive(mp4_path: Path, page_key: str, title: str) -> str:
     return created["id"]
 
 
+def mix_bgm_under_voice(
+    voice_wav: Path,
+    bgm_path: Path,
+    duration_s: float,
+    out_wav: Path,
+    bgm_volume: float = 0.72,
+    bgm_start_s: float = 0.0,
+) -> Path:
+    """Mix BGM softly under voice_track.wav with vocal-pocket EQ and sidechain ducking."""
+    dur = max(0.5, float(duration_s))
+    fade_out_d = min(1.4, dur * 0.2)
+    fade_out_st = max(0.0, dur - fade_out_d)
+    start_s = max(0.0, float(bgm_start_s))
+    vol = max(0.0, float(bgm_volume))
+    fc = (
+        f"[0:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[sc][vox];"
+        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,atrim={start_s:.3f}:{start_s + dur:.3f},"
+        f"asetpts=PTS-STARTPTS,highpass=f=85,equalizer=f=1700:width_type=o:w=1.6:g=-4.5,"
+        f"acompressor=threshold=-22dB:ratio=3.5:attack=20:release=280:makeup=2,"
+        f"volume={vol:.3f},afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.3f}:d={fade_out_d:.3f}[mraw];"
+        f"[mraw][sc]sidechaincompress=threshold=0.06:ratio=2.4:attack=35:release=360[mduck];"
+        f"[vox][mduck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+        f"alimiter=limit=0.93[out]"
+    )
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-i", str(voice_wav),
+            "-stream_loop", "-1", "-i", str(bgm_path),
+            "-filter_complex", fc,
+            "-map", "[out]", "-ar", "48000", "-ac", "2",
+            str(out_wav),
+        ],
+        check=True,
+    )
+    return out_wav
+
+
 def main(argv=None) -> int:
     t0 = time.time()
     load_dotenv(REPO_ROOT / ".env")
@@ -376,6 +414,10 @@ def main(argv=None) -> int:
     ap.add_argument("--page", default="", help="Config page key for --upload-drive")
     ap.add_argument("--upload-drive", action="store_true", help="Upload finished MP4 to the page's Google Drive folder")
     ap.add_argument("--no-send", action="store_true")
+    ap.add_argument("--bgm", default=str(HERE / "bgm.mp3"), help="Optional BGM track path (auto-used if present)")
+    ap.add_argument("--bgm-vol", type=float, default=0.72, help="BGM level after compression (before sidechain duck)")
+    ap.add_argument("--bgm-start", type=float, default=0.0, help="BGM start offset in seconds")
+    ap.add_argument("--no-bgm", action="store_true", help="Disable BGM mixing even if bgm.mp3 exists")
     args = ap.parse_args(argv)
 
     work_dir = Path(args.work_dir).resolve()
@@ -427,14 +469,24 @@ def main(argv=None) -> int:
     concat_txt = clips_dir / "concat.txt"
     concat_txt.write_text("\n".join(f"file '{sf}'" for sf in seg_files) + "\n", encoding="utf-8")
 
+    total_dur = sum(frame_counts) / float(FPS)
+    voice_wav = work_dir / "voice_track.wav"
+    audio_in = voice_wav
+    bgm_path = Path(args.bgm) if args.bgm else None
+    if not args.no_bgm and bgm_path and bgm_path.exists():
+        audio_in = mix_bgm_under_voice(
+            voice_wav, bgm_path, total_dur, work_dir / "voice_with_bgm.wav",
+            bgm_volume=args.bgm_vol, bgm_start_s=args.bgm_start,
+        )
+        print(f"BGM MIXED: {bgm_path.name} (start={args.bgm_start:.1f}s, vol={args.bgm_vol:.2f})")
+
     out_mp4 = work_dir / "final_puppet_reel.mp4"
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
-         "-i", str(work_dir / "voice_track.wav"),
+         "-i", str(audio_in),
          "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4)],
         check=True,
     )
-    total_dur = sum(frame_counts) / float(FPS)
     print(f"MULTIPROCESS RENDER DONE ({total_dur:.1f}s reel) in {time.time() - t0:.1f}s -> {out_mp4}")
 
     qa_jpg = work_dir / "qa_strip.jpg"
