@@ -1,41 +1,41 @@
 {
-  "updated_at": "2026-12-26T15:36:03+00:00",
+  "updated_at": "2026-12-27T07:32:08+00:00",
   "pages": {
     "page2": {
-      "updated_at": "2026-12-26T15:36:03+00:00",
+      "updated_at": "2026-12-27T07:32:08+00:00",
       "page_name": "Jersey Unfolded",
       "username": "jersey_unfolded",
-      "followers_count": 5,
+      "followers_count": 4,
       "follows_count": 10,
-      "media_count": 5,
-      "followers_delta": 0,
-      "followers_delta_today": 0,
-      "posts_today": 2,
+      "media_count": 6,
+      "followers_delta": -1,
+      "followers_delta_today": -1,
+      "posts_today": 1,
       "daily_quota": 2,
       "queue_remaining": 0,
       "runway_days": 0.0,
       "milestone": {
         "target": 100,
         "target_label": "100",
-        "pct": 5,
+        "pct": 4,
         "bar": "░░░░░░░░░░",
         "stage": "🌱 Warm-Up"
       },
-      "recent_reels_count": 5,
-      "views": 2590,
-      "reach": 2237,
-      "likes": 87,
-      "comments": 4,
-      "saves": 3,
+      "recent_reels_count": 6,
+      "views": 3913,
+      "reach": 3334,
+      "likes": 120,
+      "comments": 5,
+      "saves": 4,
       "shares": 0,
-      "avg_replay_x": 1.19,
-      "avg_watch_time_s": 11.03,
-      "like_rate_pct": 3.89,
+      "avg_replay_x": 1.2,
+      "avg_watch_time_s": 10.95,
+      "like_rate_pct": 3.6,
       "share_rate_pct": 0.0,
       "growth_brain": {
         "status": "optimizing",
         "art_validated": true,
-        "bottleneck": "Avg watch 11.0s + 0 shares",
+        "bottleneck": "Avg watch 10.9s + 0 shares",
         "next_action": "Tight 24-28s staccato story + relational DM-share + next-hero follow hook + 4-5 laser tags",
         "target_words_min": 70,
         "target_words_max": 86,
@@ -46,26 +46,37 @@
         "comment_cta_mode": "personal life question + relational DM share + next-hero follow hook (4-5 hashtags)"
       },
       "best_reel": {
-        "id": "18007704920805667",
-        "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-        "views": 1209,
-        "reach": 1044,
-        "replay_x": 1.16,
+        "id": "17922587664512394",
+        "hook": "275 rupaye ki fees nahi thi, maa-baap se sirf weekends pe milta tha. 🏏",
+        "views": 1266,
+        "reach": 1051,
+        "replay_x": 1.2,
         "shares": 0,
         "saves": 1,
-        "permalink": "https://www.instagram.com/reel/DhVmyKzsB82/"
+        "permalink": "https://www.instagram.com/reel/Dhaun9Xtryi/"
       },
       "top_hooks": [
+        "275 rupaye ki fees nahi thi, maa-baap se sirf weekends pe milta tha. 🏏",
         "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
-        "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏",
-        "Raat ko pani puri ka thela, subah maali ka tent — aur phir Test mein dohra shatak! 🏏🔥"
+        "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏"
       ],
       "recent_reels": [
+        {
+          "id": "17922587664512394",
+          "hook": "275 rupaye ki fees nahi thi, maa-baap se sirf weekends pe milta tha. 🏏",
+          "views": 1266,
+          "reach": 1051,
+          "replay_x": 1.2,
+          "avg_watch_time_s": 9.47,
+          "saves": 1,
+          "shares": 0,
+          "permalink": "https://www.instagram.com/reel/Dhaun9Xtryi/"
+        },
         {
           "id": "18007704920805667",
           "hook": "Jhaadu-pochhe se 5 chakke tak: Rinku Singh ki unbelievable kahani! 🧹✨",
           "views": 1209,
-          "reach": 1044,
+          "reach": 1046,
           "replay_x": 1.16,
           "avg_watch_time_s": 13.73,
           "saves": 1,
@@ -76,7 +87,7 @@
           "id": "18080278979782637",
           "hook": "Platform pe ticket puncher se World Cup six tak ka safar! 🚂🏏",
           "views": 1173,
-          "reach": 1020,
+          "reach": 1021,
           "replay_x": 1.15,
           "avg_watch_time_s": 9.85,
           "saves": 2,
@@ -89,7 +100,7 @@
           "views": 136,
           "reach": 118,
           "replay_x": 1.15,
-          "avg_watch_time_s": 10.52,
+          "avg_watch_time_s": 10.47,
           "saves": 0,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhYGrNUhepm/"
@@ -97,24 +108,24 @@
         {
           "id": "18133611425488577",
           "hook": "Raat teen baje phone baja — sab khatam ho gaya. 💔",
-          "views": 72,
-          "reach": 55,
-          "replay_x": 1.31,
-          "avg_watch_time_s": 10.02,
+          "views": 129,
+          "reach": 98,
+          "replay_x": 1.32,
+          "avg_watch_time_s": 11.23,
           "saves": 0,
           "shares": 0,
           "permalink": "https://www.instagram.com/reel/DhZ0kN-MkuW/"
         },
         {
-          "id": "18114108350356610",
-          "hook": "Maa ki qurbani aur pita ka bharosa rang laya. Dhruv ne apni mehnat se poore desh ka dil je",
+          "id": "18295392322295581",
+          "hook": "Right-handed ladki ne bhai ko dekh kar left se bat pakda. 🏏",
           "views": 0,
           "reach": 0,
           "replay_x": 0.0,
           "avg_watch_time_s": 0.0,
           "saves": 0,
           "shares": 0,
-          "permalink": "https://www.instagram.com/reel/Dhar501NGb3/"
+          "permalink": "https://www.instagram.com/reel/DhcZUrjBjNO/"
         }
       ],
       "history": [
@@ -215,6 +226,19 @@
           "avg_replay_x": 1.19,
           "avg_watch_time_s": 11.03,
           "saves": 3,
+          "shares": 0,
+          "queue_remaining": 0
+        },
+        {
+          "ts": "2026-12-27T07:32:08+00:00",
+          "day": "2026-12-27",
+          "followers": 4,
+          "media_count": 6,
+          "views": 3913,
+          "reach": 3334,
+          "avg_replay_x": 1.2,
+          "avg_watch_time_s": 10.95,
+          "saves": 4,
           "shares": 0,
           "queue_remaining": 0
         }
