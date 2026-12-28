@@ -18,8 +18,8 @@
       },
       "2026-12-28": {
         "empty_alerted": true,
-        "posts": 1,
-        "prompts": 1
+        "posts": 2,
+        "prompts": 2
       }
     },
     "page2": {
@@ -524,6 +524,28 @@
       "status": "skipped",
       "txt_id": null,
       "updated_at": "2026-12-24T06:33:10+00:00"
+    },
+    "1RYTI6M-wCCO7Omc3M0tvPW7MX-asrFvy": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-28T15:17:18+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "My parents measure my feet every night to check if I’m still human... 💀\n\nA dark 3D animated horror story about a village with a terrifying rule for survival.\n\nWho would you trust: the boy inside or the one at the door? 👇\n\n#horroranimation #darkstories #pishachini #hindighoststories #mysteryanimation #urbanlegends #plotwist #storytimehorror #scaryrules #3danimation #reelsviral #horrorcommunity #bhootkikahani #trendingreels #explorepage",
+      "container_id": "18124929452098148",
+      "last_autopost_alert_at": "2026-12-28T15:30:02+00:00",
+      "last_heartbeat": "2026-12-28T15:16:12+00:00",
+      "last_reminder_at": "2026-12-28T15:11:11+00:00",
+      "listen_since": "2026-12-28T14:46:04+00:00",
+      "media_id": "18147510463614371",
+      "message_id": 267,
+      "name": "2026-12-28_1926.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhfzawOvVZf/",
+      "queued_at": "2026-12-28T14:46:03+00:00",
+      "queued_day": "2026-12-28",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-28T15:32:33+00:00"
     },
     "1Rf8SrEkGx2jRZJ6IOVVgF4UBxoutFavx": {
       "attempts": 1,
@@ -1031,7 +1053,10 @@
     "1yy0vU949IjhpyxV7x2IAvN3t7K3y8Bwv",
     "1y2ym2CSNs3cNYpAgzAVaWIMNJfuLgSKF",
     "16EATt2jWvEuI0XSY8-PIT96Rx7oQKexC",
-    "1NMrzyGVIkhzU32D9MqBWdekk09-G4ocr"
+    "1NMrzyGVIkhzU32D9MqBWdekk09-G4ocr",
+    "14FQMhXaNy4yUhObYbiez6ssE8x5xMsO3",
+    "1DZWM3Ic4jW_oV66fjLKKELrIMPzKOSIf",
+    "1nxxJ-7Z6Qe71cNBmIhkzSxDTyrWXBZRw"
   ],
   "slots_done": {
     "page1": [
@@ -1053,7 +1078,8 @@
       "2026-12-28 02:00",
       "2026-12-28 12:00",
       "2026-12-28 17:45",
-      "2026-12-28 19:00"
+      "2026-12-28 19:00",
+      "2026-12-28 20:15"
     ],
     "page2": [
       "2026-12-25 13:00",
