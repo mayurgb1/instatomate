@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-28T10:37:38+00:00",
+  "generated_at": "2026-12-29T10:15:14+00:00",
   "channel": "@jersey_unfolded",
   "scrape_summary": {
-    "sources_ok": 14,
+    "sources_ok": 15,
     "sources_total": 15,
     "source_status": {
-      "indian_express": "HTTP 403 (0)",
+      "indian_express": "ok (45)",
       "the_hindu": "ok (45)",
       "ndtv_cricket": "ok (20)",
       "toi_cricket": "ok (20)",
@@ -16,24 +16,24 @@
       "yt_cricbuzz": "ok (15)",
       "yt_espncricinfo": "ok (15)",
       "gnews_ig_algo": "ok (39)",
-      "gnews_shorts_algo": "ok (43)",
+      "gnews_shorts_algo": "ok (42)",
       "gtrends_in": "ok (10)",
       "yt_suggest": "ok (9)",
-      "reddit_live": "serper_reddit_ok (9)"
+      "reddit_live": "serper_reddit_ok (10)"
     },
-    "total_cricket_items": 302,
+    "total_cricket_items": 347,
     "total_algo_items": 79,
     "google_trends_in": [
-      "new ott release movies",
-      "result",
-      "मेलबोर्न क्रिकेट मैदान",
-      "hdfc merchant services disruption news",
-      "high court of jammu and kashmir, srinagar",
-      "bt86",
-      "ಶನಿ",
-      "ఇరాన్",
-      "बकाया",
-      "sydney thunder"
+      "glenn maxwell",
+      "శ్రీలక్ష్మి కనకాల",
+      "harry brook",
+      "kagiso rabada",
+      "उत्तर प्रदेश",
+      "jee main",
+      "pf withdrawal via upi atm",
+      "ടിനി ടോം",
+      "best tamil movies 2026",
+      "new covid variant pj 2.1"
     ],
     "yt_search_intent": [
       "indian cricketer struggle",
@@ -80,18 +80,28 @@
       },
       {
         "source": "gnews_ig_algo",
+        "title": "Beat the IG Algorithm: How to Make Sure Your Content Gets Seen - Backstage",
+        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQZTdOTDloV0g5RUxVX0lrRDJaTzNpUnNyUkFiS19xcUxCVVBlYTBxUHRyRF9id3YyMWxSY1NzaDFzRG9NQllZeXhzM3JtNlhjNnhOZTlwV0FQbVlEQUlPWnU2SlEybGtNTDB4cEswRUVLd0lUYkJoS1dEc3ViWU1NM1ZLX1BIVjJ2YlNZ?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
         "title": "Instagram Algorithm 2026: What You Need To Know - Shopify",
         "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFA4VUJfSUdFeHVsYnBTUHdGUDBPVW1IUGlPOEQ2S2swakM2WmpKLV94VWJpcWJZU1lNNFZ0STc3aTNFTDQybGd2TzNBTXAxTzRhblNPQ0FoYl9FNWt5?oc=5"
       },
       {
         "source": "gnews_ig_algo",
-        "title": "Best Time To Post Reels on Instagram 2026 (Upload Guide) - DemandSage",
-        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1ZLVh2STh3SGhUU1RIV3Q2NEV0MGNRXzU4LTNQRWlWb2oxSWZia3RXQWpscjNCWFFVZVdXbFNJeDFsMUxfc2NXZkFMaTZLRFdTNWs5TnhUdFRNZk9JOV9DUHpBVTh3SmExenc?oc=5"
+        "title": "Where to Buy Instagram Views for Reels in 2026 - InsideNoVa",
+        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOXzY2OWMyM203WWNwTnpDWUM0amlfLUg1TmF5akxtdV9GanNTTUNSYVcwUlBENmVuZ3FDSmdaeWI2ci1XaENMc2NHem0xcXItZWlMSF9rUV9mM2xSVXlEZ1d4a2NBRy1yckZoVDg5NDM1ZV9Tcl8zQm5JcldLQ3oyZjhCMEotcU90czZBMWpna0RTdFQxNm92SUtJOVlPdw?oc=5"
       },
       {
         "source": "gnews_ig_algo",
-        "title": "11 social video metrics you need to track in 2026 - Hootsuite Blog",
-        "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5vU09qS0stZ001RlE5cHh5YmFTUUd0Q203T2txdmxGeFJpbUJua1dfT01JOTZYa0F2aG1vWnhVenNEb0lyNmd1eUNoZ092b3dsdm5tQ1N2SzIwd3dq?oc=5"
+        "title": "Instagram “Sends per Reach” Playbook: Designing Posts People Send In DMs - Influencer Marketing Hub",
+        "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1CamhPemg4c29pLVVpZ1A5VG9LY0RDd0h4cnN6aHpsdFZVeEY2eG9VVHpxRWxweXNCZ2NRQTlDNmJERVNhRTdtUGh5NTI0NkhPZDE2VTJQWmpnZklES0YxVjFCaS1TcHUxcmp5UHUzZU5JX0J3Nkc1SlVB?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
+        "title": "How to Promote Your Instagram Reels in the Age of Attention Scarcity - Modern Diplomacy",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQaUhVVmRNU1FxTFJ5UzBQbnZ5bG5VQlJySS02WDZJeUYwUzFkNzV4MER3bkVWZTVEUWpqWFctY1ctdTk4bG9lMDVvM1l4aEgxa2puSXVSUFJ0SmttV0c2cjNZbTlsb2wzbGp2aEtDRTE5b1ZDVVFmZjhTN2lORnlMWEg5OGdPaHV5SUU0T2JNNm5kbFdOS1ZPYjhjRFp1LUZVZVY4ck1EZm9ORkU?oc=5"
       },
       {
         "source": "gnews_ig_algo",
@@ -100,75 +110,47 @@
       },
       {
         "source": "gnews_ig_algo",
-        "title": "Beat the IG Algorithm: How to Make Sure Your Content Gets Seen - Backstage",
-        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQZTdOTDloV0g5RUxVX0lrRDJaTzNpUnNyUkFiS19xcUxCVVBlYTBxUHRyRF9id3YyMWxSY1NzaDFzRG9NQllZeXhzM3JtNlhjNnhOZTlwV0FQbVlEQUlPWnU2SlEybGtNTDB4cEswRUVLd0lUYkJoS1dEc3ViWU1NM1ZLX1BIVjJ2YlNZ?oc=5"
-      },
-      {
-        "source": "gnews_ig_algo",
-        "title": "How to make short-form videos that stand out in 2026 - Hootsuite Blog",
-        "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9QeEVxYi1BbjFld2EycW5wRnJQeWFRWXVPQ0xiTmVJaWV4Rnd4RlRiVjVqS0RwM0l4bXJRUmx1bDA3OW9FU3QyTUx0bng2U0tjWEtFa0tZYw?oc=5"
-      },
-      {
-        "source": "gnews_ig_algo",
-        "title": "Where to Buy Instagram Views for Reels in 2026 - InsideNoVa",
-        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOXzY2OWMyM203WWNwTnpDWUM0amlfLUg1TmF5akxtdV9GanNTTUNSYVcwUlBENmVuZ3FDSmdaeWI2ci1XaENMc2NHem0xcXItZWlMSF9rUV9mM2xSVXlEZ1d4a2NBRy1yckZoVDg5NDM1ZV9Tcl8zQm5JcldLQ3oyZjhCMEotcU90czZBMWpna0RTdFQxNm92SUtJOVlPdw?oc=5"
+        "title": "Best Time To Post Reels on Instagram 2026 (Upload Guide) - DemandSage",
+        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1ZLVh2STh3SGhUU1RIV3Q2NEV0MGNRXzU4LTNQRWlWb2oxSWZia3RXQWpscjNCWFFVZVdXbFNJeDFsMUxfc2NXZkFMaTZLRFdTNWs5TnhUdFRNZk9JOV9DUHpBVTh3SmExenc?oc=5"
       }
     ]
   },
   "top_opportunities": [
     {
-      "hero": "Tilak Varma",
-      "viral_score": 90,
-      "already_produced": false,
-      "sub_niche": "underdog_comeback",
-      "saturation": "low",
-      "wiki_views_7d": 9664,
-      "wiki_velocity_x": 4.27,
-      "live_mentions": 5,
-      "emotional_mentions": 4,
-      "google_trends_hit": false,
-      "why_now": "5 live articles (4 emotional) · 9,664 7d Wiki · 4.3x search spike · low Instagram saturation",
-      "top_headlines": [
-        "Tilak Varma Dominated Partnership But Shreyas Iyer Won Sunil Gavaskar's Heart. Here's Why",
-        "Indian Cricket Team Scripts History, Shatters Own T20I World Record",
-        "Tilak Varma Shatters Record, Becomes Youngest Indian To Achieve This Feat"
-      ],
-      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!"
-    },
-    {
       "hero": "Shafali Verma",
-      "viral_score": 85,
+      "viral_score": 88,
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 7741,
-      "wiki_velocity_x": 3.52,
-      "live_mentions": 2,
+      "wiki_views_7d": 7941,
+      "wiki_velocity_x": 3.64,
+      "live_mentions": 3,
       "emotional_mentions": 2,
       "google_trends_hit": false,
-      "why_now": "2 live articles (2 emotional) · 7,741 7d Wiki · 3.5x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "3 live articles (2 emotional) · 7,941 7d Wiki · 3.6x search spike · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [
-        "Shafali Verma Sets 1,000 T20I Runs Record in Benoni Win - Mathrubhumi English",
+        "Smriti Mandhana Extends Lead At Top Of ODI Rankings, Shafali Verma Climbs In T20Is",
+        "ICC Rankings: Smriti Mandhana extends lead as No. 1 ODI batter",
         "Shafali Verma scripts history with ninth 50-plus score as India thrash Zimbabwe to seal T20I series - The Times of India"
       ],
       "hook_seed": "Ladkiyon ki team nahi thi, toh bhai ke baal jaisa cut karwaya aur bhai ki jersey pehen kar ladkon ke beech kheli — phir World Cup final mein apni asli jersey pehen kar duniya hila di!"
     },
     {
       "hero": "Ishan Kishan",
-      "viral_score": 82,
+      "viral_score": 77,
       "already_produced": false,
       "sub_niche": "underdog_comeback",
       "saturation": "low",
-      "wiki_views_7d": 17025,
-      "wiki_velocity_x": 2.06,
-      "live_mentions": 7,
-      "emotional_mentions": 3,
+      "wiki_views_7d": 18003,
+      "wiki_velocity_x": 1.59,
+      "live_mentions": 8,
+      "emotional_mentions": 5,
       "google_trends_hit": false,
-      "why_now": "7 live articles (3 emotional) · 17,025 7-day Wiki searches · 2.1x search spike · low Instagram saturation",
+      "why_now": "8 live articles (5 emotional) · 18,003 7-day Wiki searches · 1.6x search spike · low Instagram saturation",
       "top_headlines": [
-        "IND vs SL T20I series: Aim is to keep building on what we’ve done well this year, says Ishan Kishan",
-        "'Starting from zero again': Ishan Kishan reveals his biggest priority",
-        "'A rollercoaster ride' - Iyer on first year as full-time T20I captain"
+        "From Ishan Kishan, Arshdeep to Axar: Which T20I records did Indian players break in 2026?",
+        "Ishan Kishan 82 off 54: singles, restraint and a record at Cuttack",
+        "IND vs SL T20I series: Aim is to keep building on what we’ve done well this year, says Ishan Kishan"
       ],
       "hook_seed": "Central contract chhin gaya, team se bahar kar diya gaya, sabne kaha career khatam — chupchaap domestic mein paseena bahaya aur zabardast wapsi se sabka munh band kar diya!"
     },
@@ -178,18 +160,36 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 17652,
-      "wiki_velocity_x": 1.21,
+      "wiki_views_7d": 17523,
+      "wiki_velocity_x": 1.15,
       "live_mentions": 5,
       "emotional_mentions": 3,
       "google_trends_hit": false,
-      "why_now": "5 live articles (3 emotional) · 17,652 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "5 live articles (3 emotional) · 17,523 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [
-        "Smriti Mandhana appointed captain of Indian Women’s Cricket Team - BCCI",
-        "Smriti Mandhana receives special message from Javed Akhtar as India captain stares at world record - Moneycontrol.com",
+        "Smriti Mandhana Extends Lead At Top Of ODI Rankings, Shafali Verma Climbs In T20Is",
+        "ICC Rankings: Smriti Mandhana extends lead as No. 1 ODI batter",
         "HKG-W vs IND-W, Women’s Asia Cup 2026: Smriti Mandhana shatters records; India qualify for semi-finals after Hong Kong China win - Olympics"
       ],
       "hook_seed": "9 saal ki umar mein bade bhai ki practice dekhne jaati thi, sabne kaha ladkiyon ka khel nahi — aaj Team India ki vice-captain aur har ladki ki aawaz ban gayi!"
+    },
+    {
+      "hero": "Tilak Varma",
+      "viral_score": 75,
+      "already_produced": false,
+      "sub_niche": "underdog_comeback",
+      "saturation": "low",
+      "wiki_views_7d": 10398,
+      "wiki_velocity_x": 4.54,
+      "live_mentions": 2,
+      "emotional_mentions": 0,
+      "google_trends_hit": false,
+      "why_now": "2 live articles (0 emotional) · 10,398 7-day Wiki searches · 4.5x search spike · low Instagram saturation",
+      "top_headlines": [
+        "Tilak Varma is ‘a proper, complete package’, says Mohammad Kaif",
+        "Shreyas Iyer’s form not a concern as long India are winning, says Tilak Varma"
+      ],
+      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!"
     },
     {
       "hero": "Harmanpreet Kaur",
@@ -197,16 +197,16 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 5609,
-      "wiki_velocity_x": 0.71,
-      "live_mentions": 5,
-      "emotional_mentions": 4,
+      "wiki_views_7d": 5450,
+      "wiki_velocity_x": 0.68,
+      "live_mentions": 7,
+      "emotional_mentions": 6,
       "google_trends_hit": false,
-      "why_now": "5 live articles (4 emotional) · 5,609 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "7 live articles (6 emotional) · 5,450 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [
-        "BCCI acknowledges Harmanpreet Kaur's leadership and contribution to Indian Cricket - BCCI",
         "On This Day: India won its first Women’s ODI World Cup after beating South Africa — Relive that Harmanpreet Kaur catch - Sportstar",
-        "Top moments from Harmanpreet Kaur's India captaincy reign - ICC"
+        "Top moments from Harmanpreet Kaur's India captaincy reign - ICC",
+        "Harmanpreet Kaur resigns as India women’s cricket team captain: India’s record under Harmanpreet in all formats - Sportstar"
       ],
       "hook_seed": "Paida hui toh pehli t-shirt par likha tha GOOD BATTING — 2017 haar, 2020 haar, sab bole ab khatam. Phir World Cup final ka aakhri match-winning catch usi ke haath mein aaya!"
     },
@@ -216,16 +216,16 @@
       "already_produced": false,
       "sub_niche": "active_star",
       "saturation": "medium",
-      "wiki_views_7d": 13603,
-      "wiki_velocity_x": 2.47,
-      "live_mentions": 12,
-      "emotional_mentions": 9,
+      "wiki_views_7d": 14355,
+      "wiki_velocity_x": 2.54,
+      "live_mentions": 11,
+      "emotional_mentions": 2,
       "google_trends_hit": false,
-      "why_now": "12 live articles (9 emotional) · 13,603 7-day Wiki searches · 2.5x search spike",
+      "why_now": "11 live articles (2 emotional) · 14,355 7-day Wiki searches · 2.5x search spike",
       "top_headlines": [
-        "Shreyas Iyer just an innings or two away from hitting form, says Tilak Verma ahead of third T20I against Sri Lanka",
-        "Tilak Varma Dominated Partnership But Shreyas Iyer Won Sunil Gavaskar's Heart. Here's Why",
-        "Indian Cricket Team Scripts History, Shatters Own T20I World Record"
+        "‘Class always tells in the end’: Sunil Gavaskar’s high praise for Shreyas Iyer",
+        "Shreyas Iyer on his 51 against Sri Lanka: ‘I like to take the bull by the horns’",
+        "The takeaway of a dead-rubber game: Captain Shreyas Iyer rediscovers touch"
       ],
       "hook_seed": "Central contract chhin gaya, short ball ke taane maare gaye — chupchaap Ranji aur IPL jeet kar dikhaya aur Champions Trophy mein India ka sabse bada match-winner bana!"
     },
@@ -235,12 +235,12 @@
       "already_produced": false,
       "sub_niche": "underdog_comeback",
       "saturation": "low",
-      "wiki_views_7d": 7087,
-      "wiki_velocity_x": 3.99,
+      "wiki_views_7d": 7236,
+      "wiki_velocity_x": 3.87,
       "live_mentions": 1,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "1 live articles (0 emotional) · 7,087 7d Wiki · 4.0x search spike · low Instagram saturation",
+      "why_now": "1 live articles (0 emotional) · 7,236 7d Wiki · 3.9x search spike · low Instagram saturation",
       "top_headlines": [
         "I try to improve step by step every day: Varun Chakaravarthy"
       ],
@@ -252,32 +252,14 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 1614,
-      "wiki_velocity_x": 7.73,
+      "wiki_views_7d": 1650,
+      "wiki_velocity_x": 7.86,
       "live_mentions": 0,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "1,614 7d Wiki · 7.7x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "1,650 7d Wiki · 7.9x search spike · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [],
       "hook_seed": "3 saal ki umar mein papa guzar gaye, maa ne Himachal ke chhote gaon mein akeli beti ko paala — kapde ki ball se swing seekhi aur aaj duniya ki sabse khatarnak new-ball bowler ban gayi!"
-    },
-    {
-      "hero": "Jemimah Rodrigues",
-      "viral_score": 67,
-      "already_produced": false,
-      "sub_niche": "women_in_blue",
-      "saturation": "low",
-      "wiki_views_7d": 2907,
-      "wiki_velocity_x": 1.41,
-      "live_mentions": 2,
-      "emotional_mentions": 2,
-      "google_trends_hit": false,
-      "why_now": "2 live articles (2 emotional) · 2,907 7d Wiki · 1.4x search spike · high-share niche (women_in_blue) · low Instagram saturation",
-      "top_headlines": [
-        "India ask South Africa to field, hand Prema Rawat her ODI debut",
-        "Jemimah Rodrigues recovers from hamstring injury, gears up for India comeback - Olympics"
-      ],
-      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!"
     },
     {
       "hero": "Amanjot Kaur",
@@ -285,12 +267,12 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 977,
-      "wiki_velocity_x": 4.87,
+      "wiki_views_7d": 1001,
+      "wiki_velocity_x": 4.92,
       "live_mentions": 0,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "977 7d Wiki · 4.9x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "1,001 7d Wiki · 4.9x search spike · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [],
       "hook_seed": "Gali ke ladkon ne kaha bat nahi toh khel nahi — carpenter papa ne raat bhar jaag kar lakdi chheeli, aur subah beti ke haath mein apna bat tha!"
     },
@@ -300,86 +282,102 @@
       "already_produced": false,
       "sub_niche": "breakout_prodigy",
       "saturation": "low",
-      "wiki_views_7d": 28,
-      "wiki_velocity_x": 0.05,
-      "live_mentions": 34,
-      "emotional_mentions": 17,
+      "wiki_views_7d": 33,
+      "wiki_velocity_x": 0.09,
+      "live_mentions": 31,
+      "emotional_mentions": 12,
       "google_trends_hit": false,
-      "why_now": "34 live articles (17 emotional) · 28 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "why_now": "31 live articles (12 emotional) · 33 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
       "top_headlines": [
-        "India vs Sri Lanka third T20I: Men in Blue cap memorable 2026 with a clean sweep",
-        "Vaibhav Sooryavanshi Reveals What Really Prompted His First Ball Six In 3rd T20I",
-        "Vaibhav Sooryavanshi Surpasses Abhishek Sharma To Achieve Another World Record"
+        "What goes on in Vaibhav Sooryavanshi’s head before facing first ball?",
+        "Vaibhav Sooryavanshi has the shots, but the real deal is his temperament",
+        "Team India showcases its firepower in whitewash"
       ],
       "hook_seed": "Bihar ke chhote se gaon mein papa ne apni zameen bech di taaki beta cricket khel sake — sirf 13 saal mein IPL ka sabse chhota crorepati aur India ke liye itihaas racha!"
     },
     {
-      "hero": "Sanju Samson",
+      "hero": "Jemimah Rodrigues",
       "viral_score": 63,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 2892,
+      "wiki_velocity_x": 1.29,
+      "live_mentions": 2,
+      "emotional_mentions": 1,
+      "google_trends_hit": false,
+      "why_now": "2 live articles (1 emotional) · 2,892 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "ICC Rankings: Smriti Mandhana extends lead as No. 1 ODI batter",
+        "India ask South Africa to field, hand Prema Rawat her ODI debut"
+      ],
+      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!"
+    },
+    {
+      "hero": "Richa Ghosh",
+      "viral_score": 60,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 1900,
+      "wiki_velocity_x": 2.13,
+      "live_mentions": 0,
+      "emotional_mentions": 0,
+      "google_trends_hit": false,
+      "why_now": "1,900 7d Wiki · 2.1x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [],
+      "hook_seed": "Siliguri ki galiyon mein papa ke saath roz practice karti thi — 16 saal ki umar mein India debut kiya aur aaj World Cup finisher ban gayi!"
+    },
+    {
+      "hero": "Sanju Samson",
+      "viral_score": 58,
       "already_produced": false,
       "sub_niche": "underdog_comeback",
       "saturation": "low",
-      "wiki_views_7d": 5016,
-      "wiki_velocity_x": 1.98,
+      "wiki_views_7d": 4949,
+      "wiki_velocity_x": 1.48,
       "live_mentions": 1,
       "emotional_mentions": 1,
       "google_trends_hit": false,
-      "why_now": "1 live articles (1 emotional) · 5,016 7d Wiki · 2.0x search spike · low Instagram saturation",
+      "why_now": "1 live articles (1 emotional) · 4,949 7d Wiki · 1.5x search spike · low Instagram saturation",
       "top_headlines": [
         "Vaibhav Sooryavanshi makes home T20I debut as India bowl first"
       ],
       "hook_seed": "Delhi Police constable papa ne VRS le liya aur Kerala laut aaye taaki beta cricket khel sake — 10 saal bench par intezaar kiya, aur mauka milte hi record book faad di!"
     },
     {
-      "hero": "Richa Ghosh",
-      "viral_score": 61,
-      "already_produced": false,
-      "sub_niche": "women_in_blue",
-      "saturation": "low",
-      "wiki_views_7d": 1910,
-      "wiki_velocity_x": 2.19,
-      "live_mentions": 0,
-      "emotional_mentions": 0,
-      "google_trends_hit": false,
-      "why_now": "1,910 7d Wiki · 2.2x search spike · high-share niche (women_in_blue) · low Instagram saturation",
-      "top_headlines": [],
-      "hook_seed": "Siliguri ki galiyon mein papa ke saath roz practice karti thi — 16 saal ki umar mein India debut kiya aur aaj World Cup finisher ban gayi!"
-    },
-    {
-      "hero": "Nitish Kumar Reddy",
-      "viral_score": 53,
-      "already_produced": false,
-      "sub_niche": "breakout_prodigy",
-      "saturation": "low",
-      "wiki_views_7d": 1524,
-      "wiki_velocity_x": 0.21,
-      "live_mentions": 1,
-      "emotional_mentions": 0,
-      "google_trends_hit": false,
-      "why_now": "1 live articles (0 emotional) · 1,524 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
-      "top_headlines": [
-        "Nitish Kumar Reddy: I 'really want game time' during ODI series against Sri Lanka"
-      ],
-      "hook_seed": "Papa ne apni pakki sarkari naukri chhod di taaki beta cricketer ban sake, rishtedaaron ne taane maare — aur bete ne Melbourne ke MCG mein Test century maar kar papa ki aankhon mein aansu la diye!"
-    },
-    {
-      "hero": "Ravindra Jadeja",
-      "viral_score": 52,
+      "hero": "Hardik Pandya",
+      "viral_score": 51,
       "already_produced": false,
       "sub_niche": "active_star",
       "saturation": "medium",
-      "wiki_views_7d": 4961,
-      "wiki_velocity_x": 0.47,
+      "wiki_views_7d": 7720,
+      "wiki_velocity_x": 1.07,
       "live_mentions": 3,
-      "emotional_mentions": 3,
+      "emotional_mentions": 2,
       "google_trends_hit": false,
-      "why_now": "3 live articles (3 emotional) · 4,961 7d Wiki",
+      "why_now": "3 live articles (2 emotional) · 7,720 7d Wiki",
       "top_headlines": [
-        "Jadeja hopes to realise his dream of playing for India",
-        "Sri Lanka bowl; India pick Jadeja, Reddy and Kuldeep",
-        "NZ vs IND: How did fans react to Mohammed Siraj & Ravindra Jadeja being dropped again for 2nd Test? - Khel Now"
+        "Hardik Pandya key to India's World Cup 2027 plans; comeback date announced - Reports - Khel Now",
+        "Hardik Pandya's comeback date revealed - Reports - Khel Now",
+        "'Hardik Pandya's physical capabilities are back to 100%, ..."
       ],
-      "hook_seed": "Watchman papa chahte the beta army mein jaaye, maa ke jaane ke baad 17 saal ka ladka cricket chhodne baitha tha — par maa ka aakhri sapna yaad kar ke maidan lauta aur World Champion bana!"
+      "hook_seed": "400 rupaye ke liye gaon-gaon udhar ke bat se khelta tha, 2 saal sirf 5 rupaye ki Maggi par guzaare — Wankhede mein 1 lakh logon ne boo kiya, aur 90 din baad World Cup ka aakhri over daal kar sabko rula diya!"
+    },
+    {
+      "hero": "Nitish Kumar Reddy",
+      "viral_score": 49,
+      "already_produced": false,
+      "sub_niche": "breakout_prodigy",
+      "saturation": "low",
+      "wiki_views_7d": 1622,
+      "wiki_velocity_x": 0.27,
+      "live_mentions": 0,
+      "emotional_mentions": 0,
+      "google_trends_hit": false,
+      "why_now": "1,622 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "top_headlines": [],
+      "hook_seed": "Papa ne apni pakki sarkari naukri chhod di taaki beta cricketer ban sake, rishtedaaron ne taane maare — aur bete ne Melbourne ke MCG mein Test century maar kar papa ki aankhon mein aansu la diye!"
     }
   ],
   "memory_sync": {
@@ -387,10 +385,10 @@
     "backlog_count": 25,
     "added_new_heroes": [],
     "top_5": [
-      "Tilak Varma",
       "Shafali Verma",
       "Ishan Kishan",
       "Smriti Mandhana",
+      "Tilak Varma",
       "Harmanpreet Kaur"
     ]
   }

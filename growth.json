@@ -320,35 +320,35 @@
     }
   },
   "growth_intel": {
-    "updated_at": "2026-12-28T10:37:38+00:00",
-    "sources_ok": 14,
-    "total_items_scraped": 381,
+    "updated_at": "2026-12-29T10:15:14+00:00",
+    "sources_ok": 15,
+    "total_items_scraped": 426,
     "winning_sub_niche": "women_in_blue",
     "top_5_heroes": [
       {
-        "hero": "Tilak Varma",
-        "score": 90,
-        "why_now": "5 live articles (4 emotional) · 9,664 7d Wiki · 4.3x search spike · low Instagram saturation"
-      },
-      {
         "hero": "Shafali Verma",
-        "score": 85,
-        "why_now": "2 live articles (2 emotional) · 7,741 7d Wiki · 3.5x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+        "score": 88,
+        "why_now": "3 live articles (2 emotional) · 7,941 7d Wiki · 3.6x search spike · high-share niche (women_in_blue) · low Instagram saturation"
       },
       {
         "hero": "Ishan Kishan",
-        "score": 82,
-        "why_now": "7 live articles (3 emotional) · 17,025 7-day Wiki searches · 2.1x search spike · low Instagram saturation"
+        "score": 77,
+        "why_now": "8 live articles (5 emotional) · 18,003 7-day Wiki searches · 1.6x search spike · low Instagram saturation"
       },
       {
         "hero": "Smriti Mandhana",
         "score": 77,
-        "why_now": "5 live articles (3 emotional) · 17,652 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "5 live articles (3 emotional) · 17,523 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation"
+      },
+      {
+        "hero": "Tilak Varma",
+        "score": 75,
+        "why_now": "2 live articles (0 emotional) · 10,398 7-day Wiki searches · 4.5x search spike · low Instagram saturation"
       },
       {
         "hero": "Harmanpreet Kaur",
         "score": 73,
-        "why_now": "5 live articles (4 emotional) · 5,609 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "7 live articles (6 emotional) · 5,450 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
       }
     ],
     "top_directives": []
