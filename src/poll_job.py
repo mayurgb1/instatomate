@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import sys
 import tempfile
 import time
@@ -490,6 +491,23 @@ def _find_recent_post(ig, caption: str, now: datetime, window_minutes: int = 20)
     return None
 
 
+_FIRST_COMMENT_RE = re.compile(r"^\s*FIRST[ _]COMMENT\s*:\s*", re.IGNORECASE | re.MULTILINE)
+
+
+def split_caption_and_first_comment(raw_text: str) -> tuple[str, str]:
+    """Split optional trailing `FIRST_COMMENT:` line from a Drive caption sidecar.
+
+    Returns `(ig_caption, first_comment)`. Never leaves `FIRST_COMMENT:` inside `ig_caption`.
+    """
+    text = raw_text or ""
+    m = _FIRST_COMMENT_RE.search(text)
+    if not m:
+        return text.strip(), ""
+    cap = text[:m.start()].rstrip()
+    fc = text[m.end():].strip()
+    return cap, fc
+
+
 def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
                  auto_posted: bool = False, autonomous: bool = False) -> str:
     page.require("ig_id", "token", "folder_id")
@@ -497,9 +515,11 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
     drive = ctx.drive
 
     if item.get("txt_id"):
-        caption = ctx.retry(lambda: drive.read_text(item["txt_id"]), "read caption")
+        raw_caption = ctx.retry(lambda: drive.read_text(item["txt_id"]), "read caption")
     else:
-        caption = item.get("caption") or ""
+        raw_caption = item.get("caption") or ""
+    caption, sidecar_fc = split_caption_and_first_comment(raw_caption)
+    first_comment = sidecar_fc or (page.first_comment_template or "").strip()
 
     # --- Stage 0: idempotency & uncertain-publish verification ---
     cid = item.get("container_id")
@@ -639,22 +659,29 @@ def publish_item(ctx: Context, page: PageConfig, file_id: str, item: dict,
         ctx.save()
 
         # --- Stage 2b: Optional Viral Boosters (First Comment + 12s Story Teaser — strictly best-effort!) ---
-        boosters = _run_post_publish_boosters(ctx, page, ig, media_id, path, tmp, stager)
+        boosters, fc_posted = _run_post_publish_boosters(
+            ctx, page, ig, media_id, path, tmp, stager, first_comment=first_comment
+        )
 
     return finalize(ctx, page, file_id, item, media_id, auto_posted=auto_posted,
-                    autonomous=autonomous, booster_note=boosters)
+                    autonomous=autonomous, booster_note=boosters,
+                    first_comment=first_comment, first_comment_posted=fc_posted)
 
 
 def _run_post_publish_boosters(ctx: Context, page: PageConfig, ig, media_id: str | None,
-                               video_path: str, tmp_dir: str, stager) -> str:
+                               video_path: str, tmp_dir: str, stager,
+                               first_comment: str = "") -> tuple[str, bool]:
     """Best-effort auto first comment + 12s cliffhanger Story teaser. Never raises."""
     done_notes: list[str] = []
+    fc_posted = False
 
     if page.auto_first_comment and media_id and hasattr(ig, "post_comment"):
-        msg = (page.first_comment_template
+        msg = ((first_comment or "").strip()
+               or page.first_comment_template
                or "75% se pehle naam guess kar liya tha kya? 👇 Agli kahani kis cricketer ki banayein?")
         try:
             cid_c = ig.post_comment(media_id, msg)
+            fc_posted = True
             done_notes.append("💬 First comment posted")
             log.info("[%s] posted first comment %s on media %s", page.key, cid_c, media_id)
         except Exception as exc:  # noqa: BLE001
@@ -687,12 +714,13 @@ def _run_post_publish_boosters(ctx: Context, page: PageConfig, ig, media_id: str
         except Exception as exc:  # noqa: BLE001
             log.warning("[%s] auto_story failed (non-fatal): %s", page.key, exc)
 
-    return " · ".join(done_notes)
+    return " · ".join(done_notes), fc_posted
 
 
 def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id: str | None,
              permalink: str = "", auto_posted: bool = False, autonomous: bool = False,
-             booster_note: str = "") -> str:
+             booster_note: str = "", first_comment: str = "",
+             first_comment_posted: bool = False) -> str:
     """Telegram-first finalization: notify immediately, THEN clean up Drive & pre-convert upcoming reels."""
     now = ctx.now_fn()
     link = permalink
@@ -721,14 +749,26 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
     prep.discard(file_id)
 
     # 2. PUSH TELEGRAM MESSAGE FIRST!
+    fc_txt = (first_comment or "").strip()
+    fc_block = ""
+    if fc_txt:
+        fc_hdr = "💬 <b>First comment posted:</b>" if first_comment_posted else "💬 <b>First comment (paste manually):</b>"
+        fc_block = f"\n\n{fc_hdr}\n<code>{esc(fc_txt)}</code>"
     if autonomous:
         from .growth import format_growth_telegram, update_growth_file
         try:
             snap = update_growth_file(ctx.cfg, page, ctx.ig_factory(page), ctx.drive, ctx.state, post_day)
-            msg = format_growth_telegram(page.name, item["name"], link, snap)
+            msg = format_growth_telegram(
+                page.name, item["name"], link, snap,
+                first_comment=fc_txt, first_comment_posted=first_comment_posted,
+            )
         except Exception as exc:  # noqa: BLE001
             log.warning("[%s] growth meter failed (non-fatal): %s", page.key, exc)
-            msg = f"✅ <b>Posted on {esc(page.name)}</b>\n🎬 <code>{esc(item['name'])}</code>" + (f"\n🔗 {esc(link)}" if link else "")
+            msg = (
+                f"✅ <b>Posted on {esc(page.name)}</b>\n🎬 <code>{esc(item['name'])}</code>"
+                + (f"\n🔗 {esc(link)}" if link else "")
+                + fc_block
+            )
         if booster_note:
             msg += f"\n🚀 {esc(booster_note)}"
         ctx.notify(msg)
@@ -736,11 +776,11 @@ def finalize(ctx: Context, page: PageConfig, file_id: str, item: dict, media_id:
         ctx.edit(item, f"🤖 <b>{esc(page.name)}</b>: auto-posted {esc(item['name'])} (no reply in {ctx.cfg.approval_timeout_minutes}m)")
         ctx.notify(
             f"🤖 <b>Posted without your approval</b> – <b>{esc(page.name)}</b>: {esc(item['name'])}\n"
-            f"{esc(link) if link else ''}"
+            f"{esc(link) if link else ''}" + fc_block
         )
     else:
         ctx.edit(item, f"✅ <b>{esc(page.name)}</b>: posted {esc(item['name'])}")
-        ctx.notify(f"Posted ✅ <b>{esc(page.name)}</b>: {esc(item['name'])}\n{esc(link) if link else ''}")
+        ctx.notify(f"Posted ✅ <b>{esc(page.name)}</b>: {esc(item['name'])}\n{esc(link) if link else ''}" + fc_block)
     log.info("[%s] posted %s media_id=%s auto=%s autonomous=%s %s", page.key, item["name"], media_id, auto_posted, autonomous, link)
 
     # 3. Complete background housekeeping AFTER Telegram notification is sent
