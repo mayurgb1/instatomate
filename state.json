@@ -37,6 +37,11 @@
         "empty_alerted": false,
         "posts": 2,
         "prompts": 0
+      },
+      "2026-12-29": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 0
       }
     }
   },
@@ -987,6 +992,22 @@
       "txt_id": null,
       "updated_at": "2026-12-20T19:20:46+00:00"
     },
+    "1tuLL_AMNlrRfBl9vuzQpVVdagceQMcDk": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17933193909220975",
+      "media_id": "18399398476227571",
+      "message_id": null,
+      "name": "Jersey_Unfolded_12_Jemimah_Rodrigues_Record.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/Dhhi6XliTe8/",
+      "queued_at": "2026-12-29T07:30:33+00:00",
+      "queued_day": "2026-12-29",
+      "status": "posted",
+      "txt_id": "15WJ5DeZXNlEnNdUdxdatrv2_ydZuPht0",
+      "updated_at": "2026-12-29T07:31:59+00:00"
+    },
     "1ue8xcxTIk26lY7pCRIC5vuONC2FOJch7": {
       "attempts": 3,
       "caption": "Would you expose your cheating husband or go to the wedding? 😱\n\nInteractive story choices in our animation storytime series.\n\nComment TELL or GO to decide Part 2!\n\n#animationstorytime #interactivepov #whatifscenario #cheatinghusband #animationseries #storytimeanimation #darkanimation #animation #storytelling #trendingreels #storytime #pov",
@@ -1112,7 +1133,8 @@
     "14FQMhXaNy4yUhObYbiez6ssE8x5xMsO3",
     "1DZWM3Ic4jW_oV66fjLKKELrIMPzKOSIf",
     "1nxxJ-7Z6Qe71cNBmIhkzSxDTyrWXBZRw",
-    "16AoZVUVYqEkHbASeP5Ly0nmhycTrqcrc"
+    "16AoZVUVYqEkHbASeP5Ly0nmhycTrqcrc",
+    "11_ZKC83l-dvhxRj2u6JxruFv_Da8naux"
   ],
   "slots_done": {
     "page1": [
@@ -1140,7 +1162,8 @@
       "2026-12-27 13:00",
       "2026-12-27 21:00",
       "2026-12-28 13:00",
-      "2026-12-28 21:02"
+      "2026-12-28 21:02",
+      "2026-12-29 13:00"
     ]
   },
   "telegram_offset": 131109109
