@@ -18,8 +18,8 @@
       },
       "2026-12-29": {
         "empty_alerted": false,
-        "posts": 1,
-        "prompts": 1
+        "posts": 2,
+        "prompts": 2
       }
     },
     "page2": {
@@ -274,6 +274,28 @@
       "status": "skipped",
       "txt_id": null,
       "updated_at": "2026-12-20T13:14:08+00:00"
+    },
+    "1DdIAtBJEsoS_hefKIV8TBx9f65HUoF81": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-29T07:03:31+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "The ghost of his Bhabhi is back, and she knows exactly who held her feet that night. 💀\n\nA dark plot twist in this 3D Indian horror folklore animation about a family secret and a pisachini.\n\nWho was really in control of the Devar that night? Comment your theory below! 👇\n\n#horrorkahaniya #pisachini #bhootkikahani #pishach #hindikahani #darkanimation #hauntedfolklore #3dhorror #storytimeindia #spookystories #reels #viralreels #explorepage #trendingreels #animation",
+      "container_id": "18125029625098148",
+      "last_autopost_alert_at": "2026-12-29T07:16:11+00:00",
+      "last_heartbeat": "2026-12-29T07:02:08+00:00",
+      "last_reminder_at": "2026-12-29T06:57:05+00:00",
+      "listen_since": "2026-12-29T06:31:53+00:00",
+      "media_id": "17920218432581570",
+      "message_id": 291,
+      "name": "2026-12-29_0635.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/Dhhfs_6sw2U/",
+      "queued_at": "2026-12-29T06:31:52+00:00",
+      "queued_day": "2026-12-29",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-29T07:18:43+00:00"
     },
     "1E-txXLv1CMgM7nFB4_dho26VEjbNMIeX": {
       "attempts": 1,
@@ -1109,7 +1131,8 @@
       "2026-12-28 17:45",
       "2026-12-28 19:00",
       "2026-12-28 20:15",
-      "2026-12-29 02:00"
+      "2026-12-29 02:00",
+      "2026-12-29 12:01"
     ],
     "page2": [
       "2026-12-26 13:00",
@@ -1120,5 +1143,5 @@
       "2026-12-28 21:02"
     ]
   },
-  "telegram_offset": 131109108
+  "telegram_offset": 131109109
 }
