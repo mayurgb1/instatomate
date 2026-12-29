@@ -114,6 +114,67 @@ def _valid_info():
     )
 
 
+def test_split_sidecar_and_first_comment_in_posted_telegram(tmp_path, monkeypatch):
+    import src.poll_job as pj
+    cap, fc = pj.split_caption_and_first_comment(
+        "Line 1 hook.\n\n#Cricket\n\nFIRST_COMMENT: Papa ke liye ek line likho 👇"
+    )
+    assert "FIRST_COMMENT" not in cap
+    assert cap == "Line 1 hook.\n\n#Cricket"
+    assert fc == "Papa ke liye ek line likho 👇"
+
+    cap2, fc2 = pj.split_caption_and_first_comment("Plain caption only\n#TeamIndia")
+    assert cap2 == "Plain caption only\n#TeamIndia"
+    assert fc2 == ""
+
+    # End-to-end: sidecar first comment included in posted Telegram message (manual-paste label when API fails)
+    orig_ctx = pj.Context
+    monkeypatch.setattr(pj, "Context", lambda **kw: orig_ctx(probe=lambda p: _valid_info(), **kw))
+    monkeypatch.setattr(pj.time, "sleep", lambda s: None)
+
+    seen_captions = []
+
+    class _NoCommentIG(_FakeIG):
+        def create_resumable_container(self, caption):
+            seen_captions.append(caption)
+            return "cid_fc", "https://upload.example/cid_fc"
+
+        def post_comment(self, media_id, message):
+            raise RuntimeError("missing instagram_manage_comments")
+
+    p2 = PageConfig(
+        "page2", "Jersey Unfolded", ["13:00", "21:00"],
+        ig_id="ig2", token="tok2", folder_id="f2",
+        enabled=True, daily_post_quota=2, auto_publish=True,
+        auto_first_comment=True, first_comment_template="Fallback Q?",
+    )
+    cfg = Config(
+        pages={"page2": p2},
+        telegram_user_id=1,
+        state_file=str(tmp_path / "state.json"),
+        growth_file=str(tmp_path / "growth.json"),
+        posted_log=str(tmp_path / "posted.txt"),
+        preconvert_ready=0,
+        video={"max_size_mb": 300, "min_duration_s": 3, "max_duration_s": 900,
+               "allowed_codecs": ["h264", "hevc"], "allowed_formats": ["mp4", "mov"],
+               "aspect_ratio": 0.5625, "aspect_tolerance": 0.03, "max_width": 1920,
+               "max_caption_chars": 2200, "max_hashtags": 30},
+    )
+    drive = _FakeDrive(
+        [{"id": "v13", "name": "13_Richa.mp4", "size": "8000000"}],
+        captions={"13_Richa.mp4": "Richa hook\n\n#RichaGhosh\n\nFIRST_COMMENT: Papa ke liye ek line likho 👇"},
+    )
+    ig = _NoCommentIG(followers=19, media_count=10)
+    tg = _FakeTG()
+    state = State()
+    ok = queue_one(cfg, state, tg, drive, p2, now=datetime(2026, 12, 29, 21, 0, tzinfo=IST), ig_factory=lambda p: ig)
+    assert ok is True
+    assert seen_captions == ["Richa hook\n\n#RichaGhosh"]
+    msg = tg.sent[0]["text"]
+    assert "First comment (paste manually):" in msg
+    assert "Papa ke liye ek line likho 👇" in msg
+
+
 def test_autonomous_page_publishes_without_approval_and_sends_growth_meter(tmp_path, monkeypatch):
     import src.poll_job as pj
     orig_ctx = pj.Context
@@ -417,7 +478,8 @@ def test_self_improving_growth_brain(tmp_path):
     brain = diagnose_growth(avg_watch_time_s=11.9, like_rate_pct=3.9, share_rate_pct=0.0, total_shares=0, total_views=2344)
     assert brain["status"] == "optimizing"
     assert brain["art_validated"] is True
-    assert brain["target_words_max"] <= 88
+    assert brain["target_words_min"] == 128 and brain["target_words_max"] == 152
+    assert brain["target_duration_s"] == "45-48s"
     assert brain["anti_cliche_mystery"] is True and brain["bgm_enabled"] is True
 
     snap = {
@@ -574,8 +636,9 @@ def test_jersey_reel_skill_installed_and_loaded(monkeypatch):
         "### 4. IMAGE PROMPTS",
         "### 5. CAPTION",
         "### 6. FIRST COMMENT",
-        "75–88 words",
-        "middle 28%–72% vertical band",
+        "130–150 words",
+        "middle 20%–72% vertical band",
+        "ZERO like/share/follow/bhejo",
     ):
         assert required_section in skill_txt
 
@@ -601,9 +664,69 @@ def test_jersey_reel_skill_installed_and_loaded(monkeypatch):
     assert "#DhruvJurel" in tags
     assert not any(t.lower() in {"#viralreels", "#explorepage", "#motivation"} for t in tags)
 
-    # Verify Growth Brain scales up to @shreyesbagall 38-48s epic length once watch & share gates pass
+    # Verify Growth Brain targets @shreyesbagall 45-50s 3-Act mini-movie length (130-156w, 5 laser tags)
     scaling = diagnose_growth(avg_watch_time_s=24.0, like_rate_pct=4.5, share_rate_pct=1.8, total_shares=12, total_views=5000)
-    assert scaling["status"] == "scaling" and scaling["target_words_max"] >= 140 and scaling["max_hashtags"] == 5
+    assert scaling["status"] == "scaling" and scaling["target_words_max"] >= 150 and scaling["max_hashtags"] == 5
+    optimizing = diagnose_growth(avg_watch_time_s=11.5, like_rate_pct=9.0, share_rate_pct=0.3, total_shares=10, total_views=5000)
+    assert optimizing["target_duration_s"] == "45-48s" and optimizing["target_words_min"] == 128
+
+
+def test_xerox_46s_visual_metaphors_and_audio_arc(tmp_path):
+    import numpy as np
+    import wave
+    from PIL import Image
+    from tools.puppet_reel import xerox_engine as xe
+
+    # 1) All 4 literal visual metaphor builders + speech bubble + night->sunrise render cleanly at 1080x1920
+    left = Image.new("RGB", (xe.W, xe.H), (120, 48, 128))
+    right = Image.new("RGB", (xe.W, xe.H), (62, 168, 96))
+    sp = xe.draw_split_crossroads(left, right, 0.5, left_label="DANCE?", right_label="CRICKET?")
+    assert sp.size == (xe.W, xe.H)
+
+    diya = xe.draw_memorial_diya_rain(Image.new("RGB", (xe.W, xe.H)), 0.8)
+    assert diya.size == (xe.W, xe.H)
+
+    shelf = xe.draw_empty_trophy_shelf(Image.new("RGB", (xe.W, xe.H)), 1.2)
+    assert shelf.size == (xe.W, xe.H)
+
+    heads = {"hero_smile": xe.make_procedural_head("bro_smile")}
+    arch = xe.draw_marquee_reveal_arch(Image.new("RGB", (xe.W, xe.H)), heads, "MITHALI RAJ", 0.5)
+    assert arch.size == (xe.W, xe.H)
+
+    sky = xe.blend_night_to_sunrise(0.65)
+    assert sky.size == (xe.W, xe.H)
+
+    # 2) Clean punctuation stripping on bottom caption strip words
+    assert xe._clean_cap_word("ghungroo—") == "GHUNGROO"
+    assert xe._clean_cap_word('"taal"...') == "TAAL"
+
+    # 3) Seamless BGM arc with sad_windows ducking + twist_s swell bridges pauses (< 1.5% dead air!)
+    vo = tmp_path / "vo.wav"
+    sr = 44100
+    dur = 6.0
+    pcm = np.zeros(int(dur * sr), dtype=np.int16)
+    # 2 short speech bursts separated by a 2.0s pause (33%+ raw silence!)
+    t_b = np.arange(int(1.2 * sr), dtype=np.float32) / sr
+    burst = (np.sin(2 * np.pi * 180.0 * t_b) * 14000).astype(np.int16)
+    pcm[int(0.2 * sr):int(0.2 * sr) + len(burst)] = burst
+    pcm[int(3.4 * sr):int(3.4 * sr) + len(burst)] = burst
+    with wave.open(str(vo), "wb") as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes(pcm.tobytes())
+
+    mixed = tmp_path / "mixed.wav"
+    xe.mix_xerox_audio(
+        vo, dur, mixed,
+        wipe_times=[2.2, 4.4],
+        pivot_s=2.8,
+        reveal_s=4.5,
+        twist_s=3.6,
+        sad_windows=[(1.4, 2.8)],
+    )
+    raw_da = xe.measure_audio_dead_air(vo)
+    da = xe.measure_audio_dead_air(mixed)
+    assert raw_da["dead_air_pct"] > 50.0
+    # 0.25s fade-in + 1.3s fade-out contribute ~0.35s on a 6s clip (~0.76% on a 46s Reel!)
+    assert da["dead_air_s"] <= 0.5, f"Expected seamless BGM bridging across 2s pause, got raw={raw_da}, mixed={da}"
 
 
 def test_hook_gate_and_clean_rinku_renderer():

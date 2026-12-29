@@ -91,35 +91,35 @@ def diagnose_growth(
         return {
             "status": "collecting",
             "bottleneck": "Need first post insights",
-            "next_action": "Publish 25s tight mystery hook + emotional BGM",
-            "target_words_min": 72,
-            "target_words_max": 88,
-            "target_duration_s": "24-29s",
+            "next_action": "Publish 45-48s 3-Act mini-movie (20-22 shots, seamless BGM arc, zero in-video begging)",
+            "target_words_min": 128,
+            "target_words_max": 152,
+            "target_duration_s": "45-48s",
             "anti_cliche_mystery": True,
             "bgm_enabled": True,
-            "comment_cta_mode": "1-word YES/NO debate",
+            "comment_cta_mode": "personal life question + caption-only DM share (zero in-video begging)",
         }
 
-    low_watch = 0.0 < avg_watch_time_s < 18.0
+    low_watch = 0.0 < avg_watch_time_s < 20.0
     low_shares = total_shares == 0 or share_rate_pct < 0.8
     strong_likes = like_rate_pct >= 3.0
 
     if low_watch and low_shares:
         bottleneck = f"Avg watch {avg_watch_time_s:.1f}s + {total_shares} shares"
-        next_action = "Tight 24-28s staccato story + relational DM-share + next-hero follow hook + 4-5 laser tags"
-        w_min, w_max, dur_lbl = 70, 86, "23-28s"
+        next_action = "45-48s 3-Act mini-movie (20-22 shots @ ~2.2s, 3 gut-punches + miracle twist, <1% dead air, caption-only DM share)"
+        w_min, w_max, dur_lbl = 128, 152, "45-48s"
     elif low_watch:
-        bottleneck = f"Avg watch {avg_watch_time_s:.1f}s (early drop-off)"
-        next_action = "Cut to 23-27s fast 2s cuts + untold family-sacrifice hook + hide cliché clues"
-        w_min, w_max, dur_lbl = 68, 84, "23-27s"
+        bottleneck = f"Avg watch {avg_watch_time_s:.1f}s (mid-movie drop-off)"
+        next_action = "45-48s 3-Act pacing: quirky 0-2s hook + 11s split crossroads + literal visual metaphor every ~2.2s"
+        w_min, w_max, dur_lbl = 128, 152, "45-48s"
     elif low_shares:
         bottleneck = f"Low shares ({share_rate_pct:.2f}%)"
-        next_action = "Relational DM-share ('Yeh us dost/papa/maa ko bhejo...') + personal comment Q + 4-5 laser tags"
-        w_min, w_max, dur_lbl = 92, 120, "30-39s"
+        next_action = "Cross-generational gratitude payoff + zero in-video begging + caption DM-share ('Yeh us ... ko bhejo') + 4-5 laser tags"
+        w_min, w_max, dur_lbl = 130, 154, "45-49s"
     else:
-        bottleneck = "None — scaling @shreyesbagall breakout formula"
-        next_action = "Scale to 38-48s 6-beat parent-sacrifice & WomenInBlue series batches (4-5 laser tags)"
-        w_min, w_max, dur_lbl = 118, 150, "38-48s"
+        bottleneck = "None — scaling @shreyesbagall 46s 3-Act breakout formula"
+        next_action = "Scale 45-50s 3-Act WomenInBlue & gratitude mini-movies (20-24 shots, seamless BGM arc, 4-5 laser tags)"
+        w_min, w_max, dur_lbl = 130, 156, "45-50s"
 
     return {
         "status": "optimizing" if (low_watch or low_shares) else "scaling",
@@ -132,7 +132,7 @@ def diagnose_growth(
         "max_hashtags": 5,
         "anti_cliche_mystery": True,
         "bgm_enabled": True,
-        "comment_cta_mode": "personal life question + relational DM share + next-hero follow hook (4-5 hashtags)",
+        "comment_cta_mode": "personal life question + caption-only DM share + next-hero follow hook (4-5 hashtags, zero in-video begging)",
     }
 
 
@@ -332,6 +332,8 @@ def format_growth_telegram(
     snap: dict,
     *,
     dry_run: bool = False,
+    first_comment: str = "",
+    first_comment_posted: bool = False,
 ) -> str:
     header = (
         f"🧪 <b>DRY RUN — {esc(page_name)}</b>"
@@ -341,6 +343,10 @@ def format_growth_telegram(
     lines = [header, f"🎬 <code>{esc(reel_name)}</code>"]
     if permalink:
         lines.append(f"🔗 {esc(permalink)}")
+    fc = (first_comment or "").strip()
+    if fc and not dry_run:
+        fc_label = "💬 <b>First comment posted:</b>" if first_comment_posted else "💬 <b>First comment (paste manually):</b>"
+        lines.extend(["", fc_label, f"<code>{esc(fc)}</code>"])
 
     username = snap.get("username") or page_name
     followers = int(snap.get("followers_count") or 0)

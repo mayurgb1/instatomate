@@ -430,9 +430,9 @@ def cmd_write_script(args) -> int:
         f"Target strictly {w_min}-{w_max} words ({dur_lbl}) so viewers reach 75%+ watch completion!\n"
     )
 
-    # Enforce jersey-reel SKILL.md strictly: 75-88 words (~24-27s) + live fact verification before writing!
+    # Enforce jersey-reel SKILL.md 45-48s 3-Act Mini-Movie spec (Dhc_UnyBqo7 blueprint: 130-150w, 20-22 shots @ ~2.2s)
     skill_instructions = load_jersey_reel_skill()
-    w_min, w_max, dur_lbl = 75, 88, "24-27s"
+    w_min, w_max, dur_lbl = 128, 152, "45-48s"
 
     hero = args.hero.strip()
     min_score = int(getattr(args, "min_score", 90))
@@ -484,12 +484,11 @@ def cmd_write_script(args) -> int:
             "image_prompts": {
                 "type": "OBJECT",
                 "properties": {
-                    "grid_1_scenes_1_to_4": {"type": "STRING"},
-                    "grid_2_scenes_5_to_8": {"type": "STRING"},
-                    "reveal_scene_9": {"type": "STRING"},
-                    "reveal_scene_10": {"type": "STRING"},
+                    "act_1_hooks_and_crossroads": {"type": "STRING"},
+                    "act_2_gut_punches_and_shelf": {"type": "STRING"},
+                    "act_3_twist_reveal_and_callback": {"type": "STRING"},
                 },
-                "required": ["grid_1_scenes_1_to_4", "grid_2_scenes_5_to_8", "reveal_scene_9", "reveal_scene_10"],
+                "required": ["act_1_hooks_and_crossroads", "act_2_gut_punches_and_shelf", "act_3_twist_reveal_and_callback"],
             },
             "caption": {"type": "STRING"},
             "first_comment": {"type": "STRING"},
@@ -553,42 +552,43 @@ def cmd_write_script(args) -> int:
             + (f"\nChannel benchmark hooks (match their raw human simplicity, NEVER copy):\n{ref_hooks}\n" if ref_hooks else "")
             + revision_block
             + "\nADDITIONAL STRICT CHECKS BEFORE RETURNING JSON:\n"
-            f"- `script`: Count words carefully — MUST be strictly {w_min} to {w_max} words! Natural spoken Hindi storytelling sentences (6–12 words each) — NEVER chop into robotic 2–3 word telegram fragments ('Ek over. Paanch gend. Durban.') and NEVER recite dry Wikipedia scoreboard stats everyone already knows! SECOND 0–2 RULE: Your very first 1–2 sentences (first <=14 words) MUST open with a concrete childhood wound or tangible physical family/personal sacrifice object (e.g., skating gold medal thrown out a car window, mother's gold chain sold for a kit bag, hitting a bottom baseboard so a sleeping mother wouldn't wake up) — NEVER vague melodrama like 'Raat teen baje phone baja, sab khatam ho gaya'! Build through ONE visceral unseen human moment of pain/refusal to quit (zero match-stat filler). Hide name/nickname/jersey number until ~80%, then 'Naam — {hero}!'. End with ONE specific opening-callback payoff line that directly echoes the object/wound from line 1 (NEVER a generic WhatsApp motivational quote, and NO like/share/follow in audio).\n"
+            f"- `script`: Count words carefully — MUST be strictly {w_min} to {w_max} words (45-48s 3-Act mini-movie, ~20-22 crisp lines @ ~2.2s/shot)! 1 sentence = 1 visual shot. NEVER write a bullet summary or dry Wikipedia scoreboard list! ACT 1 (0-13s): quirky/non-cliché 0-2s hook (playful habit, wrong dream, or physical object) -> contradiction -> prophecy -> crossroads split at ~11-13s. ACT 2 (13-35s): 3 spaced gut-punches (~14s tangible sacrifice object + double family-sacrifice stack, ~18s loss/setback, rapid ~2s milestone escalation, ~32-34s false tragic ending). ACT 3 (35-46s): miracle twist (~35-38s) -> hide name/nickname/jersey number until 80-87%, then 'Naam — {hero}!' (cross-generational gratitude/honor peak) -> poetic opening-object callback echoing line 1. ZERO like/share/follow/bhejo begging inside audio!\n"
             "- `voiceover`: Exact same lines in clean Devanagari ONLY — ZERO `[acting tags]` and ZERO English words/instructions.\n"
-            "- `top_strips`: Exactly 10 strings, UPPERCASE, <= 32 chars each, concrete documentary stamps (e.g. 'BACHPAN — 1990S'), NO name before reveal, 10th strip MUST be a relational share nudge (e.g. 'HAAR MAANNE WALE — DOST KO BHEJO').\n"
-            "- `image_prompts`: Embed the full mandatory style block from Section 4 of the skill inside EVERY ONE of the 4 prompts (`grid_1_scenes_1_to_4`, `grid_2_scenes_5_to_8`, `reveal_scene_9`, `reveal_scene_10`), keeping the cricketer's facial anatomy consistent.\n"
-            f"- `caption`: Two short human lines (no SEO filler, max 1 emoji), blank line + 'Yeh us [dost/papa/maa/behen] ko bhejo jo... ❤️' + 'Kal {next_hero} ki asli kahani — follow kar lo 👇', blank line + EXACTLY 5 hashtags.\n"
+            "- `top_strips`: 20-22 strings, UPPERCASE, ULTRA-FAST 1-3 word glance anchors (<=22 chars ideal, <=32 hard cap, e.g. 'DANCE?', 'HAAR', '2025', 'TAAL'), NO name before reveal, ZERO 'BHEJO'/'SAVE'/'FOLLOW' begging inside the video! Leave the final strip as a clean poetic anchor (or empty string '').\n"
+            "- `image_prompts`: Plan 20-22 literal visual metaphors (~2.2s each) including split-screen crossroads (11-13s), memorial object + flickering diya in rain (17-19s), empty trophy shelf with dashed '?' (33-35s), golden marquee arch reveal (80-87%), and night-to-sunrise poetic callback. Embed the full mandatory style block from Section 4 of the skill and omit celebrity proper names!\n"
+            f"- `caption`: Two short human lines (no SEO filler, max 1 emoji), blank line + 'Yeh us [dost/papa/maa/behen/beti] ko bhejo jo... ❤️' (DM-share CTA lives strictly in caption, never inside the video!) + 'Kal {next_hero} ki asli kahani — follow kar lo 👇', blank line + EXACTLY 4-5 laser hashtags.\n"
             "- `first_comment`: One personal question about the viewer's own parents, friends, or struggle."
         )
         draft = _gemini_json(api_key, writer_prompt, writer_schema)
         wc = len(draft["script"].split())
         draft["word_count"] = wc
-        # Strip any accidental [tags] from Devanagari voiceover and enforce <=32-char uppercase top_strips
+        # Strip any accidental [tags] from Devanagari voiceover and enforce concise <=32-char uppercase top_strips (zero in-video begging!)
         draft["voiceover"] = re.sub(r"\[[^\]]*\]", "", str(draft.get("voiceover") or "")).strip()
-        strips_clean = [str(s).upper().strip()[:32] for s in (draft.get("top_strips") or []) if str(s).strip()]
-        while len(strips_clean) < 10:
-            strips_clean.append("HAAR MAANNE WALE — DOST KO BHEJO")
-        draft["top_strips"] = strips_clean[:10]
+        strips_clean = [str(s).upper().strip()[:32] for s in (draft.get("top_strips") or [])]
+        if not strips_clean:
+            strips_clean = [""]
+        draft["top_strips"] = strips_clean[:24]
         # Enforce strictly 5 laser hashtags and strip noisy generic tags (#viralreels, #explorepage, etc.)
         draft["caption"] = sanitize_shreyes_hashtags(draft.get("caption", ""), hero, max_tags=5)
         leaked, reveal_pct = _check_name_leak(draft["script"], hero)
         hook_ok, hook_reason = _check_hook_quality(draft["script"])
         tag_count = len(re.findall(r"#[A-Za-z0-9_]+", draft["caption"]))
+        in_video_beg = any(re.search(r"\b(bhejo|follow|save\s*&\s*follow|like\s*karo|share\s*karo)\b", str(s), re.IGNORECASE) for s in draft["top_strips"])
 
         critic_prompt = (
-            "You are the strict QA & Retention Critic enforcing the official `jersey-reel` SKILL specification below:\n\n"
+            "You are the strict QA & Retention Critic enforcing the official `jersey-reel` 45-48s 3-Act Mini-Movie SKILL specification below:\n\n"
             f"{skill_instructions}\n"
             + facts_block
             + f"\nScore this `{hero}` package strictly out of 100 across 5 rubrics (0-20 each):\n"
-            f"1. hook_score (0-20): Concrete childhood wound or tangible physical family/personal sacrifice object in Second 0–2 (programmatic gate: {hook_reason}) in natural spoken Hindi with ZERO vague melodrama, ZERO dry scoreboard stats, and 100% factually true? Penalize <=8 if dry match-stat recital, vague non-cricket opening, or invented hardship!\n"
+            f"1. hook_score (0-20): Quirky/concrete non-cliché hook in Second 0–2 (programmatic gate: {hook_reason}) leading into contradiction + prophecy + 11s crossroads, 100% factually true? Penalize <=8 if vague melodrama or dry stats!\n"
             f"2. reveal_score (0-20): Actual first name appearance is at {int(reveal_pct * 100)}% of words "
-            f"({'EARLY LEAK — penalize <=10!' if leaked else 'ideal ~80% timing!'}). Exact 'Naam — {hero}!' reveal and zero pre-reveal name leak in `top_strips`?\n"
-            f"3. pacing_score (0-20): Actual word count is {wc} words (STRICT skill rule: 75–88 words!) and written in natural spoken Hindi storytelling sentences (6–12 words each) with visceral unseen human detail — NOT robotic 2–3 word telegram fragments and NOT dry Wikipedia match-stat lists — with clean Devanagari `voiceover` (zero [tags]/English)? Penalize <=10 if robotic 2-word bullets or scoreboard stat-list!\n"
-            f"4. emotion_score (0-20): Caption follows Section 5 strictly (2 short human lines, zero SEO filler, 'Yeh us [dost/papa/maa/behen] ko bhejo jo... ❤️', 'Kal {next_hero} ki asli kahani — follow kar lo 👇', exactly 5 hashtags actual={tag_count}) + personal `first_comment`?\n"
-            "5. callback_score (0-20): Ends with ONE specific opening-callback payoff line that directly echoes the childhood object/wound from line 1 (penalize <=10 if generic motivational quote that could fit any video!) + 10 concrete <=32-char documentary `top_strips` ending with a relational share nudge?\n"
+            f"({'EARLY LEAK — penalize <=10!' if leaked else 'ideal 80-87% miracle twist reveal!'}). Exact 'Naam — {hero}!' reveal and zero pre-reveal name leak in `top_strips`?\n"
+            f"3. pacing_score (0-20): Actual word count is {wc} words (target 130–150 words, 45–48s, 20–22 shots @ ~2.2s) with 3 spaced gut-punches (sacrifice -> loss -> false tragic ending) + miracle twist, clean Devanagari `voiceover` (zero [tags]/English), and ultra-fast 1-3 word `top_strips`?\n"
+            f"4. emotion_score (0-20): Cross-generational gratitude/honor payoff + ZERO in-video begging (in_video_beg={in_video_beg} — penalize <=12 if 'BHEJO'/'SAVE'/'FOLLOW' appears inside top_strips!) + caption DM-share CTA ('Yeh us ... ko bhejo jo... ❤️', 'Kal {next_hero}...', 4-5 laser tags actual={tag_count}) + personal `first_comment`?\n"
+            "5. callback_score (0-20): Ends with ONE poetic opening-object callback echoing line 1 directly (zero generic motivation quotes!) + literal visual metaphors (`split_crossroads`, `memorial_diya_rain`, `empty_trophy_shelf`, `marquee_reveal_arch`, `night_to_sunrise`)?\n"
             "Compute total_score = exact sum of the 5 scores.\n"
-            "Also write `suggested_hook` (19-20/20 concrete true childhood wound or sacrifice opening in natural spoken Hindi) and `suggested_closing` "
-            "(19-20/20 specific callback payoff line echoing line 1) so the writer hits >=92/100 next round!\n\n"
+            "Also write `suggested_hook` (19-20/20 quirky/concrete true opening hook) and `suggested_closing` "
+            "(19-20/20 poetic callback echoing line 1's exact object) so the writer hits >=92/100 next round!\n\n"
             f"SCRIPT ({wc} words):\n{draft['script']}\n\nVOICEOVER:\n{draft['voiceover']}\n\n"
             f"TOP STRIPS:\n{json.dumps(draft['top_strips'], ensure_ascii=False)}\n\n"
             f"CAPTION:\n{draft['caption']}\n\nFIRST COMMENT:\n{draft.get('first_comment', '')}"
@@ -597,6 +597,9 @@ def cmd_write_script(args) -> int:
         if not hook_ok and int(crit.get("hook_score", 20)) > 8:
             crit["hook_score"] = 8
             crit["feedback"] = f"[HOOK GATE FAILED: {hook_reason}] " + str(crit.get("feedback") or "")
+        if in_video_beg and int(crit.get("emotion_score", 20)) > 12:
+            crit["emotion_score"] = 12
+            crit["feedback"] = "[IN-VIDEO BEGGING DETECTED: remove BHEJO/SAVE/FOLLOW from top_strips] " + str(crit.get("feedback") or "")
         if leaked and int(crit.get("reveal_score", 20)) > 10:
             crit["reveal_score"] = 10
         score = (
@@ -616,7 +619,7 @@ def cmd_write_script(args) -> int:
         if score > best_score:
             best_score = score
             best_draft = {**draft, "critic": crit, "round": rnd}
-        if score >= min_score and not leaked and hook_ok and (w_min - 6) <= wc <= (w_max + 8):
+        if score >= min_score and not leaked and hook_ok and not in_video_beg and (w_min - 6) <= wc <= (w_max + 8):
             break
 
     out_dir = Path(args.out).resolve()
@@ -640,10 +643,9 @@ def cmd_write_script(args) -> int:
         f"### 2. VOICEOVER\n{best_draft.get('voiceover', '').strip()}\n\n"
         f"### 3. TOP STRIPS\n{strips_md}\n\n"
         f"### 4. IMAGE PROMPTS\n"
-        f"**Grid 1 (Scenes 1–4):**\n{ip.get('grid_1_scenes_1_to_4', '')}\n\n"
-        f"**Grid 2 (Scenes 5–8):**\n{ip.get('grid_2_scenes_5_to_8', '')}\n\n"
-        f"**Scene 9 (Reveal 1):**\n{ip.get('reveal_scene_9', '')}\n\n"
-        f"**Scene 10 (Reveal 2):**\n{ip.get('reveal_scene_10', '')}\n\n"
+        f"**Act 1 — Hooks & Crossroads (0–13s):**\n{ip.get('act_1_hooks_and_crossroads', ip.get('grid_1_scenes_1_to_4', ''))}\n\n"
+        f"**Act 2 — Gut-Punches & Empty Shelf (13–35s):**\n{ip.get('act_2_gut_punches_and_shelf', ip.get('grid_2_scenes_5_to_8', ''))}\n\n"
+        f"**Act 3 — Miracle Twist, Reveal & Callback (35–46s):**\n{ip.get('act_3_twist_reveal_and_callback', ip.get('reveal_scene_9', ''))}\n\n"
         f"### 5. CAPTION\n{best_draft['caption'].strip()}\n\n"
         f"### 6. FIRST COMMENT\n{best_draft.get('first_comment', '').strip()}\n"
     )

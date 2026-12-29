@@ -78,43 +78,80 @@ def test_rank_heroes_live_prioritizes_surging_low_saturation_over_stale_legends(
 
 def test_prepublish_viral_gatekeeper_ships_strong_option_b_and_kills_bad_scripts():
     good = score_reel_prepublish(
-        hero="Yuvraj Singh",
+        hero="Mithali Raj",
         script=(
-            "Bachpan mein skating ka gold medal jeeta tha. "
-            "Papa ne gaadi ki khidki se medal bahar phenk diya. "
-            "Aur rote hue ladke ko bat thama diya. "
-            "Saalon baad, 2011 World Cup, Chennai ki tapti dhoop. "
-            "Pitch pe ghutnon pe baitha, munh se khoon ki ulti hui. "
-            "Umpire ne kaha bahar chalo — ladka nahi gaya. "
-            "Seene mein cancer ka tumor tha, phir bhi shatak maara. "
-            "Aur desh ko World Cup jitaaya. "
-            "Naam — Yuvraj Singh! "
-            "Jiska bachpan ka medal chhin gaya, woh desh ko sabse badi trophy de gaya."
+            "Bahut soti thi. Isliye papa cricket le gaye. "
+            "Uska sapna toh dance tha — Bharatanatyam. "
+            "Papa bhai ke camp mein use bhi le jaate. "
+            "Coach ne dekha. Bole ye ek din India khelegi. "
+            "Ab ek hi chunna tha — dance ya cricket? "
+            "Usne ghungroo utaar diye aur aankhein pochhin. "
+            "Papa ne promotion chhoda. Maa ne naukri chhod di. "
+            "Phir coach ek haadse mein chale gaye. "
+            "Par unki kahi baat sach nikli. "
+            "Solah saal mein India, pehle match mein shatak. "
+            "Unnis saal mein do sau chaudah, world record banaya. "
+            "Do baar World Cup final, dono baar haar. "
+            "Woh retire ho gayi. Trophy shelf khaali reh gayi. "
+            "Phir 2025 aaya. India ne World Cup jeeta. "
+            "Nayi team ne woh cup uske haath mein rakh diya. "
+            "Naam — Mithali Raj! "
+            "Ghungroo toh chhoot gaye the, par taal bat mein reh gayi thi."
         ),
         top_strips=[
-            "UNDER-14 SKATING — GOLD MEDAL",
-            "KHIDKI SE — MEDAL BAHAR PHENKA",
-            "AANSU POCHHE — HAATH MEIN BAT",
-            "CHENNAI — 20 MARCH 2011",
-            "PITCH PAR — KHOON KI ULTI",
-            "UMPIRE BOLA — LADKA NAHI GAYA",
-            "SEENE MEIN TUMOR — 113 RUN",
-            "2011 — WORLD CUP CHAMPION",
-            "YUVRAJ SINGH — ASLI YODDHA",
-            "HAAR NA MAANNE WALE KO BHEJO",
+            "NEEND", "DANCE?", "CAMP", "PROPHECY",
+            "CHUNNA THA", "GHUNGROO", "TYAAG", "HAADSA",
+            "UMEED", "16 SAAL", "214", "2005 HAAR",
+            "2017 HAAR", "RETIRE", "2025", "JEET",
+            "MITHALI RAJ", "TAAL",
         ],
         caption=(
-            "Bachpan mein papa ne skating ka gold medal khidki se phenk diya. 🏏\n"
-            "2011 mein khoon ki ulti karte hue desh ko World Cup dila diya.\n\n"
-            "Yeh us dost ko bhejo jo dard mein bhi maidan nahi chhodta. ❤️\n"
-            "Kal Jemimah Rodrigues ki asli kahani — follow kar lo 👇\n\n"
-            "#YuvrajSingh #TeamIndia #CricketStory #OriginStory #WorldCup2011"
+            "Ghungroo utaar kar bat uthaya, 2 baar final haari par haar nahi maani.\n"
+            "2025 mein nayi team ne woh trophy usi ke haath mein rakh di.\n\n"
+            "Yeh us beti ya dost ko bhejo jo apna sapna chupchaap jeeti hai. ❤️\n"
+            "Kal Renuka Thakur ki asli kahani — follow kar lo 👇\n\n"
+            "#MithaliRaj #TeamIndia #CricketStory #OriginStory #WomenInBlue"
         ),
-        first_comment="Aapke ghar walon ne bachpan mein aapka kaunsa sapna badal diya tha? 👇",
+        first_comment="Aapke papa ya maa ne aapke sapne ke liye kaunsa bada sacrifice kiya hai? 👇",
     )
     assert good["verdict"] == "SHIP"
     assert good["score"] >= 85
     assert good["blockers"] == []
+
+    # Verify in-video begging ('BHEJO' inside top_strips) is flagged for upgrade to caption-only CTA
+    with_beg = score_reel_prepublish(
+        hero="Mithali Raj",
+        script=(
+            "Bahut soti thi. Isliye papa cricket le gaye. "
+            "Uska sapna toh dance tha — Bharatanatyam. "
+            "Papa bhai ke camp mein use bhi le jaate. "
+            "Coach ne dekha. Bole ye ek din India khelegi. "
+            "Ab ek hi chunna tha — dance ya cricket? "
+            "Usne ghungroo utaar diye aur aankhein pochhin. "
+            "Papa ne promotion chhoda. Maa ne naukri chhod di. "
+            "Phir coach ek haadse mein chale gaye. "
+            "Par unki kahi baat sach nikli. "
+            "Solah saal mein India, pehle match mein shatak. "
+            "Unnis saal mein do sau chaudah, world record banaya. "
+            "Do baar World Cup final, dono baar haar. "
+            "Woh retire ho gayi. Trophy shelf khaali reh gayi. "
+            "Phir 2025 aaya. India ne World Cup jeeta. "
+            "Nayi team ne woh cup uske haath mein rakh diya. "
+            "Naam — Mithali Raj! "
+            "Ghungroo toh chhoot gaye the, par taal bat mein reh gayi thi."
+        ),
+        top_strips=["DANCE?", "HAAR", "2025", "MITHALI RAJ", "DOST KO BHEJO"],
+        caption=(
+            "Ghungroo utaar kar bat uthaya, 2 baar final haari par haar nahi maani.\n"
+            "2025 mein nayi team ne woh trophy usi ke haath mein rakh di.\n\n"
+            "Yeh us beti ya dost ko bhejo jo apna sapna chupchaap jeeti hai. ❤️\n"
+            "Kal Renuka Thakur ki asli kahani — follow kar lo 👇\n\n"
+            "#MithaliRaj #TeamIndia #CricketStory #OriginStory #WomenInBlue"
+        ),
+        first_comment="Aapke papa ya maa ne aapke sapne ke liye kaunsa bada sacrifice kiya hai? 👇",
+    )
+    assert with_beg["breakdown"]["dm_share_trigger"] < good["breakdown"]["dm_share_trigger"]
+    assert any("in-video" in u.lower() for u in with_beg["upgrades"])
 
     # Bad script: vague banned opener + early name spoiler + unfilled [Next Hero] + zero DM share trigger
     bad = score_reel_prepublish(

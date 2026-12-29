@@ -195,9 +195,9 @@
 
 | Dimension | `@shreyesbagall` `#1` Reel (Exact Spec) | Current `tools/puppet_reel/` & `jersey-reel` | Exact Change Needed for 1:1 Xerox Copy |
 | :--- | :--- | :--- | :--- |
-| **Runtime & Words** | **`48–55 s`** (`51.27 s`), **`~137` words**, `24` sentences (`5.71 w/sent`), `160.3 WPM` | `24–28 s`, `75–88` words (`SKILL.md` & `growth.py` optimizing mode) | Set target to **`48–54 s`**, **`128–145` words**, **`22–26` crisp beats** (`1 sentence = 1 shot`) |
+| **Runtime & Words** | **`45–52 s`** (`46.16 s` Mithali / `51.27 s` Jemimah), **`130–150` words**, `20–24` sentences (`~2.2s/shot`) | `24–28 s`, `75–88` words (old summary mode) | Set target to **`45–48 s`**, **`130–150` words**, **`20–22` crisp beats** (`1 sentence = 1 shot`) |
 | **Visual Rendering** | **Code-animated flat 2D paper-cut** (`#130F0B` ink outline, **NO brass brads**, oversized Bitmoji-style expressive heads, animated tears/limbs/rain/vortex/confetti) | AI `2×2` grid watercolor marionette paintings with **gold brass split-pin brads** & cream die-cut edges (`gen_grids_wf.py`) | Add a `xerox_shreyes` rendering mode: either programmatic layered SVG/Pillow paper-cut sprites with animated eyes/tears/limbs/props, OR AI-generated clean flat black-ink paper-cut sprites (no brass brads!) + overlaid animated VFX |
-| **Top Banner Strip** | **Bright yellow torn sticker `#F3D320`**, ink `#130F0B`, tilted `-2°..+1°`, **NO brass pin**, `Y=11%–21%`, swaps mid-shot on 5+ beats | Cream/off-white `#F4EFE6` torn strip **WITH gold brass pin** at `Y=13.5%`, never swaps mid-shot (`slice_render_send.py`) | Change `PAPER` strip fill → **`#F3D320`**, ink → **`#130F0B`**, remove brass pin, center **`Y=0.161*H`**, support mid-shot `top_strip_2` swap |
+| **Top Banner Strip** | **Bright yellow torn sticker `#F3D320`**, ink `#130F0B`, tilted `-2°..+1°`, **NO brass pin**, `Y=11%–21%`, **`1–3` words** ultra-fast glance anchor (`DANCE?`, `HAAR`, `2025`, `TAAL`), zero in-video `"BHEJO"`/`"SAVE"` begging | Cream/off-white `#F4EFE6` torn strip or long 5–6 word documentary sentences | Use **`#F3D320`**, ink `#130F0B`, no pin, center **`Y=0.161*H`**, **`1–3` word** glance anchors, **no `"BHEJO"`/`"SAVE"` inside video!** |
 | **Bottom Captions** | **Torn white paper strip `#F7F5EF`**, **near-black ink `#130F0B`**, **ACTIVE WORD = RED `#E23F26`**, no underline bar, `Y=72.6%–79.4%` (`center 76%`) | Skewed **dark navy badge `#1B2646`**, cream text, **ACTIVE WORD = YELLOW `#F6C63C` + underline**, `Y=79%` (`slice_render_send.py`) | Replace `make_badge()` with jagged torn `#F7F5EF` paper strip, inactive `#130F0B`, active **`#E23F26`**, no underline, `Y=0.76*H` |
 | **Transitions** | **100% jagged white fibrous torn-paper wipes** (`10–16 frames` / `0.33–0.53s`), alternating **R→L horizontal** & **Top↔Bottom vertical** | Cycles `whip` / `torn` / `scroll` (`7 frames` / `0.23s`) (`slice_render_send.py`) | Replace with **exclusively `torn` fibrous wipes** (`12 frames` / `0.40s`, `16–20px` `#F8F8F1` edge), alternating horizontal R→L & vertical T↔B |
 | **Shot Count & Reveal** | **24 shots** (`1 per sentence`), hero name revealed at **`81.1%`** inside **glowing golden dotted marquee arch (`#FCE83E`) + brass nameplate** | `16` panels (`4× 2×2`), plain portrait reveal | Support **24 distinct scenes** + dedicated programmatic **`golden_marquee_reveal()`** arch template with brass nameplate at **`~80–82%`** |
@@ -205,3 +205,40 @@
 | **BGM Mix & Level** | Warm **melodic Indian acoustic/ballad bed**, **`8.16 dB` below voice** (`-23.7 dBFS` floor vs `-15.6 dBFS` voice), subtle lift at `26s+` | Synthesized sine arpeggio bed (`bgm_volume=0.28`) | Use warm acoustic-guitar/emotional ballad instrumental bed mixed **`~8 dB` under voice** (not buried!), swelling gently from **`50%`** onward |
 | **Ending Formula** | Emotional callback (`S22`) → trophy (`S23`) → **night-to-sunrise metaphor shot (`S24`)** with poetic closing line | Opening-callback payoff line + relational strip | Add optional poetic **dark→sunrise** transition closing shot (no verbal CTA/like/share/follow!) |
 | **Caption & Tags** | 2 short story lines + 1 relational DM-share line + **4 laser hashtags** | 2 short lines + DM share + *"Kal [Hero]"* follow hook + 5 tags | Keep 4–5 laser tags; add **relational DM-share line** + match `@shreyesbagall` crisp tone |
+
+---
+
+## 9. Upgraded 3-Act Mini-Movie Spec (`Dhc_UnyBqo7` — Mithali Raj, `46.16 s`, 130+ Shares in 4 min)
+
+Forensically reverse-engineered on `2026-12-29` from `@shreyesbagall`'s **Mithali Raj** viral Reel ([`Dhc_UnyBqo7`](https://www.instagram.com/reel/Dhc_UnyBqo7/)) and wired directly into `tools/puppet_reel/xerox_engine.py`, `SKILL.md`, `AGENTS.md`, `team_studio.py`, `src/growth.py`, and `src/growth_intel.py`:
+
+### Technical Fingerprint
+- **Container & Video:** **`46.16 s`**, `720×1280` (we render `1080×1920`), `30 fps`, H.264, `2,764 kbps`
+- **Loudness & Dynamics:** **`-14.1 LUFS`** integrated | **`3.4 LU` LRA** (intimate compressed narrator) | **`-1.3 dBTP`** true peak
+- **Dead Air (`< 250` RMS on 50ms windows):** **`0.6%` (`~0.27 s` total!)** — seamless acoustic guitar + vocal-hum pad bridges every dramatic micro-pause (verify with `measure_audio_dead_air()` `< 1.0%`!)
+- **Cuts & Transitions:** `0` hard cuts — **`20–22` distinct scenes (`~2.2 s/shot`)** linked exclusively by `~0.40 s` (`12`-frame) jagged fibrous white torn-paper wipes (`h_rl` / `v_bt`)
+
+### 3-Act Mini-Movie Structure (`130–150` Words, `20–22` Shots)
+1. **Act 1 (`0:00–0:13`) — Quirky Hook + Contradiction + Crossroads:**
+   - `0:00–0:02` Playful/quirky non-cliché hook (never generic sadness!)
+   - `0:02–0:05` Contradiction #1 (wrong dream / unexpected object)
+   - `0:05–0:11` Grounded setup + prophecy planted (`draw_speech_bubble`)
+   - `0:11–0:13` **Split-screen crossroads** right at the 11s drop zone (`draw_split_crossroads`)
+2. **Act 2 (`0:13–0:35`) — Three Spaced Gut-Punches:**
+   - `~13–17 s` **Gut-Punch #1:** Tangible sacrifice object + fast double family-sacrifice stack *(BGM dips `-3.5 dB` via `sad_windows`)*
+   - `~17–19 s` **Gut-Punch #2:** Personal loss / setback (`draw_memorial_diya_rain` — rain + stumps + cap + flickering diya)
+   - `~19–29 s` Hope restarts → rapid milestone escalation (`~2 s` each)
+   - `~29–35 s` **Gut-Punch #3 (False Tragic Ending):** Defeat + **empty trophy shelf with dashed `?` silhouette** (`draw_empty_trophy_shelf`) — impossible to swipe!
+3. **Act 3 (`0:35–0:46`) — Miracle Twist + Gratitude Reveal + Poetic Callback:**
+   - `~35–38 s` **Miracle Twist (`twist_s`):** Night flips to golden sunrise, huge BGM swell (`+3.5 dB`)
+   - `~38–41 s` **Delayed Reveal (`80–87%`, `86.7%` in Mithali):** Cross-generational gratitude / trophy honor inside **`draw_marquee_reveal_arch`** + brass nameplate
+   - `~41–46 s` **Poetic Opening-Object Callback:** Directly echoes the `0:02` object with **`blend_night_to_sunrise()`** closure
+
+### The 7 Non-Negotiable Short-Film Rules
+1. **3-Act Movie Pacing** — 3 spaced gut-punches (`14s → 18s → 33s`) before the `36–41s` miracle twist (never a 10-bullet summary).
+2. **Literal Visual Metaphor Every `~2.2 s`** — `draw_split_crossroads`, `draw_memorial_diya_rain`, `draw_empty_trophy_shelf`, `draw_marquee_reveal_arch`, `draw_speech_bubble`, `blend_night_to_sunrise`.
+3. **`1–3` Word Ultra-Fast Top Banners** — Tilted yellow `#F3D320` tape (`DANCE?`, `HAAR`, `2025`, `TAAL`), never 6-word sentences.
+4. **Tiny `2–4` Word Bottom Captions** — Warm-white torn strip `#F7F5EF`, `#130F0B` ink, 1 `#E23F26` active red word.
+5. **Cross-Generational / Gratitude Payoff** — Share trigger is *"new generation honors legend"* / *"family sacrifice honored"*, stronger DM emotion than a solo stat.
+6. **Zero Begging Inside the Video** — **NO `"SAVE & FOLLOW"` pill and NO `"BHEJO"` top banner** inside the video; keep the relational DM-share CTA strictly in the **caption**.
+7. **Zero Silence + Seamless Music Arc** — Acoustic guitar + vocal-hum pad bridges every pause (`< 1%` dead air), dips `-3.5 dB` via `sad_windows` (`14–19s`, `31–35s`), swells huge from `twist_s` through reveal (`35–46s`), mastered to **`-14.1 LUFS` / `3.4 LU` LRA / `-1.3 dBTP`**.

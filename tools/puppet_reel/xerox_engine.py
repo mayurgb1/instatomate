@@ -733,10 +733,12 @@ def make_yellow_top_strip(text: str, tilt_deg: float = -1.6) -> Image.Image:
 
 
 def chunk_caption_words(words: list[list]) -> list[list[list]]:
-    """Group into crisp 2-3 word chunks matching @shreyesbagall (1 word on dramatic single beats)."""
+    """Group into crisp 2-4 word chunks matching @shreyesbagall (1 word on dramatic single beats)."""
     n = len(words)
     if n <= 3:
         return [words]
+    if n == 4:
+        return [words[:2], words[2:]]
     sizes, rem = [], n
     while rem > 0:
         if rem == 4:
@@ -752,7 +754,15 @@ def chunk_caption_words(words: list[list]) -> list[list[list]]:
 
 
 def _clean_cap_word(w: str) -> str:
-    return w.replace("...", "").replace("\u2026", "").strip(",.!?").upper()
+    return (
+        str(w)
+        .replace("...", "")
+        .replace("\u2026", "")
+        .replace("\u2014", "")
+        .replace("\u2013", "")
+        .strip(",.!?:;\"'()")
+        .upper()
+    )
 
 
 def make_white_caption_strip(labels: list[str], active_idx: int) -> Image.Image:
@@ -881,6 +891,289 @@ def xerox_torn_wipe(prev_img: Image.Image, cur_img: Image.Image, p: float, direc
 
 
 # ---------------------------------------------------------------------------
+# 6b. Literal Visual Metaphor Builders (Mithali 46.16s / Dhc_UnyBqo7 blueprint)
+# ---------------------------------------------------------------------------
+def draw_rain_overlay(d: ImageDraw.ImageDraw, t: float, *, count: int = 58, col=(212, 232, 252, 130), seed: int = 19) -> None:
+    """Slanted diagonal monsoon rain streaks for gut-punch / grind beats."""
+    rnd = random.Random(seed)
+    for _ in range(count):
+        bx = rnd.uniform(-120, W + 160)
+        by = rnd.uniform(0, H)
+        spd = rnd.uniform(1180, 1780)
+        ln = rnd.uniform(48, 92)
+        yy = (by + t * spd) % (H + 140) - 70
+        xx = (bx - t * spd * 0.22) % (W + 220) - 110
+        d.line([(xx, yy), (xx - ln * 0.22, yy + ln)], fill=col, width=3)
+
+
+def draw_speech_bubble(
+    d: ImageDraw.ImageDraw,
+    text: str,
+    cx: float,
+    cy: float,
+    *,
+    fill=(252, 250, 244),
+    text_col=INK,
+    tail_dir: str = "bl",
+    font_sz: int = 58,
+) -> None:
+    """Crisp paper-cut speech bubble for prophecy / turning-point dialogue beats."""
+    lbl = text.strip().upper()
+    f = get_font(font_sz)
+    while f.getlength(lbl) > 460 and font_sz > 34:
+        font_sz -= 3
+        f = get_font(font_sz)
+    bw = int(f.getlength(lbl) + 64)
+    bh = int(font_sz + 46)
+    x0, y0 = cx - bw / 2, cy - bh / 2
+    x1, y1 = cx + bw / 2, cy + bh / 2
+    # Soft drop shadow
+    d.rounded_rectangle([x0 + 5, y0 + 7, x1 + 5, y1 + 7], radius=28, fill=(0, 0, 0, 88))
+    # Tail triangle
+    if tail_dir == "br":
+        tail = [(x1 - 76, y1 - 8), (x1 - 38, y1 - 8), (x1 - 18, y1 + 42)]
+    else:
+        tail = [(x0 + 38, y1 - 8), (x0 + 76, y1 - 8), (x0 + 18, y1 + 42)]
+    d.polygon(tail, fill=fill + (255,), outline=INK, width=5)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=28, fill=fill + (255,), outline=INK, width=5)
+    # Seamless fill over inner tail seam
+    if tail_dir == "br":
+        d.line([(x1 - 72, y1 - 2), (x1 - 42, y1 - 2)], fill=fill + (255,), width=8)
+    else:
+        d.line([(x0 + 42, y1 - 2), (x0 + 72, y1 - 2)], fill=fill + (255,), width=8)
+    d.text((cx, cy + 3), lbl, font=f, fill=text_col + (255,), anchor="mm")
+
+
+def draw_split_crossroads(
+    left_img: Image.Image,
+    right_img: Image.Image,
+    t: float,
+    *,
+    left_label: str = "",
+    right_label: str = "",
+    left_col=(226, 63, 38),
+    right_col=(53, 108, 249),
+    label_y_frac: float = 0.295,
+    seed: int = 11,
+) -> Image.Image:
+    """Act 1 crossroads split-screen (11-13s): jagged white paper tear dividing Choice A vs Choice B."""
+    la = np.asarray(left_img.convert("RGB"))
+    ra = np.asarray(right_img.convert("RGB"))
+    rng = random.Random(seed * 41 + 7)
+    pts = np.cumsum([rng.uniform(-9, 9) for _ in range(H // 26 + 2)])
+    pts = np.clip(pts - pts.mean(), -22, 22)
+    sway = math.sin(t * 2.2) * 5.0
+    jag = np.interp(np.arange(H), np.arange(len(pts)) * 26, pts) + sway
+    split_x = W / 2.0 + jag
+    X = np.arange(W)[None, :]
+    S = split_x[:, None]
+    out = np.where((X < S)[..., None], la, ra).copy()
+    tear = np.abs(X - S) <= 10
+    sh = (X > S + 10) & (X <= S + 24)
+    out[tear] = TEAR_WHITE
+    out[sh] = (out[sh].astype(np.float32) * 0.68).astype(np.uint8)
+    canvas = Image.fromarray(out)
+    d = ImageDraw.Draw(canvas, "RGBA")
+    ly = H * label_y_frac
+    for lbl, cx, col in ((left_label, W * 0.25, left_col), (right_label, W * 0.75, right_col)):
+        if not lbl:
+            continue
+        txt = lbl.strip().upper()
+        f = get_font(62)
+        pw = int(f.getlength(txt) + 52)
+        ph = 86
+        x0, y0 = cx - pw / 2, ly - ph / 2
+        draw_ink_rect(d, [x0 + 5, y0 + 7, x0 + pw + 5, y0 + ph + 7], fill=(0, 0, 0, 95), outline=(0, 0, 0, 0), width=0, radius=12)
+        draw_ink_rect(d, [x0, y0, x0 + pw, y0 + ph], fill=col + (255,), width=5, radius=12)
+        d.text((cx, ly + 3), txt, font=f, fill=(252, 250, 244, 255), anchor="mm")
+    return canvas
+
+
+def draw_memorial_diya_rain(
+    canvas: Image.Image,
+    t: float,
+    *,
+    object_type: str = "cap",
+    accent_col=(53, 108, 249),
+    bg_top=(28, 38, 68),
+    bg_bot=(66, 78, 112),
+    seed: int = 18,
+) -> Image.Image:
+    """Act 2 gut-punch #2 (17-19s): stormy dusk rain, cricket stumps, memorial object + flickering diya."""
+    canvas.paste(make_gradient(bg_top, bg_bot), (0, 0))
+    d = ImageDraw.Draw(canvas, "RGBA")
+    # Dark wet stadium ground / pitch plank
+    d.rectangle([0, 1280, W, H], fill=(42, 50, 62), outline=INK, width=4)
+    d.polygon([(260, 1280), (820, 1280), (990, H), (90, H)], fill=(86, 80, 68), outline=INK, width=3)
+    # Wet rain reflection puddles
+    for px, py, rw in ((260, 1460, 92), (760, 1520, 110)):
+        d.ellipse([px - rw, py - 14, px + rw, py + 14], fill=(118, 142, 172, 110))
+    # Wooden stumps center-left
+    st_x, st_bot = 365, 1390
+    for ox in (-52, 0, 52):
+        draw_ink_rect(d, [st_x + ox - 12, st_bot - 360, st_x + ox + 12, st_bot], fill=(214, 176, 112), width=5, radius=6)
+    draw_ink_rect(d, [st_x - 56, st_bot - 374, st_x - 2, st_bot - 356], fill=(196, 156, 94), width=4, radius=4)
+    draw_ink_rect(d, [st_x + 2, st_bot - 374, st_x + 56, st_bot - 356], fill=(196, 156, 94), width=4, radius=4)
+    # Memorial cap (or folded ghungroo/bat) resting on stumps or ground
+    if object_type == "cap":
+        d.pieslice([st_x - 98, st_bot - 436, st_x + 98, st_bot - 306], start=180, end=360, fill=accent_col, outline=INK, width=5)
+        d.polygon([(st_x + 34, st_bot - 374), (st_x + 158, st_bot - 362), (st_x + 142, st_bot - 336), (st_x + 22, st_bot - 356)], fill=accent_col, outline=INK, width=5)
+        d.ellipse([st_x - 14, st_bot - 446, st_x + 14, st_bot - 424], fill=(246, 208, 62), outline=INK, width=3)
+    # Single warm flickering diya right beside stumps
+    dx, dy = 670, 1372
+    flick = 1.0 + 0.14 * math.sin(t * 11.5) + 0.06 * math.cos(t * 19.3)
+    draw_glow_disc(d, dx, dy - 78, 220 * flick, (255, 196, 72), max_alpha=115, rings=7)
+    d.ellipse([dx - 78, dy - 22, dx + 78, dy + 28], fill=(168, 76, 46), outline=INK, width=5)
+    d.pieslice([dx - 78, dy - 16, dx + 78, dy + 42], start=0, end=180, fill=(142, 62, 36), outline=INK, width=5)
+    d.ellipse([dx - 52, dy - 10, dx + 52, dy + 10], fill=(238, 178, 68), outline=INK, width=3)
+    # Animated flame teardrop
+    fx = dx + math.sin(t * 9.0) * 6.0
+    fh = 96 * flick
+    d.polygon([
+        (fx, dy - 16 - fh),
+        (fx + 26, dy - 24 - fh * 0.34),
+        (dx + 22, dy - 6),
+        (dx, dy + 2),
+        (dx - 22, dy - 6),
+        (fx - 26, dy - 24 - fh * 0.34),
+    ], fill=(255, 174, 38), outline=INK, width=3)
+    d.ellipse([dx - 13, dy - 52 * flick, dx + 13, dy - 8], fill=(255, 242, 138))
+    draw_rain_overlay(d, t, count=64, seed=seed)
+    draw_mood_vignette(canvas, strength=0.30, tint=(14, 18, 34))
+    return canvas
+
+
+def draw_empty_trophy_shelf(
+    canvas: Image.Image,
+    t: float,
+    *,
+    past_years: tuple[str, ...] = ("2005", "2017"),
+    wall_top=(46, 42, 68),
+    wall_bot=(86, 76, 108),
+) -> Image.Image:
+    """Act 2 false tragic ending (33-35s): empty wooden trophy shelf with dashed '?' cup outline."""
+    canvas.paste(make_gradient(wall_top, wall_bot), (0, 0))
+    d = ImageDraw.Draw(canvas, "RGBA")
+    # Overhead spotlight cone hinting at empty center slot
+    draw_spotlight_cone(d, W / 2, 120, W / 2, 1220, 46, 360, rgb=(255, 236, 186), alpha=30)
+    # Subtle framed memory plaques for past finals
+    if past_years:
+        xs = [250, 830] if len(past_years) >= 2 else [250]
+        for px, yr in zip(xs, past_years[:2]):
+            draw_ink_rect(d, [px - 108, 630, px + 108, 790], fill=(64, 58, 86), width=5, radius=10)
+            draw_ink_rect(d, [px - 92, 646, px + 92, 774], fill=(104, 96, 124), width=3, radius=6)
+            d.text((px, 708), yr, font=get_font(74), fill=(214, 206, 198), anchor="mm")
+            d.text((px, 756), "FINAL", font=get_font(30), fill=(182, 174, 176), anchor="mm")
+    # Heavy warm wooden shelf across center
+    sy = 1135
+    draw_ink_rect(d, [110, sy + 16, W - 110, sy + 64], fill=(24, 20, 34, 110), outline=(0, 0, 0, 0), width=0, radius=6)
+    draw_ink_rect(d, [100, sy, W - 100, sy + 44], fill=(138, 92, 56), width=5, radius=6)
+    d.line([(114, sy + 14), (W - 114, sy + 14)], fill=(176, 124, 78), width=4)
+    for bx in (220, W - 220):
+        d.polygon([(bx - 24, sy + 44), (bx + 24, sy + 44), (bx, sy + 128)], fill=(96, 62, 38), outline=INK, width=4)
+    # Dashed '?' empty trophy silhouette centered on the shelf
+    pulse = 0.72 + 0.28 * math.sin(t * 3.8)
+    dash_col = (248, 232, 168, int(235 * pulse))
+    cx, base_y = W / 2.0, sy - 6
+    draw_glow_disc(d, cx, base_y - 165, 210, (255, 224, 124), max_alpha=int(48 * pulse))
+    # Dashed cup contour segments
+    cup_segs = [
+        ((cx - 82, base_y), (cx + 82, base_y)),
+        ((cx - 82, base_y), (cx - 82, base_y - 42)),
+        ((cx + 82, base_y), (cx + 82, base_y - 42)),
+        ((cx - 32, base_y - 42), (cx - 22, base_y - 122)),
+        ((cx + 32, base_y - 42), (cx + 22, base_y - 122)),
+        ((cx - 104, base_y - 295), (cx + 104, base_y - 295)),
+    ]
+    for (x0, y0), (x1, y1) in cup_segs:
+        dist = math.hypot(x1 - x0, y1 - y0)
+        n_dash = max(2, int(dist / 26))
+        for k in range(0, n_dash, 2):
+            u0, u1 = k / n_dash, min(1.0, (k + 1) / n_dash)
+            d.line([(x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0), (x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1)], fill=dash_col, width=7)
+    for deg in range(0, 180, 20):
+        a0, a1 = math.radians(deg), math.radians(deg + 11)
+        d.line([
+            (cx + math.cos(a0) * 104, base_y - 295 + math.sin(a0) * 172),
+            (cx + math.cos(a1) * 104, base_y - 295 + math.sin(a1) * 172),
+        ], fill=dash_col, width=7)
+    d.text((cx, base_y - 208), "?", font=get_font(168), fill=dash_col, anchor="mm")
+    draw_dust_motes(d, t, col=(255, 240, 190), max_alpha=95, speed_mul=0.6)
+    draw_mood_vignette(canvas, strength=0.34, tint=(18, 16, 32))
+    return canvas
+
+
+def draw_marquee_reveal_arch(
+    canvas: Image.Image,
+    heads: dict[str, Image.Image],
+    hero_name: str,
+    t: float,
+    *,
+    outfit: str = "india_plain",
+    head_key: str = "hero_smile",
+    prop: str = "bat",
+    gloves: bool = True,
+    stars: list[tuple[float, float, float]] | None = None,
+) -> Image.Image:
+    """Act 3 delayed reveal (80-87%): glowing golden marquee arch + brass nameplate + puppet."""
+    canvas.paste(make_gradient((30, 50, 128), (104, 146, 222), (62, 98, 188), 0.55), (0, 0))
+    d = ImageDraw.Draw(canvas, "RGBA")
+    if stars:
+        for i, (sx, sy, sr) in enumerate(stars):
+            r = max(1.5, sr * (0.65 + 0.35 * math.sin(t * 2.8 + i * 1.1)))
+            d.ellipse([sx - r, sy - r, sx + r, sy + r], fill=(255, 250, 224, 210))
+    draw_glow_disc(d, W // 2, 1020, 590, (255, 228, 112), max_alpha=88)
+    acx, acy = W // 2, 1340
+    for rw, rh, col in (
+        (640, 1040, (42, 70, 162)),
+        (555, 930, ARCH_GOLD),
+        (465, 820, (54, 92, 186)),
+        (380, 710, ARCH_GOLD),
+        (295, 600, (118, 168, 242)),
+    ):
+        d.ellipse([acx - rw, acy - rh, acx + rw, acy + rh], fill=col, outline=INK, width=5)
+    for rw, rh in ((510, 875), (338, 655)):
+        for k in range(22):
+            a = math.pi + k * (math.pi / 21)
+            bx, by = acx + math.cos(a) * rw, acy + math.sin(a) * rh
+            rr = 16 if math.sin(t * 9.0 + k * 0.9) > 0.45 else 11
+            d.ellipse([bx - rr, by - rr, bx + rr, by + rr], fill=(255, 255, 232))
+    d.rectangle([0, 1615, W, H], fill=(244, 214, 98), outline=INK, width=5)
+    draw_puppet(
+        canvas, heads, x=520, foot_y=1675, scale=1.24, outfit=outfit,
+        head_key=head_key, l_arm=(132, -84), r_arm=(-38, -50),
+        r_prop=prop, r_prop_ang=2, gloves=gloves, t=t,
+    )
+    nm = hero_name.strip().upper()
+    fn_sz = 112
+    fn = get_font(fn_sz)
+    while fn.getlength(nm) > W - 210 and fn_sz > 62:
+        fn_sz -= 4
+        fn = get_font(fn_sz)
+    draw_ink_rect(d, [76, 1178, W - 76, 1326], fill=(244, 198, 66), width=6, radius=18)
+    draw_ink_rect(d, [90, 1192, W - 90, 1312], fill=(248, 212, 92), width=3, radius=12)
+    d.text((W / 2, 1255), nm, font=fn, fill=INK, anchor="mm")
+    for sx, sy, ph in ((140, 480, 0.0), (940, 500, 1.4), (240, 290, 2.5), (840, 310, 3.8)):
+        draw_sparkle(d, sx, sy, 18 + 10 * math.sin(t * 6.5 + ph))
+    draw_dust_motes(d, t, col=(255, 246, 188), max_alpha=125)
+    return canvas
+
+
+def blend_night_to_sunrise(k: float) -> Image.Image:
+    """Smooth 4-stop night -> magenta -> amber -> golden-sunrise sky for poetic closing shots."""
+    k = max(0.0, min(1.0, k))
+    sky_a = make_gradient((24, 34, 88), (64, 78, 134))
+    sky_b = make_gradient((138, 62, 132), (232, 126, 128))
+    sky_c = make_gradient((234, 148, 72), (254, 218, 118))
+    sky_d = make_gradient((248, 206, 92), (255, 246, 192))
+    if k < 0.34:
+        return Image.blend(sky_a, sky_b, k / 0.34)
+    if k < 0.68:
+        return Image.blend(sky_b, sky_c, (k - 0.34) / 0.34)
+    return Image.blend(sky_c, sky_d, (k - 0.68) / 0.32)
+
+
+# ---------------------------------------------------------------------------
 # 7. Warm Karplus-Strong Acoustic Guitar + Pad + Flute/Violin BGM (-14.1 LUFS)
 # ---------------------------------------------------------------------------
 def _karplus_pluck(freq: float, dur_s: float, sr: int, rng: np.random.Generator, decay: float = 0.9962) -> np.ndarray:
@@ -909,10 +1202,18 @@ def synthesize_ballad_bgm(
     wipe_times: list[float] | None = None,
     pivot_s: float = 26.0,
     reveal_s: float = 41.0,
+    twist_s: float | None = None,
+    sad_windows: list[tuple[float, float]] | None = None,
     sfx_events: dict[str, list[float]] | None = None,
     sr: int = 44100,
 ) -> Path:
-    """Warm melodic Indian acoustic guitar + cello pad + soaring climax melody."""
+    """Warm melodic Indian acoustic guitar + vocal-hum cello pad + soaring climax melody.
+
+    Supports dynamic 3-Act emotional contour matching Dhc_UnyBqo7 (46.16s):
+      - `sad_windows`: smoothly softens BGM (-3.5 dB) during sacrifice/loss/empty-shelf beats
+      - `twist_s`: swells BGM huge (+3.5 dB) from the miracle twist through reveal & callback
+      - Bridges every dramatic micro-pause continuously so dead air stays < 1%!
+    """
     total_n = int(math.ceil(duration_s * sr)) + sr
     mix = np.zeros(total_n, dtype=np.float32)
     rng = np.random.default_rng(127)
@@ -928,31 +1229,33 @@ def synthesize_ballad_bgm(
     pattern = [0, 2, 3, 4, 3, 2, 4, 3]
     step_s = bar_s / len(pattern)
     n_bars = int(math.ceil((duration_s + 0.5) / bar_s))
+    swell_start = float(twist_s) if twist_s is not None else float(pivot_s)
 
     for b in range(n_bars):
         ch = chords[b % len(chords)]
         t0 = b * bar_s
-        prog = t0 / max(1.0, duration_s)
-        # Warm swell rises past Semifinal pivot & holds proudly across reveal
-        if t0 < pivot_s:
-            vol = 0.72 + 0.14 * (t0 / max(1.0, pivot_s))
+        # Warm swell rises past pivot / miracle twist & holds proudly across reveal
+        if t0 < swell_start:
+            vol = 0.72 + 0.14 * (t0 / max(1.0, swell_start))
         elif t0 < reveal_s + 3.0:
-            vol = 0.90 + 0.28 * min(1.0, (t0 - pivot_s) / max(1.0, reveal_s - pivot_s))
+            vol = 0.92 + 0.34 * min(1.0, (t0 - swell_start) / max(1.0, reveal_s - swell_start))
         else:
-            vol = 0.85
+            vol = 0.90
 
-        # Sustained warm cello/string pad underneath
+        # Sustained warm cello/vocal-hum pad underneath (bridges every pause seamlessly!)
         i0 = int(t0 * sr)
-        bn = min(int((bar_s + 0.4) * sr), total_n - i0)
+        bn = min(int((bar_s + 0.5) * sr), total_n - i0)
         if bn > 0:
             tb = np.arange(bn, dtype=np.float32) / sr
-            env = np.minimum(1.0, tb / 0.55) * np.minimum(1.0, (bar_s + 0.4 - tb) / 0.65)
+            env = np.minimum(1.0, tb / 0.50) * np.minimum(1.0, (bar_s + 0.5 - tb) / 0.65)
+            vib = 1.0 + 0.0024 * np.sin(2.0 * math.pi * 4.5 * tb)
             pad = (
-                0.55 * np.sin(2 * math.pi * ch[0] * tb)
-                + 0.28 * np.sin(2 * math.pi * ch[2] * tb)
-                + 0.17 * np.sin(2 * math.pi * ch[3] * tb)
+                0.48 * np.sin(2 * math.pi * ch[0] * tb)
+                + 0.28 * np.sin(2 * math.pi * ch[2] * np.cumsum(vib) / sr)
+                + 0.16 * np.sin(2 * math.pi * ch[3] * tb)
+                + 0.08 * np.sin(2 * math.pi * ch[4] * tb)
             )
-            mix[i0:i0 + bn] += pad * env * 0.26 * vol
+            mix[i0:i0 + bn] += pad * env * 0.28 * vol
 
         # Fingerpicked acoustic guitar arpeggio
         for pi, note_idx in enumerate(pattern):
@@ -963,8 +1266,8 @@ def synthesize_ballad_bgm(
             nl = len(pluck)
             mix[ns:ns + nl] += pluck * 0.20 * vol
 
-        # Soaring emotional flute/violin counter-melody enters cleanly at Semifinal pivot (S13+)
-        if t0 >= pivot_s - 0.5:
+        # Soaring emotional flute/violin counter-melody enters cleanly at pivot / miracle twist
+        if t0 >= swell_start - 0.5:
             mel_notes = [(0, ch[4] * 2.0, 1.55), (4, ch[3] * 2.0, 1.55)]
             if b % 2 == 1:
                 mel_notes = [(0, ch[3] * 2.0, 1.55), (4, ch[2] * 2.0, 1.55)]
@@ -978,7 +1281,26 @@ def synthesize_ballad_bgm(
                 ph = 2.0 * math.pi * mf * np.cumsum(vib) / sr
                 env = np.minimum(1.0, tm / 0.18) * np.minimum(1.0, (m_dur - tm) / 0.30)
                 tone = 0.72 * np.sin(ph) + 0.20 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph)
-                mix[ms:ms + ml] += tone * env * 0.14 * vol
+                mix[ms:ms + ml] += tone * env * 0.16 * vol
+
+    # Smooth emotional ducking envelope on heartbreak / sacrifice beats (e.g. 13-19s, 31-35s)
+    if sad_windows:
+        dyn = np.ones(total_n, dtype=np.float32)
+        ramp_n = int(0.45 * sr)
+        for ws, we in sad_windows:
+            s0 = max(0, int(ws * sr))
+            s1 = min(total_n, int(we * sr))
+            if s1 <= s0:
+                continue
+            target_gain = 0.66  # ~-3.6 dB softer intimate bed
+            dyn[s0:s1] = np.minimum(dyn[s0:s1], target_gain)
+            rs = max(0, s0 - ramp_n)
+            if s0 > rs:
+                dyn[rs:s0] = np.minimum(dyn[rs:s0], np.linspace(1.0, target_gain, s0 - rs, dtype=np.float32))
+            re_ = min(total_n, s1 + ramp_n)
+            if re_ > s1:
+                dyn[s1:re_] = np.minimum(dyn[s1:re_], np.linspace(target_gain, 1.0, re_ - s1, dtype=np.float32))
+        mix *= dyn
 
     # Subtle distant stadium cheer bed during Final / Reveal / Trophy (~78%..94%)
     c0 = int(max(0.0, reveal_s - 2.0) * sr)
@@ -1058,12 +1380,33 @@ def synthesize_ballad_bgm(
     return out_wav
 
 
-def mix_xerox_audio(voice_wav: Path, duration_s: float, out_wav: Path, *, wipe_times: list[float], pivot_s: float, reveal_s: float, sfx_events: dict[str, list[float]] | None = None) -> Path:
-    """Mix voiceover + warm acoustic ballad BGM (~8.2 dB under voice!) and master to -14.1 LUFS / -1.3 dBTP."""
+def mix_xerox_audio(
+    voice_wav: Path,
+    duration_s: float,
+    out_wav: Path,
+    *,
+    wipe_times: list[float],
+    pivot_s: float,
+    reveal_s: float,
+    twist_s: float | None = None,
+    sad_windows: list[tuple[float, float]] | None = None,
+    sfx_events: dict[str, list[float]] | None = None,
+    target_lra: float = 3.4,
+) -> Path:
+    """Mix voiceover + seamless acoustic ballad BGM (~8 dB under voice) -> -14.1 LUFS / -1.3 dBTP / LRA 3.4 LU."""
     bgm_raw = out_wav.with_name("_bgm_ballad_raw.wav")
-    synthesize_ballad_bgm(duration_s, bgm_raw, wipe_times=wipe_times, pivot_s=pivot_s, reveal_s=reveal_s, sfx_events=sfx_events)
-    fade_out_st = max(1.0, duration_s - 1.6)
-    # Mix voice (0 dB) + warm audible BGM (-8.2 dB relative loudness balance) -> EBU R128 master (-14.1 LUFS)
+    synthesize_ballad_bgm(
+        duration_s,
+        bgm_raw,
+        wipe_times=wipe_times,
+        pivot_s=pivot_s,
+        reveal_s=reveal_s,
+        twist_s=twist_s,
+        sad_windows=sad_windows,
+        sfx_events=sfx_events,
+    )
+    fade_out_st = max(1.0, duration_s - 1.4)
+    # Mix voice (0 dB) + warm audible BGM (-8 dB bed bridging every pause to <1% dead air) -> -14.1 LUFS / 3.4 LU LRA
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
@@ -1071,12 +1414,43 @@ def mix_xerox_audio(voice_wav: Path, duration_s: float, out_wav: Path, *, wipe_t
             "-i", str(bgm_raw),
             "-filter_complex",
             f"[0:a]aformat=channel_layouts=stereo:sample_rates=44100,volume=1.00[vo];"
-            f"[1:a]volume=0.39,afade=t=in:st=0:d=0.45,afade=t=out:st={fade_out_st:.2f}:d=1.5[bg];"
+            f"[1:a]volume=0.41,afade=t=in:st=0:d=0.25,afade=t=out:st={fade_out_st:.2f}:d=1.3[bg];"
             "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
-            "loudnorm=I=-14.1:TP=-1.3:LRA=4.5[aout]",
+            f"loudnorm=I=-14.1:TP=-1.3:LRA={target_lra:.1f}[aout]",
             "-map", "[aout]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
         ],
         check=True,
     )
     bgm_raw.unlink(missing_ok=True)
     return out_wav
+
+
+def measure_audio_dead_air(audio_or_video_path: Path, *, rms_threshold: float = 250.0, window_s: float = 0.05) -> dict[str, float]:
+    """Measure % of 50ms windows below `rms_threshold` (16-bit PCM). Target: < 1.0% dead air (Dhc_UnyBqo7 = 0.6%)."""
+    tmp_wav = audio_or_video_path.with_name("_dead_air_probe.wav")
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio_or_video_path),
+             "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(tmp_wav)],
+            check=True,
+        )
+        with wave.open(str(tmp_wav), "rb") as wf:
+            sr = wf.getframerate()
+            pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32)
+    finally:
+        tmp_wav.unlink(missing_ok=True)
+
+    win = max(1, int(sr * window_s))
+    n_win = len(pcm) // win
+    if n_win == 0:
+        return {"duration_s": 0.0, "dead_air_s": 0.0, "dead_air_pct": 0.0}
+    frames = pcm[:n_win * win].reshape(n_win, win)
+    rms = np.sqrt(np.mean(frames * frames, axis=1))
+    quiet = int(np.sum(rms < rms_threshold))
+    dur_s = len(pcm) / float(sr)
+    dead_s = quiet * window_s
+    return {
+        "duration_s": round(dur_s, 2),
+        "dead_air_s": round(dead_s, 2),
+        "dead_air_pct": round(100.0 * quiet / n_win, 2),
+    }

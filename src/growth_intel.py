@@ -994,14 +994,14 @@ def audit_own_channel(ig_id: str, token: str) -> dict[str, Any]:
     if tot_shares == 0 or send_pct < 0.8:
         bottlenecks.append(f"CRITICAL: {tot_shares} DM shares across {tot_views:,} views (Sends/Reach = {send_pct}% vs 1.0%+ viral target)")
         directives.append("Every Reel MUST target a specific DM recipient ('Yeh us papa/maa/behen/dost ko bhejo') + pick underserved emotional stories (Women in Blue / prodigy comebacks), NOT recycled male cliches.")
-    if 0 < avg_wt < 16.0:
-        bottlenecks.append(f"Retention cap: avg watch {avg_wt}s — viewers drop around 10-13s before reveal")
-        directives.append("Keep Reels strictly 25-28s (so 13s watch = ~50% completion) with an immediate 0-2s concrete childhood wound/object hook.")
+    if 0 < avg_wt < 18.0:
+        bottlenecks.append(f"Retention cap: avg watch {avg_wt}s — viewers drop around 10-14s without a 3-Act crossroads & visual resets")
+        directives.append("Build 45-48s 3-Act mini-movies (130-150w, 20-22 shots @ ~2.2s) with a quirky 0-2s hook, 11s split crossroads, 3 spaced gut-punches, miracle twist, 80-87% reveal, and seamless -14.1 LUFS / <1% dead-air BGM arc.")
     if posts_24h > 2:
         bottlenecks.append(f"Account velocity risk: {posts_24h} posts in 24h on a {prof.get('followers_count', 0)}-follower account")
         directives.append("Throttle to strictly 1 clean Reel/day (max 2 spaced 8+ hours apart) with ZERO mid-day deletes/reposts.")
     if like_pct >= 3.0:
-        directives.append(f"Keep the Rinku Solo-HD visual style (Like/Reach {like_pct}% proves viewers enjoy the art — fix topic freshness & DM-share trigger).")
+        directives.append(f"Keep the Xerox paper-cut visual style (Like/Reach {like_pct}% proves viewers love the art — add literal visual metaphors, 1-3 word top banners & ZERO in-video begging).")
 
     return {
         "status": "ok",
@@ -1071,9 +1071,11 @@ def score_reel_prepublish(
     concrete_cues = (
         "medal", "skating", "fees", "rupaye", "chain", "gehne", "sone", "fauji", "kargil",
         "dukaan", "sabzi", "carpenter", "lakdi", "ticket", "platform", "tiffin", "udhar",
-        "deewar", "neend", "khoon", "bus", "train", "scooter", "zameen", "khet", "bat",
-        "ball", "jersey", "stumps", "pitch", "world", "cup", "over", "chhakke", "wicket",
-        "contract", "bench", "roti", "school", "hostel", "auto", "jhaadu", "cylinder",
+        "deewar", "neend", "soti", "alarm", "khoon", "bus", "train", "scooter", "zameen",
+        "khet", "bat", "ball", "jersey", "stumps", "pitch", "world", "cup", "over",
+        "chhakke", "wicket", "contract", "bench", "roti", "school", "hostel", "auto",
+        "jhaadu", "cylinder", "cricket", "dance", "ghungroo", "bharatanatyam", "hockey",
+        "baal", "trophy", "guitar",
     )
     hit_banned = next((b for b in banned_openers if b in opening_14), None)
     hit_concrete = [c for c in concrete_cues if c in opening_14]
@@ -1096,48 +1098,58 @@ def score_reel_prepublish(
             first_idx = idx
             break
     reveal_pct = first_idx / max(wc, 1)
+    pre_cut = max(1, len(top_strips or []) - 5) if len(top_strips or []) >= 15 else max(1, len(top_strips or []) - 2)
     pre_strip_leak = any(
         any(tok in str(st).lower() for tok in hero_tokens)
-        for st in (top_strips or [])[:8]
+        for st in (top_strips or [])[:pre_cut]
     )
     if reveal_pct < 0.70 or pre_strip_leak:
         reveal_pts = 3
         blockers.append(f"Early name spoiler detected (script reveal={int(reveal_pct*100)}%, pre-strip leak={pre_strip_leak}) — kills watch-time loop!")
-    elif 0.74 <= reveal_pct <= 0.88 and "naam" in low_script:
+    elif 0.76 <= reveal_pct <= 0.90 and "naam" in low_script:
         reveal_pts = 15
     else:
         reveal_pts = 11
-        upgrades.append("Place 'Naam — [Full Name]!' right around 78-85% of the script.")
+        upgrades.append("Place 'Naam — [Full Name]!' right around 80-87% of the script (miracle twist reveal).")
     breakdown["mystery_open_loop"] = reveal_pts
 
-    # 4. DM-Share "Sends Per Reach" Trigger (0-15) — Adam Mosseri #1 signal!
+    # 4. Organic DM-Share "Sends Per Reach" Trigger (0-15) — Caption ONLY, zero in-video begging!
     cap_send = bool(re.search(r"yeh us .*ko bhejo|apn[ei] .*ko .*bhejo|tag karo", low_cap))
-    last_strip = str((top_strips or [""])[-1]).upper()
-    strip_send = ("BHEJO" in last_strip) or ("TAG" in last_strip)
-    if cap_send and strip_send:
+    in_video_beg = any(
+        re.search(r"\b(bhejo|follow|save\s*&\s*follow|like\s*karo|share\s*karo)\b", str(st), re.IGNORECASE)
+        for st in (top_strips or [])
+    ) or bool(re.search(r"\b(like\s*karo|share\s*karo|follow\s*kar\s*lo|subscribe)\b", low_script))
+    if cap_send and not in_video_beg:
         share_pts = 15
-    elif cap_send or strip_send:
-        share_pts = 9
-        upgrades.append("Add relational DM-share nudge to BOTH final top strip ('... KO BHEJO') AND caption ('Yeh us [papa/maa/behen/dost] ko bhejo jo... ❤️').")
+    elif cap_send and in_video_beg:
+        share_pts = 11
+        upgrades.append("Remove in-video 'BHEJO'/'SAVE & FOLLOW' begging — keep the Reel like a clean short film and put the DM-share CTA strictly in the caption.")
     else:
         share_pts = 2
-        blockers.append("Missing DM-share ('Sends Per Reach') trigger in both final strip and caption.")
+        blockers.append("Missing relational DM-share ('Sends Per Reach') trigger in the caption ('Yeh us [papa/maa/behen/dost] ko bhejo jo... ❤️').")
     breakdown["dm_share_trigger"] = share_pts
 
-    # 5. Spoken Hindi Storytelling Pacing vs Robotic Fragments / Scoreboard Dump (0-10)
+    # 5. 3-Act Mini-Movie Pacing & Ultra-Fast 1-3 Word Top Banners (0-10)
     sents = [s.strip() for s in re.split(r"[.!?।\n]+", script or "") if s.strip()]
-    short_frags = sum(1 for s in sents if len(s.split()) <= 3 and "naam" not in s.lower())
     stat_density = len(re.findall(r"\b(?:run|chhakke|chhakka|chauke|over|gend|fifty|pachaas|chhattees)\b", low_script))
+    long_strips = sum(1 for st in (top_strips or []) if len([x for x in str(st).split() if x.strip("—-")]) > 4)
     pacing_pts = 10
-    if not (72 <= wc <= 92):
-        pacing_pts -= 4
-        upgrades.append(f"Word count is {wc} (target 75-88 words for optimal ~26-28s completion).")
-    if short_frags >= 3:
-        pacing_pts -= 4
-        upgrades.append(f"Found {short_frags} robotic 2-3 word fragments — rewrite into flowing 6-12 word spoken Hindi sentences.")
-    if stat_density >= 6:
-        pacing_pts -= 4
-        upgrades.append("Script reads like a scoreboard stat dump — replace match numbers with unseen human moments.")
+    if not (120 <= wc <= 158):
+        if 72 <= wc <= 92:
+            pacing_pts -= 2
+            upgrades.append(f"Word count is {wc} (short summary). Upgrade to 130-150 words (45-48s, 20-22 shots @ ~2.2s) for full 3-Act mini-movie depth & DM shares.")
+        else:
+            pacing_pts -= 4
+            upgrades.append(f"Word count is {wc} (target 130-150 words for 45-48s 3-Act mini-movie pacing).")
+    if stat_density >= 8:
+        pacing_pts -= 3
+        upgrades.append("Script leans heavy on scoreboard stats — replace match numbers with tangible objects & gut-punch moments.")
+    if long_strips >= 3:
+        pacing_pts -= 2
+        upgrades.append(f"{long_strips} top strips exceed 4 words — tighten yellow banners to ultra-fast 1-3 word glance anchors (e.g. 'DANCE?', 'HAAR', '2025', 'TAAL').")
+    if len(sents) < 8:
+        pacing_pts -= 2
+        upgrades.append("Break story into crisp ~2.2s beats (20-22 short spoken lines = 1 sentence per visual metaphor shot).")
     breakdown["spoken_pacing"] = max(0, pacing_pts)
 
     # 6. Opening-Callback Emotional Payoff (0-10)
