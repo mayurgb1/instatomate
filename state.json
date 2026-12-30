@@ -1,11 +1,6 @@
 {
   "daily": {
     "page1": {
-      "2026-12-27": {
-        "empty_alerted": false,
-        "posts": 5,
-        "prompts": 5
-      },
       "2026-12-28": {
         "empty_alerted": true,
         "posts": 2,
@@ -20,14 +15,14 @@
         "empty_alerted": false,
         "posts": 5,
         "prompts": 5
+      },
+      "2026-12-31": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 1
       }
     },
     "page2": {
-      "2026-12-27": {
-        "empty_alerted": false,
-        "posts": 2,
-        "prompts": 0
-      },
       "2026-12-28": {
         "empty_alerted": false,
         "posts": 2,
@@ -195,6 +190,28 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-24T12:18:39+00:00"
+    },
+    "16AoZVUVYqEkHbASeP5Ly0nmhycTrqcrc": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-30T21:01:56+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "One tiny mistake turned her office chair into a painful trap. Wait for the ending... 💀\n\nA simple leaning motion turned into a terrifying 3D survival horror story in the office.\n\nComment \"CHAIR\" if you think her coworkers were helping or making it worse!\n\n#nosering #piercingfail #officenightmare #3dhorroranimation #darkplottwist #survivaltips #creepyfacts #mysteryanimation #storytime #horrorstories #reels #viralreels #explorepage #trendingreels #animation",
+      "container_id": "18125301386098148",
+      "last_autopost_alert_at": "2026-12-30T21:14:32+00:00",
+      "last_heartbeat": "2026-12-30T21:01:11+00:00",
+      "last_reminder_at": "2026-12-30T20:56:09+00:00",
+      "listen_since": "2026-12-30T20:31:01+00:00",
+      "media_id": "18123731342137501",
+      "message_id": 342,
+      "name": "2026-12-28_1934_2.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhlkeesIItQ/",
+      "queued_at": "2026-12-30T20:31:01+00:00",
+      "queued_day": "2026-12-31",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-30T21:17:03+00:00"
     },
     "16EATt2jWvEuI0XSY8-PIT96Rx7oQKexC": {
       "attempts": 1,
@@ -1354,11 +1371,6 @@
   ],
   "slots_done": {
     "page1": [
-      "2026-12-27 02:00",
-      "2026-12-27 12:00",
-      "2026-12-27 17:45",
-      "2026-12-27 19:00",
-      "2026-12-27 20:15",
       "2026-12-28 02:00",
       "2026-12-28 12:00",
       "2026-12-28 17:45",
@@ -1373,11 +1385,10 @@
       "2026-12-30 12:00",
       "2026-12-30 17:45",
       "2026-12-30 19:00",
-      "2026-12-30 20:15"
+      "2026-12-30 20:15",
+      "2026-12-31 02:00"
     ],
     "page2": [
-      "2026-12-27 13:00",
-      "2026-12-27 21:00",
       "2026-12-28 13:00",
       "2026-12-28 21:02",
       "2026-12-29 13:00",
