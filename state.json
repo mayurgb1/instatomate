@@ -40,7 +40,7 @@
       },
       "2026-12-30": {
         "empty_alerted": false,
-        "posts": 2,
+        "posts": 3,
         "prompts": 0
       }
     }
@@ -1002,6 +1002,22 @@
       "txt_id": null,
       "updated_at": "2026-12-20T16:21:44+00:00"
     },
+    "1knDnj8MLP_lBWyKoCAALwBTZ813zU3hL": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17933526708220975",
+      "media_id": "18121157906464579",
+      "message_id": null,
+      "name": "Jersey_Unfolded_16_Renuka_Thakur_Final.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhkvONwBO9M/",
+      "queued_at": "2026-12-30T13:15:52+00:00",
+      "queued_day": "2026-12-30",
+      "status": "posted",
+      "txt_id": "1QxMohWEu23BV8bVZ_eXobifBJJKGDS23",
+      "updated_at": "2026-12-30T13:17:23+00:00"
+    },
     "1lxFwZlWQeAnzXoHYCnpEaVFOIdk4kg4p": {
       "attempts": 1,
       "caption": "Could you actually build your own drone from scratch, or would it just crash and burn instantly?\nBuilding a 4-propeller quadcopter drone using motors, an ESC speed controller, a gyroscope brain, and GPS tracking.\nDrop a comment: Would you trust your own homemade drone on its first flight?\n\n#stickmananimation #horrorrules #whatwouldyoudo #scarystorytime #animatedstories #animationart #creepyanimation #survivalstories #animation #reels #viralreels #explorepage",
@@ -1297,7 +1313,9 @@
     "1peNRjSExhhvzoLlB4UQZFOjw_meU2_Qy",
     "1SC-DVwUv-yDIgcYXrVhJjwF0jEsXd7z-",
     "1knDnj8MLP_lBWyKoCAALwBTZ813zU3hL",
-    "1Q3MHv1ByFd5UjoAnia2Jt0OKXWg8qOxK"
+    "1Q3MHv1ByFd5UjoAnia2Jt0OKXWg8qOxK",
+    "1xRR_LKJbbAfFFXwQyptOTH8g-7aZe2Ll",
+    "17y9kJ_HmSBf0XxCgYRgclC5TlOrHZnI2"
   ],
   "slots_done": {
     "page1": [
@@ -1327,7 +1345,8 @@
       "2026-12-28 21:02",
       "2026-12-29 13:00",
       "2026-12-29 21:00",
-      "2026-12-30 13:00"
+      "2026-12-30 13:00",
+      "2026-12-30 18:45"
     ]
   },
   "telegram_offset": 131109114
