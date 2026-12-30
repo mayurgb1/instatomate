@@ -18,8 +18,8 @@
       },
       "2026-12-30": {
         "empty_alerted": false,
-        "posts": 2,
-        "prompts": 2
+        "posts": 3,
+        "prompts": 3
       }
     },
     "page2": {
@@ -1071,6 +1071,25 @@
       "txt_id": null,
       "updated_at": "2026-12-29T21:17:36+00:00"
     },
+    "1peNRjSExhhvzoLlB4UQZFOjw_meU2_Qy": {
+      "attempts": 2,
+      "caption": "Your family has a secret group chat and you’re the only one not in it. 💀\n\nA dark mystery animation about hidden family secrets and a long-lost brother returning home.\n\nWould you OPEN IT or TRUST MOM? 👇\n\n#horroranimation #scarystorytime #mysteryanimation #darkhumoranimation #horrorstories #stickmotion #plotwist #survivalhorror #urbanlegends #supernatural #animation #storytelling #reelsviral #trendinganimation #explorepage",
+      "container_id": "18125239388098148",
+      "error": "GET 18125239355098148: HTTP 400 code=100 subcode=33: Unsupported get request. Object with ID '18125239355098148' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api",
+      "last_heartbeat": "2026-12-30T12:46:03+00:00",
+      "last_reminder_at": "2026-12-30T12:41:02+00:00",
+      "listen_since": "2026-12-30T12:15:54+00:00",
+      "media_id": "17971617729217701",
+      "message_id": 335,
+      "name": "2026-12-30_0634.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/Dhkr3cEsOb7/",
+      "queued_at": "2026-12-30T12:15:54+00:00",
+      "queued_day": "2026-12-30",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-30T12:47:46+00:00"
+    },
     "1petg91Nenb_kYc0M8O32odHWl6mduHIR": {
       "attempts": 0,
       "caption": "He overclocked his mechanical heart just to survive. Did he make it? 💀\nGritty cyberpunk anime fight animation with high-stakes mechanical combat in the rain.\nComment who won: The Overclocked Cyborg or the Cape? ⚔️\n\n#cyberpunkanimation #animefight #mecha #cyborgbattle #darkanime #actionreels #visualeffects #shortstory #reelsviral #trendingreels #explorepage #animation #suspense #mystery #plottwist",
@@ -1277,7 +1296,8 @@
     "11_ZKC83l-dvhxRj2u6JxruFv_Da8naux",
     "1peNRjSExhhvzoLlB4UQZFOjw_meU2_Qy",
     "1SC-DVwUv-yDIgcYXrVhJjwF0jEsXd7z-",
-    "1knDnj8MLP_lBWyKoCAALwBTZ813zU3hL"
+    "1knDnj8MLP_lBWyKoCAALwBTZ813zU3hL",
+    "1Q3MHv1ByFd5UjoAnia2Jt0OKXWg8qOxK"
   ],
   "slots_done": {
     "page1": [
@@ -1297,7 +1317,8 @@
       "2026-12-29 19:00",
       "2026-12-29 20:15",
       "2026-12-30 02:00",
-      "2026-12-30 12:00"
+      "2026-12-30 12:00",
+      "2026-12-30 17:45"
     ],
     "page2": [
       "2026-12-27 13:00",
@@ -1309,5 +1330,5 @@
       "2026-12-30 13:00"
     ]
   },
-  "telegram_offset": 131109113
+  "telegram_offset": 131109114
 }
