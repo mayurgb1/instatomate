@@ -54,7 +54,7 @@ pages:
     token_env: IG_PAGE2_TOKEN
     folder_env: DRIVE_PAGE2_FOLDER_ID
     daily_post_quota: 3
-    times: ["13:00", "21:00"]
+    times: ["13:00", "18:45"]
     language: "Hinglish"
     voice: "Charon"
     use_trends: false
