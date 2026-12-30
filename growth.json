@@ -359,35 +359,35 @@
     }
   },
   "growth_intel": {
-    "updated_at": "2026-12-29T10:15:14+00:00",
-    "sources_ok": 15,
-    "total_items_scraped": 426,
+    "updated_at": "2026-12-30T10:06:30+00:00",
+    "sources_ok": 14,
+    "total_items_scraped": 382,
     "winning_sub_niche": "women_in_blue",
     "top_5_heroes": [
       {
-        "hero": "Shafali Verma",
-        "score": 88,
-        "why_now": "3 live articles (2 emotional) · 7,941 7d Wiki · 3.6x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+        "hero": "Smriti Mandhana",
+        "score": 75,
+        "why_now": "6 live articles (4 emotional) · 12,773 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation"
       },
       {
         "hero": "Ishan Kishan",
-        "score": 77,
-        "why_now": "8 live articles (5 emotional) · 18,003 7-day Wiki searches · 1.6x search spike · low Instagram saturation"
-      },
-      {
-        "hero": "Smriti Mandhana",
-        "score": 77,
-        "why_now": "5 live articles (3 emotional) · 17,523 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation"
-      },
-      {
-        "hero": "Tilak Varma",
-        "score": 75,
-        "why_now": "2 live articles (0 emotional) · 10,398 7-day Wiki searches · 4.5x search spike · low Instagram saturation"
+        "score": 73,
+        "why_now": "7 live articles (4 emotional) · 16,344 7-day Wiki searches · low Instagram saturation"
       },
       {
         "hero": "Harmanpreet Kaur",
         "score": 73,
-        "why_now": "7 live articles (6 emotional) · 5,450 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "4 live articles (3 emotional) · 4,587 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+      },
+      {
+        "hero": "Renuka Thakur",
+        "score": 69,
+        "why_now": "2,051 7d Wiki · 5.3x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+      },
+      {
+        "hero": "Tilak Varma",
+        "score": 68,
+        "why_now": "9,163 7d Wiki · 3.0x search spike · low Instagram saturation"
       }
     ],
     "top_directives": []

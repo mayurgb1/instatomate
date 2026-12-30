@@ -106,199 +106,199 @@
   "backlog": [
     {
       "priority": 1,
-      "hero": "Shafali Verma",
-      "hook_seed": "Ladkiyon ki team nahi thi, toh bhai ke baal jaisa cut karwaya aur bhai ki jersey pehen kar ladkon ke beech kheli — koi pehchan nahi paaya. Phir World Cup final mein apni asli jersey pehen kar duniya hila di!",
-      "live_viral_score": 88,
-      "why_now": "3 live articles (2 emotional) · 7,941 7d Wiki · 3.6x search spike · high-share niche (women_in_blue) · low Instagram saturation",
-      "live_headline": "Smriti Mandhana Extends Lead At Top Of ODI Rankings, Shafali Verma Climbs In T20Is"
+      "hero": "Smriti Mandhana",
+      "hook_seed": "Bhai ki practice dekhne jaati thi, 11 saal mein ladkiyon ke stage pe aag laga di!",
+      "live_viral_score": 75,
+      "why_now": "6 live articles (4 emotional) · 12,773 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation",
+      "live_headline": "Kapp, Tryon star as South Africa beat India by 29 runs to level T20I series"
     },
     {
       "priority": 2,
       "hero": "Ishan Kishan",
       "hook_seed": "Central contract chhin gaya, team se bahar kar diya gaya, sabne kaha career khatam — chupchaap domestic mein paseena bahaya aur zabardast wapsi se sabka munh band kar diya!",
-      "live_viral_score": 77,
-      "why_now": "8 live articles (5 emotional) · 18,003 7-day Wiki searches · 1.6x search spike · low Instagram saturation",
-      "live_headline": "From Ishan Kishan, Arshdeep to Axar: Which T20I records did Indian players break in 2026?"
+      "live_viral_score": 73,
+      "why_now": "7 live articles (4 emotional) · 16,344 7-day Wiki searches · low Instagram saturation",
+      "live_headline": "'A rollercoaster ride' - Iyer on first year as full-time T20I captain"
     },
     {
       "priority": 3,
-      "hero": "Smriti Mandhana",
-      "hook_seed": "Bhai ki practice dekhne jaati thi, 11 saal mein ladkiyon ke stage pe aag laga di!",
-      "live_viral_score": 77,
-      "why_now": "5 live articles (3 emotional) · 17,523 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation",
-      "live_headline": "Smriti Mandhana Extends Lead At Top Of ODI Rankings, Shafali Verma Climbs In T20Is"
-    },
-    {
-      "priority": 4,
-      "hero": "Tilak Varma",
-      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha taaki papa udaas na hon — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!",
-      "live_viral_score": 75,
-      "why_now": "2 live articles (0 emotional) · 10,398 7-day Wiki searches · 4.5x search spike · low Instagram saturation",
-      "live_headline": "Tilak Varma is ‘a proper, complete package’, says Mohammad Kaif"
-    },
-    {
-      "priority": 5,
       "hero": "Harmanpreet Kaur",
       "hook_seed": "Paida hui toh uske pehle kapde par likha tha GOOD BATTING — 2017 mein haar, 2020 mein haar, sabne kaha ab khatam. 36 saal baad World Cup 2025 ka aakhri match-winning catch usi ke haath mein aaya!",
       "live_viral_score": 73,
-      "why_now": "7 live articles (6 emotional) · 5,450 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "4 live articles (3 emotional) · 4,587 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
       "live_headline": "On This Day: India won its first Women’s ODI World Cup after beating South Africa — Relive that Harmanpreet Kaur catch - Sportstar"
     },
     {
+      "priority": 4,
+      "hero": "Renuka Thakur",
+      "hook_seed": "3 saal ki umar mein papa guzar gaye, maa ne Himachal ke chhote gaon mein akeli beti ko paala — kapde ki ball se swing seekhi aur aaj duniya ki sabse khatarnak new-ball bowler ban gayi!",
+      "live_viral_score": 69,
+      "why_now": "2,051 7d Wiki · 5.3x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+    },
+    {
+      "priority": 5,
+      "hero": "Tilak Varma",
+      "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha taaki papa udaas na hon — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!",
+      "live_viral_score": 68,
+      "why_now": "9,163 7d Wiki · 3.0x search spike · low Instagram saturation",
+      "live_headline": "Tilak Varma is ‘a proper, complete package’, says Mohammad Kaif"
+    },
+    {
       "priority": 6,
-      "hero": "Shreyas Iyer",
-      "hook_seed": "Central contract chhin gaya, short ball ke taane maare gaye — chupchaap Ranji aur IPL jeet kar dikhaya aur Champions Trophy mein India ka sabse bada match-winner bana!",
-      "live_viral_score": 72,
-      "why_now": "11 live articles (2 emotional) · 14,355 7-day Wiki searches · 2.5x search spike",
-      "live_headline": "‘Class always tells in the end’: Sunil Gavaskar’s high praise for Shreyas Iyer"
+      "hero": "Amanjot Kaur",
+      "hook_seed": "Gali ke ladkon ne kaha bat nahi toh khel nahi — carpenter papa ne poori raat jaag kar lakdi chheeli, aur subah beti ke haath mein uska apna bat tha! Aaj wahi beti World Champion hai!",
+      "live_viral_score": 68,
+      "why_now": "1,639 7d Wiki · 5.1x search spike · high-share niche (women_in_blue) · low Instagram saturation"
     },
     {
       "priority": 7,
-      "hero": "Varun Chakravarthy",
-      "hook_seed": "25 saal ki umar mein architecture ki naukri chhod kar dobara cricket pakda, 2021 World Cup ke baad dhamkiyan mili aur team se bahar hua — 3 saal baad India ka sabse bada mystery weapon ban kar lauta!",
-      "live_viral_score": 71,
-      "why_now": "1 live articles (0 emotional) · 7,236 7d Wiki · 3.9x search spike · low Instagram saturation",
-      "live_headline": "I try to improve step by step every day: Varun Chakaravarthy"
+      "hero": "Shreyas Iyer",
+      "hook_seed": "Central contract chhin gaya, short ball ke taane maare gaye — chupchaap Ranji aur IPL jeet kar dikhaya aur Champions Trophy mein India ka sabse bada match-winner bana!",
+      "live_viral_score": 64,
+      "why_now": "5 live articles (2 emotional) · 12,228 7-day Wiki searches · 1.8x search spike",
+      "live_headline": "IND vs SL ODIs: No need to control Sooryavanshi and complicate things, says Shreyas"
     },
     {
       "priority": 8,
-      "hero": "Renuka Thakur",
-      "hook_seed": "3 saal ki umar mein papa guzar gaye, maa ne Himachal ke chhote gaon mein akeli beti ko paala — kapde ki ball se swing seekhi aur aaj duniya ki sabse khatarnak new-ball bowler ban gayi!",
-      "live_viral_score": 68,
-      "why_now": "1,650 7d Wiki · 7.9x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+      "hero": "Vaibhav Sooryavanshi",
+      "hook_seed": "Bihar ke chhote se gaon mein papa ne apni zameen bech di taaki beta cricket khel sake — sirf 13 saal mein IPL ka sabse chhota crorepati aur India ke liye itihaas racha!",
+      "live_viral_score": 64,
+      "why_now": "24 live articles (7 emotional) · 40 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "live_headline": "As Sooryavanshi leads T20 into the future, a lesson from Kohli"
     },
     {
       "priority": 9,
-      "hero": "Amanjot Kaur",
-      "hook_seed": "Gali ke ladkon ne kaha bat nahi toh khel nahi — carpenter papa ne poori raat jaag kar lakdi chheeli, aur subah beti ke haath mein uska apna bat tha! Aaj wahi beti World Champion hai!",
-      "live_viral_score": 67,
-      "why_now": "1,001 7d Wiki · 4.9x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+      "hero": "Jemimah Rodrigues",
+      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!",
+      "live_viral_score": 59,
+      "why_now": "2 live articles (1 emotional) · 2,546 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "live_headline": "India ask South Africa to field, hand Prema Rawat her ODI debut"
     },
     {
       "priority": 10,
-      "hero": "Jemimah Rodrigues",
-      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!",
-      "live_viral_score": 63,
-      "why_now": "2 live articles (1 emotional) · 2,892 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
-      "live_headline": "ICC Rankings: Smriti Mandhana extends lead as No. 1 ODI batter"
+      "hero": "Shafali Verma",
+      "hook_seed": "Ladkiyon ki team nahi thi, toh bhai ke baal jaisa cut karwaya aur bhai ki jersey pehen kar ladkon ke beech kheli — koi pehchan nahi paaya. Phir World Cup final mein apni asli jersey pehen kar duniya hila di!",
+      "live_viral_score": 57,
+      "why_now": "1 live articles (1 emotional) · 5,398 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "live_headline": "Kapp, Tryon star as South Africa beat India by 29 runs to level T20I series"
     },
     {
       "priority": 11,
-      "hero": "Vaibhav Sooryavanshi",
-      "hook_seed": "Bihar ke chhote se gaon mein papa ne apni zameen bech di taaki beta cricket khel sake — sirf 13 saal mein IPL ka sabse chhota crorepati aur India ke liye itihaas racha!",
-      "live_viral_score": 63,
-      "why_now": "31 live articles (12 emotional) · 33 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
-      "live_headline": "What goes on in Vaibhav Sooryavanshi’s head before facing first ball?"
+      "hero": "Jasprit Bumrah",
+      "hook_seed": "Dopahar mein maa soti thi, aawaz na ho isliye usne ball deewar ke sabse neeche wale kone mein maarni shuru ki — use pata bhi nahi tha ki maa ki neend bachate bachate woh duniya ka sabse khatarnak yorker seekh raha hai!",
+      "live_viral_score": 56,
+      "why_now": "6 live articles (1 emotional) · 8,356 7d Wiki",
+      "live_headline": "'Shouldn't Have That Power': R Ashwin's Blunt Remark On Jasprit Bumrah Workload Debate"
     },
     {
       "priority": 12,
-      "hero": "Richa Ghosh",
-      "hook_seed": "Siliguri ki galiyon mein papa ke saath roz practice karti thi — 16 saal ki umar mein India debut kiya aur aaj World Cup finisher ban gayi!",
-      "live_viral_score": 60,
-      "why_now": "1,900 7d Wiki · 2.1x search spike · high-share niche (women_in_blue) · low Instagram saturation",
-      "live_headline": "Shafali Verma shines as India defeat South Africa by five wickets in opening T20I"
+      "hero": "Varun Chakravarthy",
+      "hook_seed": "25 saal ki umar mein architecture ki naukri chhod kar dobara cricket pakda, 2021 World Cup ke baad dhamkiyan mili aur team se bahar hua — 3 saal baad India ka sabse bada mystery weapon ban kar lauta!",
+      "live_viral_score": 54,
+      "why_now": "5,407 7d Wiki · 1.8x search spike · low Instagram saturation",
+      "live_headline": "I try to improve step by step every day: Varun Chakaravarthy"
     },
     {
       "priority": 13,
       "hero": "Sanju Samson",
       "hook_seed": "10 saal bench pe baitha, baar baar drop hua — jis din mauka mila, record book hi faad di!",
-      "live_viral_score": 58,
-      "why_now": "1 live articles (1 emotional) · 4,949 7d Wiki · 1.5x search spike · low Instagram saturation",
+      "live_viral_score": 54,
+      "why_now": "1 live articles (1 emotional) · 4,349 7d Wiki · low Instagram saturation",
       "live_headline": "Vaibhav Sooryavanshi makes home T20I debut as India bowl first"
     },
     {
       "priority": 14,
-      "hero": "Hardik Pandya",
-      "hook_seed": "400 rupaye ke liye gaon-gaon udhar ke bat se tournament khelta tha, 2 saal sirf 5 rupaye ki Maggi par guzaare — Wankhede mein 1 lakh logon ne boo kiya, aur 90 din baad World Cup ka aakhri over daal kar wahi 1 lakh logon ko rula diya!",
-      "live_viral_score": 51,
-      "why_now": "3 live articles (2 emotional) · 7,720 7d Wiki",
-      "live_headline": "Hardik Pandya key to India's World Cup 2027 plans; comeback date announced - Reports - Khel Now"
+      "hero": "Yuvraj Singh",
+      "hook_seed": "Chhe chhakkon se sirf do hafte pehle usne khud ek over mein paanch chhakke khaaye the — na neend aayi, na phone ruke! Do hafte baad usi England ke khilaf usne ek over mein chhe chhakke maar kar itihaas palat diya!",
+      "live_viral_score": 53,
+      "why_now": "6 live articles (4 emotional) · 6,638 7d Wiki",
+      "live_headline": "Can Rishabh Pant Become An All-Time Great In Tests? Yuvraj Singh Delivers Blunt Verdict"
     },
     {
       "priority": 15,
-      "hero": "Jhulan Goswami",
-      "hook_seed": "Ladkon ne kaha tha teri ball bahut slow hai, tere bas ki nahi — 20 saal akeli desh ka bojh uthaya, khud trophy nahi jeet paayi. Phir 2025 mein usi ki betiyon ne World Cup uske haath mein thama diya!",
-      "live_viral_score": 49,
-      "why_now": "1,004 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+      "hero": "Richa Ghosh",
+      "hook_seed": "Siliguri ki galiyon mein papa ke saath roz practice karti thi — 16 saal ki umar mein India debut kiya aur aaj World Cup finisher ban gayi!",
+      "live_viral_score": 51,
+      "why_now": "1,785 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "live_headline": "Shafali Verma shines as India defeat South Africa by five wickets in opening T20I"
     },
     {
       "priority": 16,
-      "hero": "Jasprit Bumrah",
-      "hook_seed": "Dopahar mein maa soti thi, aawaz na ho isliye usne ball deewar ke sabse neeche wale kone mein maarni shuru ki — use pata bhi nahi tha ki maa ki neend bachate bachate woh duniya ka sabse khatarnak yorker seekh raha hai!",
+      "hero": "Jhulan Goswami",
+      "hook_seed": "Ladkon ne kaha tha teri ball bahut slow hai, tere bas ki nahi — 20 saal akeli desh ka bojh uthaya, khud trophy nahi jeet paayi. Phir 2025 mein usi ki betiyon ne World Cup uske haath mein thama diya!",
       "live_viral_score": 47,
-      "why_now": "2 live articles (2 emotional) · 8,099 7d Wiki",
-      "live_headline": "India look to restore normalcy as Sri Lanka eye milestone win"
+      "why_now": "946 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
     },
     {
       "priority": 17,
-      "hero": "Ravindra Jadeja",
-      "hook_seed": "Watchman papa chahte the beta army mein jaaye, hospital mein maa ke aakhri lafz the desh ke liye khelna — 17 saal ka ladka cricket chhodne baitha tha, phir usi bat se talwaar ghuma kar India ko World Champion banaya!",
-      "live_viral_score": 46,
-      "why_now": "2 live articles (2 emotional) · 4,785 7d Wiki",
-      "live_headline": "Jadeja hopes to realise his dream of playing for India"
+      "hero": "Radha Yadav",
+      "hook_seed": "Mumbai mein papa ki chhoti si sabzi ki dukaan ke peeche ek kamre ka ghar tha — roz subah dukaan khulti, beti maidan bhaagti. Usi chhote ghar se desh ki World Champion nikli!",
+      "live_viral_score": 45,
+      "why_now": "318 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
     },
     {
       "priority": 18,
       "hero": "Suryakumar Yadav",
       "hook_seed": "10 saal domestic mein run maare par Team India ki list mein naam nahi aaya, 30 ki umar mein sab bole ab career khatam — 31 pe debut ki pehli hi ball par six maara aur World Cup final mein boundary par itihaas pakad liya!",
-      "live_viral_score": 45,
-      "why_now": "1 live articles (1 emotional) · 7,554 7d Wiki · 1.5x search spike",
+      "live_viral_score": 43,
+      "why_now": "1 live articles (1 emotional) · 7,359 7d Wiki",
       "live_headline": "Hamstring injury sidelines Shardul Thakur from Vijay Hazare Trophy"
     },
     {
       "priority": 19,
-      "hero": "Radha Yadav",
-      "hook_seed": "Mumbai mein papa ki chhoti si sabzi ki dukaan ke peeche ek kamre ka ghar tha — roz subah dukaan khulti, beti maidan bhaagti. Usi chhote ghar se desh ki World Champion nikli!",
-      "live_viral_score": 45,
-      "why_now": "355 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+      "hero": "Rishabh Pant",
+      "hook_seed": "Roorkee se raat 2 baje bus pakad kar Delhi aata aur Moti Bagh Gurudwara ke farsh par sota tha, maa paneer paratha baandh deti thi — Gabba ka 32 saal ka ghamand usi ladke ke toote hue jism ne toda!",
+      "live_viral_score": 43,
+      "why_now": "3 live articles (0 emotional) · 4,258 7d Wiki",
+      "live_headline": "Can Rishabh Pant Become An All-Time Great In Tests? Yuvraj Singh Delivers Blunt Verdict"
     },
     {
       "priority": 20,
-      "hero": "Gautam Gambhir",
-      "hook_seed": "2007 aur 2011 — dono World Cup final mein jab shuru ke wicket gir gaye, ek ladka mitti se sani jersey mein akela khada raha, par poster par naam kisi aur ka chhapa! Phir apni World Cup medal ki kahani se dil jeet liya!",
+      "hero": "Ravindra Jadeja",
+      "hook_seed": "Watchman papa chahte the beta army mein jaaye, hospital mein maa ke aakhri lafz the desh ke liye khelna — 17 saal ka ladka cricket chhodne baitha tha, phir usi bat se talwaar ghuma kar India ko World Champion banaya!",
       "live_viral_score": 39,
-      "why_now": "2 live articles (1 emotional) · 8,494 7d Wiki",
-      "live_headline": "\"He's Reminding Everyone': India Star Earns Massive Praise, Clear Message Sent To BCCI, Gautam Gambhir"
+      "why_now": "1 live articles (1 emotional) · 4,690 7d Wiki",
+      "live_headline": "Sri Lanka bowl; India pick Jadeja, Reddy and Kuldeep"
     },
     {
       "priority": 21,
-      "hero": "Rishabh Pant",
-      "hook_seed": "Roorkee se raat 2 baje bus pakad kar Delhi aata aur Moti Bagh Gurudwara ke farsh par sota tha, maa paneer paratha baandh deti thi — Gabba ka 32 saal ka ghamand usi ladke ke toote hue jism ne toda!",
-      "live_viral_score": 39,
-      "why_now": "2 live articles (0 emotional) · 4,109 7d Wiki",
-      "live_headline": "‘Can’t celebrate like Rishabh Pant, or bat like him’: Ex-India players react to viral handspring celebration - The Indian Express"
-    },
-    {
-      "priority": 22,
       "hero": "Kranti Gaud",
       "hook_seed": "Maa ne apne sone ke gehne bech diye taaki beti fast bowler ban sake — kabhi din mein sirf ek waqt ka khana milta tha. Phir England mein ek hi match mein 6 wicket aur 2025 mein World Champion!",
       "live_viral_score": 38,
-      "why_now": "12 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+      "why_now": "11 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+    },
+    {
+      "priority": 22,
+      "hero": "Gautam Gambhir",
+      "hook_seed": "2007 aur 2011 — dono World Cup final mein jab shuru ke wicket gir gaye, ek ladka mitti se sani jersey mein akela khada raha, par poster par naam kisi aur ka chhapa! Phir apni World Cup medal ki kahani se dil jeet liya!",
+      "live_viral_score": 35,
+      "why_now": "1 live articles (1 emotional) · 7,816 7d Wiki",
+      "live_headline": "'Gautam Gambhir has to decide who he likes for the team': Shami on India snub"
     },
     {
       "priority": 23,
-      "hero": "Yuvraj Singh",
-      "hook_seed": "Chhe chhakkon se sirf do hafte pehle usne khud ek over mein paanch chhakke khaaye the — na neend aayi, na phone ruke! Do hafte baad usi England ke khilaf usne ek over mein chhe chhakke maar kar itihaas palat diya!",
-      "live_viral_score": 38,
-      "why_now": "2 live articles (1 emotional) · 5,794 7d Wiki",
-      "live_headline": "Yograj Singh's All-Time India T20 XI: No Virat Kohli Or Rohit Sharma, Vaibhav Sooryavanshi At No. 4"
+      "hero": "Hardik Pandya",
+      "hook_seed": "400 rupaye ke liye gaon-gaon udhar ke bat se tournament khelta tha, 2 saal sirf 5 rupaye ki Maggi par guzaare — Wankhede mein 1 lakh logon ne boo kiya, aur 90 din baad World Cup ka aakhri over daal kar wahi 1 lakh logon ko rula diya!",
+      "live_viral_score": 34,
+      "why_now": "7,467 7d Wiki",
+      "live_headline": "Hardik Pandya key to India's World Cup 2027 plans; comeback date announced - Reports - Khel Now"
     },
     {
       "priority": 24,
-      "hero": "Rahul Dravid",
-      "hook_seed": "1998 mein slow batsman kehkar ODI team se bahar nikaal diya gaya, akhbaron ne likha Test tak hi theek hai — agle hi saal 1999 World Cup mein poori duniya mein sabse zyada 461 run usi ke bat se nikle!",
-      "live_viral_score": 31,
-      "why_now": "2 live articles (1 emotional) · 6,025 7d Wiki",
-      "live_headline": "Harsha Bhogle Reveals Rahul Dravid's Reaction When Virat Kohli Started Dating Anushka Sharma"
+      "hero": "Sachin Tendulkar",
+      "hook_seed": "16 saal ke ladke ki naak par Sialkot mein Waqar Younis ki bouncer lagi, jersey khoon se laal ho gayi, stretcher aaya — par ladke ne sirf do lafz kahe: Main Khelunga, aur tooti naak se 57 run bana kar match bacha liya!",
+      "live_viral_score": 34,
+      "why_now": "2 live articles (1 emotional) · 24,656 7-day Wiki searches",
+      "live_headline": "Yuvraj Singh Reveals Sachin Tendulkar's Pep Talk Ahead Of 2011 ODI World Cup: \"Confusion Ended\""
     },
     {
       "priority": 25,
-      "hero": "Sachin Tendulkar",
-      "hook_seed": "16 saal ke ladke ki naak par Sialkot mein Waqar Younis ki bouncer lagi, jersey khoon se laal ho gayi, stretcher aaya — par ladke ne sirf do lafz kahe: Main Khelunga, aur tooti naak se 57 run bana kar match bacha liya!",
+      "hero": "Rahul Dravid",
+      "hook_seed": "1998 mein slow batsman kehkar ODI team se bahar nikaal diya gaya, akhbaron ne likha Test tak hi theek hai — agle hi saal 1999 World Cup mein poori duniya mein sabse zyada 461 run usi ke bat se nikle!",
       "live_viral_score": 28,
-      "why_now": "1 live articles (0 emotional) · 25,638 7-day Wiki searches",
-      "live_headline": "Can we compare Vaibhav Sooryavanshi to Sachin Tendulkar? Cricbuzz Live reacts"
+      "why_now": "1 live articles (1 emotional) · 5,923 7d Wiki",
+      "live_headline": "‘Raw emotions’: Rahul Dravid’s emotional outbursts after India’s T20 World Cup win take over the Internet; watch - The Indian Express"
     }
   ],
-  "intel_synced_at": "2026-12-29T10:15:14+00:00"
+  "intel_synced_at": "2026-12-30T10:06:30+00:00"
 }
