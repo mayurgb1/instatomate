@@ -40,7 +40,7 @@
       },
       "2026-12-30": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 0
       }
     }
@@ -1131,6 +1131,22 @@
       "status": "posted",
       "txt_id": "15WJ5DeZXNlEnNdUdxdatrv2_ydZuPht0",
       "updated_at": "2026-12-29T07:31:59+00:00"
+    },
+    "1uKblZn_zuSTZB-8F8vmK5j3ZlSWOxJ0Q": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17933466222220975",
+      "media_id": "17916566343569904",
+      "message_id": null,
+      "name": "Jersey_Unfolded_15_Amanjot_Kaur_Final.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/DhkLNbSJxu3/",
+      "queued_at": "2026-12-30T08:01:11+00:00",
+      "queued_day": "2026-12-30",
+      "status": "posted",
+      "txt_id": "1gdwBDnS6c5SLSO25mB1BabgoCbEe1R04",
+      "updated_at": "2026-12-30T08:02:44+00:00"
     },
     "1ue8xcxTIk26lY7pCRIC5vuONC2FOJch7": {
       "attempts": 3,
