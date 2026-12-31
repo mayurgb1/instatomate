@@ -18,8 +18,8 @@
       },
       "2026-12-31": {
         "empty_alerted": false,
-        "posts": 1,
-        "prompts": 1
+        "posts": 2,
+        "prompts": 2
       }
     },
     "page2": {
@@ -1038,6 +1038,28 @@
       "txt_id": null,
       "updated_at": "2026-12-24T06:38:26+00:00"
     },
+    "1jog2kARXHFgokh7gz6A0aD1zmvsxY143": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-31T07:01:57+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "Her DNA was at 40 crime scenes, but she never even left her house. 🧬\n\nA chilling dark animated story about a massive forensic mistake and a mystery serial killer.\n\nTag a friend who loves a mind-bending true crime plot twist!\n\n#truecrimestories #mysterysolved #phantomofheilbronn #darkanimatedstories #forensics #storytelling #scaryfacts #animationart #plotwist #thriller #reels #viralreels #explorepage #trendingreels #horrorcommunity",
+      "container_id": "18125366639098148",
+      "last_autopost_alert_at": "2026-12-31T07:14:42+00:00",
+      "last_heartbeat": "2026-12-31T07:01:11+00:00",
+      "last_reminder_at": "2026-12-31T06:56:09+00:00",
+      "listen_since": "2026-12-31T06:31:03+00:00",
+      "media_id": "18224913460355998",
+      "message_id": 353,
+      "name": "2026-12-31_0632.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhmpJZdh1kh/",
+      "queued_at": "2026-12-31T06:31:02+00:00",
+      "queued_day": "2026-12-31",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-31T07:17:13+00:00"
+    },
     "1kgDYzYvCuFG-PkqTgMHq5g8xyA6s-SH3": {
       "attempts": 1,
       "caption": "When the grid floods and your math drowns, would you survive the climb? 🌧️\nSurviving endless rain and brutal math in this tense animation story.\nSend this to a friend who wouldn't make it to the top.\n\n#stickmanhorror #rulesanimation #whatifscenario #survivalstory #endlessrain #interactivepov #scaryrules #storyanimation #animation #storytelling #viralreels #storytime",
@@ -1367,7 +1389,9 @@
     "1Q3MHv1ByFd5UjoAnia2Jt0OKXWg8qOxK",
     "1xRR_LKJbbAfFFXwQyptOTH8g-7aZe2Ll",
     "17y9kJ_HmSBf0XxCgYRgclC5TlOrHZnI2",
-    "1OUdnl8xe8BpSOAXEYNK8-31OIw5zyc7n"
+    "1OUdnl8xe8BpSOAXEYNK8-31OIw5zyc7n",
+    "1bPOV2tNfY3IfKIQgQ6mHtMysw8l28nTq",
+    "1o1pzsZ0sC-s-LntSL0qJoVJ4JlnTrkex"
   ],
   "slots_done": {
     "page1": [
@@ -1386,7 +1410,8 @@
       "2026-12-30 17:45",
       "2026-12-30 19:00",
       "2026-12-30 20:15",
-      "2026-12-31 02:00"
+      "2026-12-31 02:00",
+      "2026-12-31 12:00"
     ],
     "page2": [
       "2026-12-28 13:00",
