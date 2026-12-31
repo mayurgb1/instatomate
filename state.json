@@ -1,11 +1,6 @@
 {
   "daily": {
     "page1": {
-      "2026-12-28": {
-        "empty_alerted": true,
-        "posts": 2,
-        "prompts": 2
-      },
       "2026-12-29": {
         "empty_alerted": false,
         "posts": 5,
@@ -20,14 +15,14 @@
         "empty_alerted": false,
         "posts": 5,
         "prompts": 5
+      },
+      "2027-01-01": {
+        "empty_alerted": false,
+        "posts": 1,
+        "prompts": 1
       }
     },
     "page2": {
-      "2026-12-28": {
-        "empty_alerted": false,
-        "posts": 2,
-        "prompts": 0
-      },
       "2026-12-29": {
         "empty_alerted": false,
         "posts": 2,
@@ -661,6 +656,28 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-23T13:41:10+00:00"
+    },
+    "1OUdnl8xe8BpSOAXEYNK8-31OIw5zyc7n": {
+      "attempts": 1,
+      "auto_posted_at": "2026-12-31T21:02:27+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "The paradox says she HAS to die. Would you keep trying? 💀\nDark animated stories: what happens when you try to change the past and create an impossible paradox.\nWhat would you choose: your mom's life or the stability of the timeline? Comment below!\n\n#timeparadox #grandfatherparadox #3danimation #timetravelstory #scarywhatif #darkstories #horroranimation #creepyfacts #plotwist #storytelling #reels #viralreels #explorepage #trendingreels #mystery",
+      "container_id": "18125509946098148",
+      "last_autopost_alert_at": "2026-12-31T21:15:03+00:00",
+      "last_heartbeat": "2026-12-31T21:01:10+00:00",
+      "last_reminder_at": "2026-12-31T20:56:08+00:00",
+      "listen_since": "2026-12-31T20:31:01+00:00",
+      "media_id": "18035334677751257",
+      "message_id": 385,
+      "name": "2026-12-30_1302.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhoJSy6RQol/",
+      "queued_at": "2026-12-31T20:31:00+00:00",
+      "queued_day": "2027-01-01",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-31T21:17:34+00:00"
     },
     "1OiI-J8rjirUEFlDHO5ZywVKB1XsYxTKf": {
       "attempts": 1,
@@ -1491,11 +1508,6 @@
   ],
   "slots_done": {
     "page1": [
-      "2026-12-28 02:00",
-      "2026-12-28 12:00",
-      "2026-12-28 17:45",
-      "2026-12-28 19:00",
-      "2026-12-28 20:15",
       "2026-12-29 02:00",
       "2026-12-29 12:01",
       "2026-12-29 17:45",
@@ -1510,11 +1522,10 @@
       "2026-12-31 12:00",
       "2026-12-31 17:45",
       "2026-12-31 19:01",
-      "2026-12-31 20:15"
+      "2026-12-31 20:15",
+      "2027-01-01 02:00"
     ],
     "page2": [
-      "2026-12-28 13:00",
-      "2026-12-28 21:02",
       "2026-12-29 13:00",
       "2026-12-29 21:00",
       "2026-12-30 13:00",
