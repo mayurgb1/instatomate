@@ -18,8 +18,8 @@
       },
       "2026-12-31": {
         "empty_alerted": false,
-        "posts": 2,
-        "prompts": 2
+        "posts": 3,
+        "prompts": 3
       }
     },
     "page2": {
@@ -960,6 +960,24 @@
       "txt_id": "1rwnOGkQnDB1bFTfqG6Ajpukhz4SfN5Yk",
       "updated_at": "2026-12-27T15:32:29+00:00"
     },
+    "1bPOV2tNfY3IfKIQgQ6mHtMysw8l28nTq": {
+      "attempts": 1,
+      "caption": "The groom thinks he’s in control, but he missed the second pocket. What would you do? 💀\n\nA suspenseful moral choice animation about escaping a nightmare wedding.\n\nComment RUN or SMILE — the top vote decides her fate in Part 2!\n\n#horroranimation #stickmotion #plotwist #moralchoice #darkstories #scaryreels #thriller #animatedhorror #storytelling #mystery #reels #viralreels #explorepage #trendingreels #animation",
+      "container_id": "18125409407098148",
+      "last_heartbeat": "2026-12-31T12:36:12+00:00",
+      "last_reminder_at": "2026-12-31T12:36:12+00:00",
+      "listen_since": "2026-12-31T12:16:04+00:00",
+      "media_id": "18219773569363569",
+      "message_id": 366,
+      "name": "2026-12-31_0634.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhnPg_gtX_e/",
+      "queued_at": "2026-12-31T12:16:03+00:00",
+      "queued_day": "2026-12-31",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2026-12-31T12:37:45+00:00"
+    },
     "1c31avWFwOLD8f5z7kV2ccH--fx3HLKxt": {
       "attempts": 1,
       "caption": "Part 3 | You covered the camera just in time, but now it’s looking right through the window. 😱\nInteractive scary story exploring what happens when the monster finds your secret camera feed.\nTeam blanket or team pull her away? Drop your choice in the comments!\n\n#stickmananimation #horrorrules #whatwouldyoudo #povhorror #scarystorytime #survivalstories #animatedstories #animation #story\ntime #viralanimation #animationart #explorepage",
@@ -1412,7 +1430,8 @@
     "17y9kJ_HmSBf0XxCgYRgclC5TlOrHZnI2",
     "1OUdnl8xe8BpSOAXEYNK8-31OIw5zyc7n",
     "1bPOV2tNfY3IfKIQgQ6mHtMysw8l28nTq",
-    "1o1pzsZ0sC-s-LntSL0qJoVJ4JlnTrkex"
+    "1o1pzsZ0sC-s-LntSL0qJoVJ4JlnTrkex",
+    "110JwUYOU0KRDgOkL9w0D4hfgQ_JvpUZ5"
   ],
   "slots_done": {
     "page1": [
@@ -1432,7 +1451,8 @@
       "2026-12-30 19:00",
       "2026-12-30 20:15",
       "2026-12-31 02:00",
-      "2026-12-31 12:00"
+      "2026-12-31 12:00",
+      "2026-12-31 17:45"
     ],
     "page2": [
       "2026-12-28 13:00",
@@ -1445,5 +1465,5 @@
       "2026-12-31 13:00"
     ]
   },
-  "telegram_offset": 131109116
+  "telegram_offset": 131109118
 }
