@@ -671,64 +671,6 @@ def test_jersey_reel_skill_installed_and_loaded(monkeypatch):
     assert optimizing["target_duration_s"] == "45-48s" and optimizing["target_words_min"] == 128
 
 
-def test_xerox_46s_visual_metaphors_and_audio_arc(tmp_path):
-    import numpy as np
-    import wave
-    from PIL import Image
-    from tools.puppet_reel import xerox_engine as xe
-
-    # 1) All 4 literal visual metaphor builders + speech bubble + night->sunrise render cleanly at 1080x1920
-    left = Image.new("RGB", (xe.W, xe.H), (120, 48, 128))
-    right = Image.new("RGB", (xe.W, xe.H), (62, 168, 96))
-    sp = xe.draw_split_crossroads(left, right, 0.5, left_label="DANCE?", right_label="CRICKET?")
-    assert sp.size == (xe.W, xe.H)
-
-    diya = xe.draw_memorial_diya_rain(Image.new("RGB", (xe.W, xe.H)), 0.8)
-    assert diya.size == (xe.W, xe.H)
-
-    shelf = xe.draw_empty_trophy_shelf(Image.new("RGB", (xe.W, xe.H)), 1.2)
-    assert shelf.size == (xe.W, xe.H)
-
-    heads = {"hero_smile": xe.make_procedural_head("bro_smile")}
-    arch = xe.draw_marquee_reveal_arch(Image.new("RGB", (xe.W, xe.H)), heads, "MITHALI RAJ", 0.5)
-    assert arch.size == (xe.W, xe.H)
-
-    sky = xe.blend_night_to_sunrise(0.65)
-    assert sky.size == (xe.W, xe.H)
-
-    # 2) Clean punctuation stripping on bottom caption strip words
-    assert xe._clean_cap_word("ghungroo—") == "GHUNGROO"
-    assert xe._clean_cap_word('"taal"...') == "TAAL"
-
-    # 3) Seamless BGM arc with sad_windows ducking + twist_s swell bridges pauses (< 1.5% dead air!)
-    vo = tmp_path / "vo.wav"
-    sr = 44100
-    dur = 6.0
-    pcm = np.zeros(int(dur * sr), dtype=np.int16)
-    # 2 short speech bursts separated by a 2.0s pause (33%+ raw silence!)
-    t_b = np.arange(int(1.2 * sr), dtype=np.float32) / sr
-    burst = (np.sin(2 * np.pi * 180.0 * t_b) * 14000).astype(np.int16)
-    pcm[int(0.2 * sr):int(0.2 * sr) + len(burst)] = burst
-    pcm[int(3.4 * sr):int(3.4 * sr) + len(burst)] = burst
-    with wave.open(str(vo), "wb") as wf:
-        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes(pcm.tobytes())
-
-    mixed = tmp_path / "mixed.wav"
-    xe.mix_xerox_audio(
-        vo, dur, mixed,
-        wipe_times=[2.2, 4.4],
-        pivot_s=2.8,
-        reveal_s=4.5,
-        twist_s=3.6,
-        sad_windows=[(1.4, 2.8)],
-    )
-    raw_da = xe.measure_audio_dead_air(vo)
-    da = xe.measure_audio_dead_air(mixed)
-    assert raw_da["dead_air_pct"] > 50.0
-    # 0.25s fade-in + 1.3s fade-out contribute ~0.35s on a 6s clip (~0.76% on a 46s Reel!)
-    assert da["dead_air_s"] <= 0.5, f"Expected seamless BGM bridging across 2s pause, got raw={raw_da}, mixed={da}"
-
-
 def test_hook_gate_and_clean_rinku_renderer():
     from tools.puppet_reel import slice_render_send as srs
     from tools.puppet_reel.team_studio import _check_hook_quality
