@@ -18,8 +18,8 @@
       },
       "2027-01-01": {
         "empty_alerted": false,
-        "posts": 3,
-        "prompts": 3
+        "posts": 4,
+        "prompts": 4
       }
     },
     "page2": {
@@ -754,6 +754,28 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-26T21:18:11+00:00"
+    },
+    "1Pt6thYOwT5bkJCNhGShl8Qoo5faqw0WE": {
+      "attempts": 1,
+      "auto_posted_at": "2027-01-01T14:02:49+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "Rule Number 2: Never give the right key to a stranger at the night shift. 💀\nThis scary animated story tests your survival knowledge—can you spot the lie before it’s too late?\nComment OWEN or ELI—who is the real husband trying to find her?\n\n#horroranimation #scarystories #nightshift #horrorrules #survivalchoice #plottwist #mysteryunsolved #3danimation #darkstories #creepyfacts #reels #viralreels #explorepage #trendingreels #storytime",
+      "container_id": "18125673065098148",
+      "last_autopost_alert_at": "2027-01-01T14:15:31+00:00",
+      "last_heartbeat": "2027-01-01T14:01:12+00:00",
+      "last_reminder_at": "2027-01-01T13:56:10+00:00",
+      "listen_since": "2027-01-01T13:31:00+00:00",
+      "media_id": "18127533328946688",
+      "message_id": 404,
+      "name": "2027-01-01_0639.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/Dhp-Bx9BMoB/",
+      "queued_at": "2027-01-01T13:30:59+00:00",
+      "queued_day": "2027-01-01",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2027-01-01T14:17:59+00:00"
     },
     "1Q3MHv1ByFd5UjoAnia2Jt0OKXWg8qOxK": {
       "attempts": 1,
@@ -1580,7 +1602,8 @@
     "1I0WZl5UildmZzeEJXUXN0zQPGktoa9p4",
     "1Pt6thYOwT5bkJCNhGShl8Qoo5faqw0WE",
     "1n49p1UtsKYkltQV4_TzQjf43Cn4lS-JT",
-    "1C3QhFDtEJ0cY2hJs6eqoKoviegoSSCCF"
+    "1C3QhFDtEJ0cY2hJs6eqoKoviegoSSCCF",
+    "1OcsaCSjehBaGog6bZKRUmqh9S-tjCFPb"
   ],
   "slots_done": {
     "page1": [
@@ -1601,7 +1624,8 @@
       "2026-12-31 20:15",
       "2027-01-01 02:00",
       "2027-01-01 12:00",
-      "2027-01-01 17:45"
+      "2027-01-01 17:45",
+      "2027-01-01 19:00"
     ],
     "page2": [
       "2026-12-29 13:00",
@@ -1613,7 +1637,8 @@
       "2026-12-31 18:45",
       "2026-12-31 19:01",
       "2027-01-01 13:00",
-      "2027-01-01 18:45"
+      "2027-01-01 18:45",
+      "2027-01-01 19:00"
     ]
   },
   "telegram_offset": 131109121
