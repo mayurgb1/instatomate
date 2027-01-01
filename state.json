@@ -18,8 +18,8 @@
       },
       "2027-01-01": {
         "empty_alerted": false,
-        "posts": 1,
-        "prompts": 1
+        "posts": 2,
+        "prompts": 2
       }
     },
     "page2": {
@@ -908,6 +908,23 @@
       "txt_id": null,
       "updated_at": "2026-12-23T14:48:10+00:00"
     },
+    "1YCBRgBnZw9hSES6P8teozJVxgcxrhP2H": {
+      "attempts": 1,
+      "caption": "Best friend or $2,000,000? One signature changes everything. ✍️💸\n\nA lottery ticket moral dilemma: sign your name for the jackpot or give it back to your lying friend?\n\nVOTE: Would you SIGN or GIVE? 👇\n\n#lotteryticket #moralchoice #plottwist #storytimeanimation #animatedstories #betrayal #moneyproblems #mysteryunsolved #whatwouldyoudo #animation #storytime #reels #viralreels #explorepage #trendingreels",
+      "container_id": "18125617388098148",
+      "last_heartbeat": "2027-01-01T06:34:00+00:00",
+      "listen_since": "2027-01-01T06:31:03+00:00",
+      "media_id": "18137789098684484",
+      "message_id": 396,
+      "name": "2027-01-01_0633.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhpK1mmg2nf/",
+      "queued_at": "2027-01-01T06:31:03+00:00",
+      "queued_day": "2027-01-01",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2027-01-01T06:35:12+00:00"
+    },
     "1YXBDyBoJJeauaOXd7uMCjfyJlYzwVLDL": {
       "attempts": 1,
       "caption": "He thought he caught a killer… until the victim asked for her wallet back 💀\n\nA dark 3D survival simulation about a subway wallet find that leads to a deadly moral dilemma.\n\nWho was the real monster here? Drop your theory in the comments ⬇️\n\n#subwaymystery #darkanimation #plottwist #moralchoice #scarystories #survivalpov #3danimation #storytime #horrortale #uncanny #animation #reels #viralreels #explorepage #trendingreels",
@@ -1504,7 +1521,9 @@
     "1bPOV2tNfY3IfKIQgQ6mHtMysw8l28nTq",
     "1o1pzsZ0sC-s-LntSL0qJoVJ4JlnTrkex",
     "110JwUYOU0KRDgOkL9w0D4hfgQ_JvpUZ5",
-    "1Kb4YAR_FcLXHIs8EH7YBPpuHeTm9f5FJ"
+    "1Kb4YAR_FcLXHIs8EH7YBPpuHeTm9f5FJ",
+    "1I0WZl5UildmZzeEJXUXN0zQPGktoa9p4",
+    "1Pt6thYOwT5bkJCNhGShl8Qoo5faqw0WE"
   ],
   "slots_done": {
     "page1": [
@@ -1523,7 +1542,8 @@
       "2026-12-31 17:45",
       "2026-12-31 19:01",
       "2026-12-31 20:15",
-      "2027-01-01 02:00"
+      "2027-01-01 02:00",
+      "2027-01-01 12:00"
     ],
     "page2": [
       "2026-12-29 13:00",
@@ -1536,5 +1556,5 @@
       "2026-12-31 19:01"
     ]
   },
-  "telegram_offset": 131109119
+  "telegram_offset": 131109120
 }
