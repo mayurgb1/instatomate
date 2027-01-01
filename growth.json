@@ -411,7 +411,7 @@
     }
   },
   "growth_intel": {
-    "updated_at": "2026-12-31T09:58:09+00:00",
+    "updated_at": "2027-01-01T10:28:24+00:00",
     "sources_ok": 14,
     "total_items_scraped": 383,
     "winning_sub_niche": "women_in_blue",
@@ -419,27 +419,27 @@
       {
         "hero": "Smriti Mandhana",
         "score": 74,
-        "why_now": "7 live articles (3 emotional) · 10,436 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation"
-      },
-      {
-        "hero": "Jemimah Rodrigues",
-        "score": 73,
-        "why_now": "4 live articles (3 emotional) · 2,693 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "8 live articles (3 emotional) · 9,785 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
       },
       {
         "hero": "Harmanpreet Kaur",
         "score": 72,
-        "why_now": "4 live articles (3 emotional) · 4,352 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "5 live articles (3 emotional) · 4,304 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation"
       },
       {
         "hero": "Ishan Kishan",
-        "score": 71,
-        "why_now": "9 live articles (5 emotional) · 15,898 7-day Wiki searches · low Instagram saturation"
+        "score": 70,
+        "why_now": "9 live articles (4 emotional) · 10,879 7-day Wiki searches · low Instagram saturation"
       },
       {
         "hero": "Renuka Thakur",
         "score": 69,
-        "why_now": "2,364 7d Wiki · 5.1x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+        "why_now": "2,411 7d Wiki · 5.3x search spike · high-share niche (women_in_blue) · low Instagram saturation"
+      },
+      {
+        "hero": "Amanjot Kaur",
+        "score": 69,
+        "why_now": "2,370 7d Wiki · 8.1x search spike · high-share niche (women_in_blue) · low Instagram saturation"
       }
     ],
     "top_directives": []

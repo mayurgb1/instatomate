@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T09:58:09+00:00",
+  "generated_at": "2027-01-01T10:28:24+00:00",
   "channel": "@jersey_unfolded",
   "scrape_summary": {
     "sources_ok": 14,
@@ -15,25 +15,25 @@
       "gnews_reddit_cricket": "ok (45)",
       "yt_cricbuzz": "ok (15)",
       "yt_espncricinfo": "ok (15)",
-      "gnews_ig_algo": "ok (41)",
-      "gnews_shorts_algo": "ok (42)",
+      "gnews_ig_algo": "ok (40)",
+      "gnews_shorts_algo": "ok (41)",
       "gtrends_in": "ok (10)",
       "yt_suggest": "ok (8)",
-      "reddit_live": "serper_reddit_ok (9)"
+      "reddit_live": "serper_reddit_ok (12)"
     },
     "total_cricket_items": 302,
     "total_algo_items": 81,
     "google_trends_in": [
-      "आगरा",
-      "राजमार्ग",
-      "மாணவர்",
-      "വി ഡി സതീശന്",
-      "mark chapman",
-      "पाकिस्तान",
-      "ಗಣಿಗಾರಿಕೆ",
-      "quadrantids meteor shower peak",
-      "glenn maxwell",
-      "ಕಾನ್ಸ್ಟೇಬಲ್"
+      "డబ్బు",
+      "jr ntr dragon poster",
+      "എം വി നികേഷ് കുമാര്",
+      "icici bank holidays 2027",
+      "earthquake in bihar",
+      "பறவைகள்",
+      "பென் ஸ்டோக்ஸ்",
+      "hyderabad",
+      "பார்டர் கவாஸ்கர் டிராபி",
+      "ബസ്"
     ],
     "yt_search_intent": [
       "indian cricketer struggle",
@@ -84,6 +84,11 @@
       },
       {
         "source": "gnews_ig_algo",
+        "title": "The Best Times to Post on Instagram, Backed by 19 Million-Plus Posts - SQ Magazine",
+        "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5zNDFhQ2lDVHhISXlzTmt5U0IteHluZTItRmpkcFN4dHRNQkRQd0stamxXeGpNSnV1S0RMWkREcEpKVjZiTndZTGlLU0ZWV012bHNVejJsdUlkTEtIbmc2d053NUFEb1px?oc=5"
+      },
+      {
+        "source": "gnews_ig_algo",
         "title": "11 social video metrics you need to track in 2026 - Hootsuite Blog",
         "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5vU09qS0stZ001RlE5cHh5YmFTUUd0Q203T2txdmxGeFJpbUJua1dfT01JOTZYa0F2aG1vWnhVenNEb0lyNmd1eUNoZ092b3dsdm5tQ1N2SzIwd3dq?oc=5"
       },
@@ -106,11 +111,6 @@
         "source": "gnews_ig_algo",
         "title": "How to make short-form videos that stand out in 2026 - Hootsuite Blog",
         "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9QeEVxYi1BbjFld2EycW5wRnJQeWFRWXVPQ0xiTmVJaWV4Rnd4RlRiVjVqS0RwM0l4bXJRUmx1bDA3OW9FU3QyTUx0bng2U0tjWEtFa0tZYw?oc=5"
-      },
-      {
-        "source": "gnews_ig_algo",
-        "title": "Where to Buy Instagram Views for Reels in 2026 - InsideNoVa",
-        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOXzY2OWMyM203WWNwTnpDWUM0amlfLUg1TmF5akxtdV9GanNTTUNSYVcwUlBENmVuZ3FDSmdaeWI2ci1XaENMc2NHem0xcXItZWlMSF9rUV9mM2xSVXlEZ1d4a2NBRy1yckZoVDg5NDM1ZV9Tcl8zQm5JcldLQ3oyZjhCMEotcU90czZBMWpna0RTdFQxNm92SUtJOVlPdw?oc=5"
       }
     ]
   },
@@ -121,37 +121,18 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 10436,
-      "wiki_velocity_x": 0.58,
-      "live_mentions": 7,
+      "wiki_views_7d": 9785,
+      "wiki_velocity_x": 0.59,
+      "live_mentions": 8,
       "emotional_mentions": 3,
       "google_trends_hit": false,
-      "why_now": "7 live articles (3 emotional) · 10,436 7-day Wiki searches · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "8 live articles (3 emotional) · 9,785 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [
         "Ind vs SA T20I: Will regret not converting the start, says Smriti Mandhana",
-        "Smriti Mandhana Makes Blunt Confession After India's 7-Wicket Loss To South Africa In 3rd WT20I",
-        "'Will regret': Smriti Mandhana reflects on missed chance as India lose T20I series"
+        "Most runs in women's cricket in 2026: Mandhana leads as India sweep top three",
+        "Mandhana sees WPL ideal for Women's Champions Trophy, says 'conditions are similar'"
       ],
       "hook_seed": "9 saal ki umar mein bade bhai ki practice dekhne jaati thi, sabne kaha ladkiyon ka khel nahi — aaj Team India ki vice-captain aur har ladki ki aawaz ban gayi!"
-    },
-    {
-      "hero": "Jemimah Rodrigues",
-      "viral_score": 73,
-      "already_produced": false,
-      "sub_niche": "women_in_blue",
-      "saturation": "low",
-      "wiki_views_7d": 2693,
-      "wiki_velocity_x": 1.14,
-      "live_mentions": 4,
-      "emotional_mentions": 3,
-      "google_trends_hit": false,
-      "why_now": "4 live articles (3 emotional) · 2,693 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
-      "top_headlines": [
-        "India ask South Africa to field, hand Prema Rawat her ODI debut",
-        "Jemimah Rodrigues recovers from hamstring injury, gears up for India comeback - Olympics",
-        "Jemimah and India chase their own 1983 moment at Lord’s | ICC Women's T20 World Cup, 2026 - ICC"
-      ],
-      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!"
     },
     {
       "hero": "Harmanpreet Kaur",
@@ -159,35 +140,35 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 4352,
-      "wiki_velocity_x": 0.56,
-      "live_mentions": 4,
+      "wiki_views_7d": 4304,
+      "wiki_velocity_x": 0.64,
+      "live_mentions": 5,
       "emotional_mentions": 3,
       "google_trends_hit": false,
-      "why_now": "4 live articles (3 emotional) · 4,352 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "5 live articles (3 emotional) · 4,304 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [
+        "Most runs in women's cricket in 2026: Mandhana leads as India sweep top three",
         "On This Day: India won its first Women’s ODI World Cup after beating South Africa — Relive that Harmanpreet Kaur catch - Sportstar",
-        "Top moments from Harmanpreet Kaur's India captaincy reign - ICC",
-        "Harmanpreet Kaur resigns as India women’s cricket team captain: India’s record under Harmanpreet in all formats - Sportstar"
+        "Top moments from Harmanpreet Kaur's India captaincy reign - ICC"
       ],
       "hook_seed": "Paida hui toh pehli t-shirt par likha tha GOOD BATTING — 2017 haar, 2020 haar, sab bole ab khatam. Phir World Cup final ka aakhri match-winning catch usi ke haath mein aaya!"
     },
     {
       "hero": "Ishan Kishan",
-      "viral_score": 71,
+      "viral_score": 70,
       "already_produced": false,
       "sub_niche": "underdog_comeback",
       "saturation": "low",
-      "wiki_views_7d": 15898,
-      "wiki_velocity_x": 0.85,
+      "wiki_views_7d": 10879,
+      "wiki_velocity_x": 0.32,
       "live_mentions": 9,
-      "emotional_mentions": 5,
+      "emotional_mentions": 4,
       "google_trends_hit": false,
-      "why_now": "9 live articles (5 emotional) · 15,898 7-day Wiki searches · low Instagram saturation",
+      "why_now": "9 live articles (4 emotional) · 10,879 7-day Wiki searches · low Instagram saturation",
       "top_headlines": [
-        "Vaibhav Sooryavanshi 'Breakout Star' Of 2026, But 2011 World Cup Winner Hands 'Player Of The Year' To Someone Else",
-        "No Place For Ishan Kishan As Ex-India Star Names His ODI XI Of 2026, Picks Shubman Gill As Captain",
-        "Most runs in 2026: Ishan Kishan tops India's charts as Harry Brook breaches 2K mark"
+        "R Ashwin's 'Cricketer Of The Year' Pick For 2026 Has A Gautam Gambhir Factor",
+        "No Kohli, Rohit or Sooryavanshi! Suryakumar names his cricketers of the year",
+        "Most T20I runs in 2026: Ishan, Abhishek script history as India dominate shortest format"
       ],
       "hook_seed": "Central contract chhin gaya, team se bahar kar diya gaya, sabne kaha career khatam — chupchaap domestic mein paseena bahaya aur zabardast wapsi se sabka munh band kar diya!"
     },
@@ -197,12 +178,12 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 2364,
-      "wiki_velocity_x": 5.09,
+      "wiki_views_7d": 2411,
+      "wiki_velocity_x": 5.3,
       "live_mentions": 0,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "2,364 7d Wiki · 5.1x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "2,411 7d Wiki · 5.3x search spike · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [],
       "hook_seed": "3 saal ki umar mein papa guzar gaye, maa ne Himachal ke chhote gaon mein akeli beti ko paala — kapde ki ball se swing seekhi aur aaj duniya ki sabse khatarnak new-ball bowler ban gayi!"
     },
@@ -212,14 +193,33 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 2236,
-      "wiki_velocity_x": 7.38,
+      "wiki_views_7d": 2370,
+      "wiki_velocity_x": 8.07,
       "live_mentions": 0,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "2,236 7d Wiki · 7.4x search spike · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "2,370 7d Wiki · 8.1x search spike · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [],
       "hook_seed": "Gali ke ladkon ne kaha bat nahi toh khel nahi — carpenter papa ne raat bhar jaag kar lakdi chheeli, aur subah beti ke haath mein apna bat tha!"
+    },
+    {
+      "hero": "Jemimah Rodrigues",
+      "viral_score": 68,
+      "already_produced": false,
+      "sub_niche": "women_in_blue",
+      "saturation": "low",
+      "wiki_views_7d": 2716,
+      "wiki_velocity_x": 1.24,
+      "live_mentions": 3,
+      "emotional_mentions": 2,
+      "google_trends_hit": false,
+      "why_now": "3 live articles (2 emotional) · 2,716 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "India ask South Africa to field, hand Prema Rawat her ODI debut",
+        "Jemimah and India chase their own 1983 moment at Lord’s | ICC Women's T20 World Cup, 2026 - ICC",
+        "Jemimah Rodrigues Profile - Cricinfo"
+      ],
+      "hook_seed": "World Cup ke beech woh har roz kamre mein chupke roti thi, anxiety ne tod diya tha — kisi ko nahi bataya. Phir World Cup semifinal mein akeli khadi rahi aur India ko sabse badi jeet dila di!"
     },
     {
       "hero": "Vaibhav Sooryavanshi",
@@ -227,12 +227,12 @@
       "already_produced": false,
       "sub_niche": "breakout_prodigy",
       "saturation": "low",
-      "wiki_views_7d": 43,
-      "wiki_velocity_x": 0.16,
-      "live_mentions": 27,
+      "wiki_views_7d": 42,
+      "wiki_velocity_x": 0.13,
+      "live_mentions": 29,
       "emotional_mentions": 10,
       "google_trends_hit": false,
-      "why_now": "27 live articles (10 emotional) · 43 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "why_now": "29 live articles (10 emotional) · 42 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
       "top_headlines": [
         "As Sooryavanshi leads T20 into the future, a lesson from Kohli",
         "Team India showcases its firepower in whitewash",
@@ -241,126 +241,131 @@
       "hook_seed": "Bihar ke chhote se gaon mein papa ne apni zameen bech di taaki beta cricket khel sake — sirf 13 saal mein IPL ka sabse chhota crorepati aur India ke liye itihaas racha!"
     },
     {
-      "hero": "Shubman Gill",
-      "viral_score": 57,
+      "hero": "Abhishek Sharma",
+      "viral_score": 61,
       "already_produced": false,
-      "sub_niche": "active_star",
-      "saturation": "medium",
-      "wiki_views_7d": 11821,
-      "wiki_velocity_x": 0.15,
-      "live_mentions": 6,
-      "emotional_mentions": 1,
+      "sub_niche": "breakout_prodigy",
+      "saturation": "low",
+      "wiki_views_7d": 3,
+      "wiki_velocity_x": 1.0,
+      "live_mentions": 5,
+      "emotional_mentions": 2,
       "google_trends_hit": false,
-      "why_now": "6 live articles (1 emotional) · 11,821 7-day Wiki searches",
+      "why_now": "5 live articles (2 emotional) · 3 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
       "top_headlines": [
-        "'They're Losing The Series': Ex-India Star's Big Prediction On Australia Ahead Of Border-Gavaskar Trophy",
-        "Not Shubman Gill, Virat Kohli Or Even Abhishek Sharma: This Man Is India's Highest Run-Scorer In 2026",
-        "No Place For Ishan Kishan As Ex-India Star Names His ODI XI Of 2026, Picks Shubman Gill As Captain"
+        "Suryakumar Yadav Picks His 'Cricketer Of The Year', One Big Surprise In 50-50 Call",
+        "No Kohli, Rohit or Sooryavanshi! Suryakumar names his cricketers of the year",
+        "Most T20I runs in 2026: Ishan, Abhishek script history as India dominate shortest format"
       ],
-      "hook_seed": "Kisan papa ne khet mein pitch banayi aur gaon ke ladkon ko shart lagayi: mere bete ko out karo toh 100 rupaye inaam — koi out nahi kar paaya, aur aaj wahi ladka India ka star opener hai!"
-    },
-    {
-      "hero": "Jasprit Bumrah",
-      "viral_score": 56,
-      "already_produced": false,
-      "sub_niche": "active_star",
-      "saturation": "medium",
-      "wiki_views_7d": 8829,
-      "wiki_velocity_x": 0.83,
-      "live_mentions": 7,
-      "emotional_mentions": 1,
-      "google_trends_hit": false,
-      "why_now": "7 live articles (1 emotional) · 8,829 7d Wiki",
-      "top_headlines": [
-        "Jasprit Bumrah expected to play at least first three Tests of BGT",
-        "Bumrah — the postman who seldom fails to deliver",
-        "2 Indians Feature In Top 10 International Wicket-Takers Of 2026, But Jasprit Bumrah Isn't One Of Them"
-      ],
-      "hook_seed": "Dopahar mein maa soti thi, aawaz na ho isliye ball deewar ke sabse neeche wale kone mein maarta tha — maa ki neend bachate bachate woh duniya ka sabse khatarnak yorker seekh gaya!"
+      "hook_seed": "Subah 4 baje uth kar mentor Yuvraj Singh ki daant aur training jheli — har failure par bat nahi chhoda, aur aaj powerplay mein bowlers ke hosh uda raha hai!"
     },
     {
       "hero": "Sanju Samson",
-      "viral_score": 53,
+      "viral_score": 56,
       "already_produced": false,
       "sub_niche": "underdog_comeback",
       "saturation": "low",
-      "wiki_views_7d": 4071,
-      "wiki_velocity_x": 0.78,
-      "live_mentions": 1,
+      "wiki_views_7d": 3728,
+      "wiki_velocity_x": 0.64,
+      "live_mentions": 2,
       "emotional_mentions": 1,
       "google_trends_hit": false,
-      "why_now": "1 live articles (1 emotional) · 4,071 7d Wiki · low Instagram saturation",
+      "why_now": "2 live articles (1 emotional) · 3,728 7d Wiki · low Instagram saturation",
       "top_headlines": [
+        "No Kohli, Rohit or Sooryavanshi! Suryakumar names his cricketers of the year",
         "Vaibhav Sooryavanshi makes home T20I debut as India bowl first"
       ],
       "hook_seed": "Delhi Police constable papa ne VRS le liya aur Kerala laut aaye taaki beta cricket khel sake — 10 saal bench par intezaar kiya, aur mauka milte hi record book faad di!"
     },
     {
-      "hero": "Rishabh Pant",
-      "viral_score": 51,
+      "hero": "Shubman Gill",
+      "viral_score": 55,
       "already_produced": false,
       "sub_niche": "active_star",
       "saturation": "medium",
-      "wiki_views_7d": 4636,
-      "wiki_velocity_x": 1.19,
-      "live_mentions": 4,
+      "wiki_views_7d": 10804,
+      "wiki_velocity_x": 0.14,
+      "live_mentions": 6,
+      "emotional_mentions": 0,
+      "google_trends_hit": false,
+      "why_now": "6 live articles (0 emotional) · 10,804 7-day Wiki searches",
+      "top_headlines": [
+        "R Ashwin's 'Cricketer Of The Year' Pick For 2026 Has A Gautam Gambhir Factor",
+        "Shubman Gill's India Warned About Pitches Against Australia With 5-0 Whitewash On Mind: \"Sometimes You Are Tempted\"",
+        "Ajit Agarkar Reveals The Real Success Of Shubman Gill After Becoming India Captain: \"Head And Shoulders Above Some\""
+      ],
+      "hook_seed": "Kisan papa ne khet mein pitch banayi aur gaon ke ladkon ko shart lagayi: mere bete ko out karo toh 100 rupaye inaam — koi out nahi kar paaya, aur aaj wahi ladka India ka star opener hai!"
+    },
+    {
+      "hero": "Jasprit Bumrah",
+      "viral_score": 54,
+      "already_produced": false,
+      "sub_niche": "active_star",
+      "saturation": "medium",
+      "wiki_views_7d": 8745,
+      "wiki_velocity_x": 0.83,
+      "live_mentions": 5,
       "emotional_mentions": 1,
       "google_trends_hit": false,
-      "why_now": "4 live articles (1 emotional) · 4,636 7d Wiki",
+      "why_now": "5 live articles (1 emotional) · 8,745 7d Wiki",
       "top_headlines": [
-        "Rishabh Pant, KL Rahul Snubbed, Not A Single Indian Included In Cricket Greats' World Test XI Of 2026",
-        "'Someone else took the pressure because of Pant': Ashwin's explosive criticism",
-        "‘Can’t celebrate like Rishabh Pant, or bat like him’: Ex-India players react to viral handspring celebration - The Indian Express"
+        "Jasprit Bumrah expected to play at least first three Tests of BGT",
+        "Bumrah — the postman who seldom fails to deliver",
+        "India look to restore normalcy as Sri Lanka eye milestone win"
       ],
-      "hook_seed": "Roorkee se raat 2 baje bus pakad kar Delhi aata aur Gurudwara ke farsh par sota tha — phir jalti hui gaadi se zinda nikla aur 14 mahine baad phir Team India ki jersey pehni!"
+      "hook_seed": "Dopahar mein maa soti thi, aawaz na ho isliye ball deewar ke sabse neeche wale kone mein maarta tha — maa ki neend bachate bachate woh duniya ka sabse khatarnak yorker seekh gaya!"
     },
     {
       "hero": "Shafali Verma",
-      "viral_score": 50,
+      "viral_score": 54,
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 3789,
-      "wiki_velocity_x": 0.45,
-      "live_mentions": 0,
+      "wiki_views_7d": 3538,
+      "wiki_velocity_x": 0.4,
+      "live_mentions": 1,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "3,789 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
-      "top_headlines": [],
+      "why_now": "1 live articles (0 emotional) · 3,538 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "top_headlines": [
+        "Most runs in women's cricket in 2026: Mandhana leads as India sweep top three"
+      ],
       "hook_seed": "Ladkiyon ki team nahi thi, toh bhai ke baal jaisa cut karwaya aur bhai ki jersey pehen kar ladkon ke beech kheli — phir World Cup final mein apni asli jersey pehen kar duniya hila di!"
     },
     {
-      "hero": "Abhishek Sharma",
-      "viral_score": 49,
+      "hero": "Suryakumar Yadav",
+      "viral_score": 53,
       "already_produced": false,
-      "sub_niche": "breakout_prodigy",
-      "saturation": "low",
-      "wiki_views_7d": 3,
-      "wiki_velocity_x": 0.01,
-      "live_mentions": 3,
-      "emotional_mentions": 0,
+      "sub_niche": "active_star",
+      "saturation": "medium",
+      "wiki_views_7d": 6692,
+      "wiki_velocity_x": 0.94,
+      "live_mentions": 4,
+      "emotional_mentions": 2,
       "google_trends_hit": false,
-      "why_now": "3 live articles (0 emotional) · 3 7d Wiki · high-share niche (breakout_prodigy) · low Instagram saturation",
+      "why_now": "4 live articles (2 emotional) · 6,692 7d Wiki",
       "top_headlines": [
-        "Not Shubman Gill, Virat Kohli Or Even Abhishek Sharma: This Man Is India's Highest Run-Scorer In 2026",
-        "27 places up! Sooryavanshi breaks into T20I top 15 as Abhishek, Gill reign supreme",
-        "Sahibzada Farhan joins Abhishek Sharma as No.1 T20I batter"
+        "Suryakumar Yadav Picks His 'Cricketer Of The Year', One Big Surprise In 50-50 Call",
+        "No Kohli, Rohit or Sooryavanshi! Suryakumar names his cricketers of the year",
+        "Hamstring injury sidelines Shardul Thakur from Vijay Hazare Trophy"
       ],
-      "hook_seed": "Subah 4 baje uth kar mentor Yuvraj Singh ki daant aur training jheli — har failure par bat nahi chhoda, aur aaj powerplay mein bowlers ke hosh uda raha hai!"
+      "hook_seed": "10 saal domestic mein run maare par India ka call nahi aaya, 30 par sab bole umar nikal gayi — 31 par debut ki pehli ball par chhakka maara aur World Cup final mein boundary par itihaas pakad liya!"
     },
     {
       "hero": "Tilak Varma",
-      "viral_score": 49,
+      "viral_score": 51,
       "already_produced": false,
       "sub_niche": "underdog_comeback",
       "saturation": "low",
-      "wiki_views_7d": 8805,
-      "wiki_velocity_x": 1.08,
-      "live_mentions": 0,
+      "wiki_views_7d": 7034,
+      "wiki_velocity_x": 0.43,
+      "live_mentions": 1,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "8,805 7d Wiki · low Instagram saturation",
-      "top_headlines": [],
+      "why_now": "1 live articles (0 emotional) · 7,034 7d Wiki · low Instagram saturation",
+      "top_headlines": [
+        "No Kohli, Rohit or Sooryavanshi! Suryakumar names his cricketers of the year"
+      ],
       "hook_seed": "Electrician papa ke paas academy ki fees nahi thi, toota hua bat chhupa kar sota tha — coach ne roz apni scooter par bitha kar ground pahunchaya aur beta India ka match-winner bana!"
     },
     {
@@ -369,26 +374,28 @@
       "already_produced": false,
       "sub_niche": "women_in_blue",
       "saturation": "low",
-      "wiki_views_7d": 1895,
-      "wiki_velocity_x": 0.89,
+      "wiki_views_7d": 1896,
+      "wiki_velocity_x": 0.88,
       "live_mentions": 0,
       "emotional_mentions": 0,
       "google_trends_hit": false,
-      "why_now": "1,895 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
+      "why_now": "1,896 7d Wiki · high-share niche (women_in_blue) · low Instagram saturation",
       "top_headlines": [],
       "hook_seed": "Siliguri ki galiyon mein papa ke saath roz practice karti thi — 16 saal ki umar mein India debut kiya aur aaj World Cup finisher ban gayi!"
     }
   ],
   "memory_sync": {
     "synced": true,
-    "backlog_count": 25,
-    "added_new_heroes": [],
+    "backlog_count": 26,
+    "added_new_heroes": [
+      "Abhishek Sharma"
+    ],
     "top_5": [
       "Smriti Mandhana",
-      "Jemimah Rodrigues",
       "Harmanpreet Kaur",
       "Ishan Kishan",
-      "Renuka Thakur"
+      "Renuka Thakur",
+      "Amanjot Kaur"
     ]
   }
 }
