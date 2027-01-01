@@ -40,7 +40,7 @@
       },
       "2027-01-01": {
         "empty_alerted": false,
-        "posts": 1,
+        "posts": 2,
         "prompts": 0
       }
     }
@@ -1255,6 +1255,22 @@
       "txt_id": null,
       "updated_at": "2026-12-24T06:34:26+00:00"
     },
+    "1n49p1UtsKYkltQV4_TzQjf43Cn4lS-JT": {
+      "attempts": 1,
+      "autonomous": true,
+      "caption": null,
+      "container_id": "17934163998220975",
+      "media_id": "18091980884584493",
+      "message_id": null,
+      "name": "Jersey_Unfolded_21_Mithali_Raj_Final.mp4",
+      "page": "page2",
+      "permalink": "https://www.instagram.com/reel/Dhp4xFcPzz1/",
+      "queued_at": "2027-01-01T13:15:29+00:00",
+      "queued_day": "2027-01-01",
+      "status": "posted",
+      "txt_id": "180fPRflluLgors6HmCVOXKZo_RMmv80X",
+      "updated_at": "2027-01-01T13:16:52+00:00"
+    },
     "1n9XRYRdlDIxOpQJg_wiK33-IlPf5f0pV": {
       "attempts": 1,
       "caption": "Your sister says it’s just a delay, but the train announcement says one of you is DANGEROUS. 💀\n\nA mysterious train announcement and a sister’s lie turn this commute into a survival horror story.\n\nComment GO or STAY below—your votes decide Leena’s fate in Part 2!\n\n#horroranimation #mysteryanimation #3danimation #survivalstories #darkplotwist #scarystories #urbanlegends #storytelling #creepyfacts #horrorcommunity #reels #viralreels #explorepage #trendingreels #animation",
@@ -1596,7 +1612,8 @@
       "2026-12-31 13:00",
       "2026-12-31 18:45",
       "2026-12-31 19:01",
-      "2027-01-01 13:00"
+      "2027-01-01 13:00",
+      "2027-01-01 18:45"
     ]
   },
   "telegram_offset": 131109121
