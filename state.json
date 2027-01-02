@@ -18,8 +18,8 @@
       },
       "2027-01-02": {
         "empty_alerted": false,
-        "posts": 2,
-        "prompts": 2
+        "posts": 3,
+        "prompts": 3
       }
     },
     "page2": {
@@ -860,6 +860,28 @@
       "txt_id": null,
       "updated_at": "2026-12-30T14:47:44+00:00"
     },
+    "1QHddYjMrgXClpUgqfgmkf8DNgLKPfukQ": {
+      "attempts": 1,
+      "auto_posted_at": "2027-01-02T12:47:05+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "Rule #1: If you count 143 passengers when the list says 142, do NOT take off. ✈️\nA tense animated horror story where a mysterious extra crew member changes everything on Flight 207.\nHelp Jo decide: should she tell the pilot to FLY or STOP?\n\n#horrorstorytime #animatedhorror #scaryanimation #darkplottwist #creepyfacts #whatwouldyoudo #urbanlegends #mysteryunsolved #horrorcommunity #survivallogic #reels #viralreels #explorepage #trendingreels",
+      "container_id": "18125840798098148",
+      "last_autopost_alert_at": "2027-01-02T12:59:45+00:00",
+      "last_heartbeat": "2027-01-02T12:46:00+00:00",
+      "last_reminder_at": "2027-01-02T12:40:58+00:00",
+      "listen_since": "2027-01-02T12:15:50+00:00",
+      "media_id": "17964922158324305",
+      "message_id": 447,
+      "name": "2027-01-02_0639.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/DhsaMP1JEVQ/",
+      "queued_at": "2027-01-02T12:15:50+00:00",
+      "queued_day": "2027-01-02",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2027-01-02T13:02:16+00:00"
+    },
     "1QWOm-bH-fYzu1AZF9xXFlv1St7-Ig-HP": {
       "attempts": 0,
       "caption": "He spent 20 years training to slay the beast, then the beast said two words. 😳\nA legendary knight faces the ultimate awkward fantasy plot twist.\nSend this to your uncle who’s always acting like a villain.\n\n#knightanimation #plottwist #animatedcomedy #stickmananimation #darkfantasy #fantasyreels #funnyanimation #bossbattle #storytime #cartoonhumor #animation #reels #viralreels #explorepage #trendingreels",
@@ -1671,7 +1693,8 @@
     "1C3QhFDtEJ0cY2hJs6eqoKoviegoSSCCF",
     "1OcsaCSjehBaGog6bZKRUmqh9S-tjCFPb",
     "1QHddYjMrgXClpUgqfgmkf8DNgLKPfukQ",
-    "1ukt2hMp4OSGn4A-arWDDou-FQ3DqpiCI"
+    "1ukt2hMp4OSGn4A-arWDDou-FQ3DqpiCI",
+    "1YndPspfsD4niEbc3rdGZFmzaQaY3SG-x"
   ],
   "slots_done": {
     "page1": [
@@ -1691,7 +1714,8 @@
       "2027-01-01 19:00",
       "2027-01-01 20:15",
       "2027-01-02 02:00",
-      "2027-01-02 12:00"
+      "2027-01-02 12:00",
+      "2027-01-02 17:45"
     ],
     "page2": [
       "2026-12-30 13:00",
