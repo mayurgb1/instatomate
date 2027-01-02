@@ -18,8 +18,8 @@
       },
       "2027-01-02": {
         "empty_alerted": false,
-        "posts": 1,
-        "prompts": 1
+        "posts": 2,
+        "prompts": 2
       }
     },
     "page2": {
@@ -334,6 +334,28 @@
       "status": "posted",
       "txt_id": null,
       "updated_at": "2026-12-24T13:33:38+00:00"
+    },
+    "1AP7QRNypA7LZOQik7XYNX0-xhZtMbnVW": {
+      "attempts": 1,
+      "auto_posted_at": "2027-01-02T07:02:27+00:00",
+      "autopost_alerts_done": true,
+      "autopost_alerts_sent": 4,
+      "caption": "Rule 1: Never trust a \"kind\" stranger if you see two coffee cups... 💀\n\nA routine pizza delivery turns into a high-stakes robbery animation with a dark plot twist.\n\nCOMMENT: Do you RIDE with her or WAIT for him? 👇\n\n#animatedstories #horrorstorytime #plottwist #pizzadelivery #scarystories #darkstories #mysteryunsolved #whatwouldyoudo #survivallogic #horrorreels #reels #viralreels #explorepage #trendingreels #animation",
+      "container_id": "18125804495098148",
+      "last_autopost_alert_at": "2027-01-02T07:15:07+00:00",
+      "last_heartbeat": "2027-01-02T07:01:10+00:00",
+      "last_reminder_at": "2027-01-02T06:56:08+00:00",
+      "listen_since": "2027-01-02T06:31:01+00:00",
+      "media_id": "18150794383517644",
+      "message_id": 435,
+      "name": "2027-01-02_0638.mp4",
+      "page": "page1",
+      "permalink": "https://www.instagram.com/reel/Dhryv61Bt4q/",
+      "queued_at": "2027-01-02T06:31:00+00:00",
+      "queued_day": "2027-01-02",
+      "status": "posted",
+      "txt_id": null,
+      "updated_at": "2027-01-02T07:17:38+00:00"
     },
     "1An6f6xgpvNH7jACTbwy3Qo34ktftSR73": {
       "attempts": 1,
@@ -1642,7 +1664,9 @@
     "1Pt6thYOwT5bkJCNhGShl8Qoo5faqw0WE",
     "1n49p1UtsKYkltQV4_TzQjf43Cn4lS-JT",
     "1C3QhFDtEJ0cY2hJs6eqoKoviegoSSCCF",
-    "1OcsaCSjehBaGog6bZKRUmqh9S-tjCFPb"
+    "1OcsaCSjehBaGog6bZKRUmqh9S-tjCFPb",
+    "1QHddYjMrgXClpUgqfgmkf8DNgLKPfukQ",
+    "1ukt2hMp4OSGn4A-arWDDou-FQ3DqpiCI"
   ],
   "slots_done": {
     "page1": [
@@ -1661,7 +1685,8 @@
       "2027-01-01 17:45",
       "2027-01-01 19:00",
       "2027-01-01 20:15",
-      "2027-01-02 02:00"
+      "2027-01-02 02:00",
+      "2027-01-02 12:00"
     ],
     "page2": [
       "2026-12-30 13:00",
